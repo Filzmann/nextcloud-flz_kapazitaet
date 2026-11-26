@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Menü-Verankerung: statischer Eintrag „Kapazität“ über `<navigations>` in `appinfo/info.xml` (neue Apps nutzen kein LocalBase — Umstellung auf flz_shared/flz_organization).
+- Default-Büro-Gruppen: ohne gespeicherte Konfiguration gilt `office_groups = Büromitarbeiterinnen,Einsatzbegleitungen` (`AccessService::DEFAULT_OFFICE_GROUPS`); explizites Leeren in den Admin-Einstellungen schaltet Büro-Rechte ab.
+
 - Admin-Einstellungen (Settings-Section „Kapazitätsmeldungen“): Büro-Gruppen und Retention-Frist per UI pflegen (`GET /api/admin/settings`, `PUT /api/admin/office-groups` nur NC-Admin, `PUT /api/admin/retention` nur DSB); `AccessService::saveOfficeGroups` validiert Gruppen gegen `IGroupManager` und normalisiert.
 
 - Retention umgesetzt (Entscheidung Simon): Kapazitätstag + konfigurierte Frist (Default 30 Tage, 1–365 konfigurierbar) — `PUT /api/admin/retention` nur für native Gruppe „Datenschutzbeauftragte“, täglicher `RetentionJob`, `RetentionProvider` V1 (`capacity_report_retention`, REVIEW). Rechtsgrundlage im Processing-Katalog jetzt Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, freiwillige Meldung, widerrufbar) statt PRIVACY-DECISION-REQUIRED. Entscheidung: alle Büros sehen alle Kapazitäten (flache native Gruppen `office_groups` bleiben, kein flz_organization-Scoping).

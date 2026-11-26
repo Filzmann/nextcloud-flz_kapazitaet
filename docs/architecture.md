@@ -23,7 +23,8 @@ Es gibt keine eigenen Sessions, Tokens oder Caches. Die Instanz-Zeitzone kommt a
 
 `AccessService` prüft vor jedem Zugriff:
 
-- Lesen: eigene Kapazitäten (`listForUids([currentUid])`) oder, bei Mitgliedschaft in einer der nativen Gruppen aus AppConfig `office_groups`, alle (`listAll`).
+- Lesen: eigene Kapazitäten (`listForUids([currentUid])`) oder, bei Mitgliedschaft in einer der nativen Gruppen aus AppConfig `office_groups`, alle (`listAll`). Default der AppConfig: `Büromitarbeiterinnen,Einsatzbegleitungen` (`AccessService::DEFAULT_OFFICE_GROUPS`); ein explizit gespeicherter Leerwert deaktiviert Büro-Rechte.
+- **Navigation**: Statischer Menü-Eintrag „Kapazität“ über `<navigations>` in `appinfo/info.xml` (Kategorie A ohne LocalBase; Umstellung auf flz_shared/flz_organization). Navigation erteilt keine Rechte.
 - Schreiben (anlegen/löschen): eigene UID oder Büro-Gruppe (`assertCanWrite`). Löschen fremder Kapazitäten ohne Büro-Recht ist `403`. Unbekannte Assistenz-UIDs werden beim Anlegen abgelehnt (`IUserManager::userExists`).
 - Alle Endpunkte sind `NoAdminRequired`; schreibende Endpunkte (POST/DELETE) haben **kein** `NoCSRFRequired` und bleiben damit CSRF-geschützt. GET-Endpunkte sind `NoCSRFRequired`.
 - **Admin-Einstellungen**: Settings-Section mit `GET /api/admin/settings`, `PUT /api/admin/office-groups` (nur native `admin`-Gruppe, serverseitig geprüft; Gruppen-IDs werden gegen `IGroupManager::groupExists` validiert und normalisiert) und `PUT /api/admin/retention` (nur DSB-Gruppe). Schreibende Admin-Routen bleiben CSRF-geschützt.

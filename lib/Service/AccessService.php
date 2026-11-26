@@ -11,10 +11,14 @@ use OCP\IUserSession;
 /**
  * Deny by default: Lesen/Schreiben eigener Kapazitäten ist für die betroffene Person erlaubt;
  * Büros (native Nextcloud-Gruppen aus AppConfig `office_groups`, kommagetrennt) dürfen alle
- * Kapazitäten lesen und für beliebige Assistenzen anlegen/löschen.
+ * Kapazitäten lesen und für beliebige Assistenzen anlegen/löschen. Default ohne Konfiguration:
+ * DEFAULT_OFFICE_GROUPS; ein explizit geleerter Wert (admin-seitig gespeichert) schaltet
+ * Büro-Rechte ab (deny by default bleibt erhalten).
  */
 final class AccessService {
     public const APP_ID = 'flz_kapazitaet';
+    public const KEY_OFFICE_GROUPS = 'office_groups';
+    public const DEFAULT_OFFICE_GROUPS = 'Büromitarbeiterinnen,Einsatzbegleitungen';
 
     public function __construct(private IUserSession $session, private IGroupManager $groups, private IAppConfig $config) {}
 
@@ -26,8 +30,18 @@ final class AccessService {
 
     /** @return list<string> */
     public function officeGroups(): array {
-        $raw = $this->config->getValueString(self::APP_ID, 'office_groups', '');
-        return array_values(array_unique(array_filter(array_map('trim', explode(',', $raw)), static fn(string $g): bool => $g !== '')));
+        $raw = $this->config->getValueString(self::APP_ID, self::KEY_OFFICE_GROUPS, self::DEFAULT_OFFICE_GROUPS);
+        return self::normalize($raw);
+    }
+
+    /** @return list<string> */
+    public function defaultOfficeGroups(): array {
+        return self::normalize(self::DEFAULT_OFFICE_GROUPS);
+    }
+
+    /** @return list<string> */
+    private static function normalize(string $csv): array {
+        return array_values(array_unique(array_filter(array_map('trim', explode(',', $csv)), static fn(string $g): bool => $g !== '')));
     }
 
     public function isOffice(): bool {
@@ -43,13 +57,13 @@ final class AccessService {
         return $user !== null && in_array('admin', $this->groups->getUserGroupIds($user), true);
     }
 
-    /** @return list<string> normalisierte, existierende Gruppen-IDs; leer löscht die Konfiguration */
+    /** @return list<string> normalisierte, existierende Gruppen-IDs; leer löscht die Konfiguration (Default greift nicht mehr) */
     public function saveOfficeGroups(string $csv): array {
-        $groups = array_values(array_unique(array_filter(array_map('trim', explode(',', $csv)), static fn(string $g): bool => $g !== '')));
+        $groups = self::normalize($csv);
         foreach ($groups as $group) {
             if (!$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
         }
-        $this->config->setValueString(self::APP_ID, 'office_groups', implode(',', $groups));
+        $this->config->setValueString(self::APP_ID, self::KEY_OFFICE_GROUPS, implode(',', $groups));
         return $groups;
     }
 
