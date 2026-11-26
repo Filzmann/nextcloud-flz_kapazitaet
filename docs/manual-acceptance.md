@@ -1,0 +1,29 @@
+# Manuelle Abnahme – Kapazitätsmeldungen (flz_kapazitaet)
+
+Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen Freigabestatus.
+
+## Kopfdaten
+
+| Feld | Eintrag |
+| --- | --- |
+| App | flz_kapazitaet |
+| Version | 1.0 |
+| Umgebung | lokales DDEV (nextcloud-dev) |
+| Zeitzone | Instanz-Zeitzone aus den Nextcloud-Systemeinstellungen |
+
+## Prüfungen
+
+| ID | Prüfung | Ergebnis | Warum/Beleg/Abweichung |
+| --- | --- | --- | --- |
+| KAP-01 | Nicht-Büro-Nutzer sieht in `GET /api/state` nur eigene Kapazitäten (`capacities` nur `mine = true`) | [ ] | |
+| KAP-02 | Büro-Nutzer (Gruppe aus `office_groups`) sieht alle Kapazitäten | [ ] | |
+| KAP-03 | `POST /api/capacities` für fremde UID ohne Büro-Recht → 403; mit Büro-Recht → 200; unbekannte UID → 400 | [ ] | |
+| KAP-04 | Schreibende Endpunkte ohne gültigen CSRF-Token → abgelehnt | [ ] | |
+| KAP-05 | Bulk-Erfassung legt mehrere Kapazitäten in einem Request an (`POST /api/capacities/bulk`) | [ ] | |
+| KAP-06 | Ungültiger Tag (z. B. `31.02.2026`, `2026-2-1`) und ungültige Einschränkung → 400 | [ ] | |
+| KAP-07 | Notiz > 500 Zeichen → 400 | [ ] | |
+| KAP-08 | Löschen fremder Kapazität ohne Büro-Recht → 403, mit Büro-Recht → 200 | [ ] | |
+| KAP-09 | Monatsmatrix zeigt Badges (•/F/S/T/N) an den richtigen Tagen; Klick löscht nur bei eigener Kapazität oder als Büro | [ ] | |
+| KAP-10 | Kapazität mit Einschränkung `nacht` erscheint in flz_akut-Suchbogen nur an Nachtschichten (> Hälfte 00:00–06:00 Uhr), `tag` nur an Tagschichten, `frueh`/`spaet` nach Beginn vor/ab 12:00 Uhr Instanz-Zeit | [ ] | |
+| KAP-11 | Ohne installierte flz_kapazitaet liefert der flz_akut-Suchbogen keine Kapazitäts-Badges (fail-closed, kein Fehler) | [ ] | |
+| KAP-12 | Art.-15-Auskunft (flz_data_protection) enthält die Kapazitäten der betroffenen Person | [ ] | |

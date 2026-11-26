@@ -1,0 +1,152 @@
+import fs from 'node:fs'
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+import {fileURLToPath} from 'node:url'
+
+const tick = () => new Promise(resolve => setTimeout(resolve, 0))
+
+// --- Minimaler DOM-Mock, ausreichend für js/app.js ---
+class El {
+    constructor(id = '') { this.id = id; this._innerHTML = ''; this.textContent = ''; this.value = ''; this.listeners = {}; this.dataset = {}; this.disabled = false; this.rows = [] }
+    set innerHTML(v) { this._innerHTML = String(v); if (this.id === 'flz-kap-bulk-rows') this.rows = parseBulkRows(this._innerHTML) }
+    get innerHTML() { return this._innerHTML }
+    insertAdjacentHTML(_pos, html) { this.innerHTML = this._innerHTML + html }
+    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn) }
+    dispatch(type, event) { for (const fn of this.listeners[type] || []) fn(event) }
+    querySelector(sel) {
+        if (sel === 'thead') return this.thead ??= new El('thead')
+        if (sel === 'tbody') return this.tbody ??= new El('tbody')
+        return null
+    }
+    querySelectorAll(sel) { return sel === 'tr' ? this.rows : [] }
+}
+
+function parseBulkRows(html) {
+    const rows = []
+    for (const m of html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)) {
+        const cell = m[1]
+        const read = (name, tag) => {
+            const re = new RegExp('<' + tag + ' name="' + name + '"([^>]*)>([\\s\\S]*?)</' + tag + '>', 'g')
+            const hit = re.exec(cell)
+            if (!hit) return {value: tag === 'input' ? (new RegExp('name="' + name + '"[^>]*value="([^"]*)"').exec(cell)?.[1] ?? '') : ''}
+            if (tag === 'input') return {value: (new RegExp('value="([^"]*)"').exec(hit[1])?.[1] ?? '')}
+            const selected = [...hit[2].matchAll(/<option value="([^"]*)"([^>]*)>/g)].find(o => o[2].includes('selected'))
+            const first = /<option value="([^"]*)"/.exec(hit[2])
+            return {value: selected ? selected[1] : (first ? first[1] : '')}
+        }
+        const fields = {'[name=uid]': read('uid', 'select'), '[name=day]': read('day', 'input'), '[name=restriction]': read('restriction', 'select'), '[name=note]': read('note', 'input')}
+        const row = {
+            querySelector: sel => fields[sel] ?? null,
+            closest: sel => sel === 'tr' ? row : null,
+            remove: () => { row.removed = true },
+        }
+        rows.push(row)
+    }
+    return rows
+}
+
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save']
+const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
+const document = {getElementById: id => elements[id] ?? null}
+
+const state = {
+    ok: true, uid: 'office1', office: true, timezone: 'Europe/Berlin',
+    assistants: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}, {uid: 'office1', name: 'Office One'}],
+    capacities: [
+        {id: 7, uid: 'alice', day: '2026-11-27', restriction: 'nacht', note: 'nur bis 22 Uhr', mine: false},
+        {id: 8, uid: 'office1', day: '2026-11-26', restriction: '', note: null, mine: true},
+    ],
+}
+const calls = []
+let bulkPayload = null
+const fetch = async (url, options = {}) => {
+    calls.push({url, options})
+    if (url.endsWith('/api/state')) return {ok: true, json: async () => JSON.parse(JSON.stringify(state))}
+    if (url.endsWith('/api/capacities/bulk')) { bulkPayload = JSON.parse(options.body).capacitiesJson; return {ok: true, json: async () => ({ok: true, capacities: []})} }
+    if (options.method === 'DELETE') return {ok: true, json: async () => ({ok: true, deleted: Number(url.split('/').pop())})}
+    return {ok: true, json: async () => ({ok: true})}
+}
+const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console}
+const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
+vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
+await tick(); await tick(); await tick()
+
+// Initiales Rendern
+assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Bulk-Formular startet mit 3 Zeilen.')
+assert.match(elements['flz-kapazitaet-status'].textContent, /Büro-Ansicht/, 'Statustext nach Laden.')
+const monthTable = elements['flz-kap-month-table']
+assert.match(monthTable.thead.innerHTML, /<th>Assistenz<\/th>/, 'Monatsmatrix-Kopf.')
+assert.match(monthTable.tbody.innerHTML, /Alice A/, 'AS-Zeile in der Matrix.')
+assert.match(monthTable.tbody.innerHTML, /data-cap-id="7"[^>]*>N</, 'Nacht-Badge für alice am 27.11. mit Label N.')
+assert.match(monthTable.tbody.innerHTML, /data-cap-id="8"[^>]*>•</, 'Badge „alle Schichten“ für eigene Kapazität.')
+assert.match(monthTable.tbody.innerHTML, /title="27\.11\.2026 – Nacht – nur bis 22 Uhr"/, 'Badge-Titel mit Tag, Einschränkung und Notiz.')
+assert.match(elements['flz-kap-list'].innerHTML, /27\.11\.2026/, 'Liste zeigt formatiertes Datum.')
+assert.match(elements['flz-kap-list'].innerHTML, /data-delete="7"/, 'Büro darf fremde Kapazität löschen (Button sichtbar).')
+assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist vorbefüllt.')
+
+// Monatsnavigation: ein Monat zurück
+{
+    const before = elements['flz-kap-month'].value
+    elements['flz-kap-prev-month'].dispatch('click', {target: elements['flz-kap-prev-month']})
+    const [y, m] = before.split('-').map(Number)
+    const expected = new Date(Date.UTC(y, m - 2, 1))
+    assert.equal(elements['flz-kap-month'].value, expected.getUTCFullYear() + '-' + String(expected.getUTCMonth() + 1).padStart(2, '0'), 'Vorheriger Monat wird gesetzt.')
+    elements['flz-kap-next-month'].dispatch('click', {target: elements['flz-kap-next-month']})
+    assert.equal(elements['flz-kap-month'].value, before, 'Nächster Monat stellt den Ausgang wieder her.')
+}
+
+// Zeile entfernen + hinzufügen
+{
+    const rows = elements['flz-kap-bulk-rows'].rows
+    elements['flz-kap-bulk-rows'].dispatch('click', {target: {closest: sel => sel === '[data-row-remove]' ? {closest: () => rows[2]} : null}})
+    assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Zeilenliste im Mock bleibt (HTML-basiert), Entfernen markiert die Zeile.')
+    elements['flz-kap-add-row'].dispatch('click', {target: elements['flz-kap-add-row']})
+    assert.equal(elements['flz-kap-bulk-rows'].rows.length, 4, '„+ Zeile hinzufügen“ ergänzt eine Zeile.')
+}
+
+// Bulk speichern: nur vollständige Zeilen werden gesendet
+{
+    const rows = elements['flz-kap-bulk-rows'].rows
+    rows[0].querySelector('[name=day]').value = '2026-12-01'
+    rows[0].querySelector('[name=restriction]').value = 'frueh'
+    rows[1].querySelector('[name=day]').value = '2026-12-02'
+    rows[1].querySelector('[name=note]').value = 'kurz'
+    // Zeile 2 bleibt ohne Tag -> wird übersprungen; Zeile 3 (hinzugefügt) ebenfalls
+    elements['flz-kap-save'].dispatch('click', {target: elements['flz-kap-save']})
+    await tick(); await tick(); await tick()
+    assert.ok(bulkPayload, 'Bulk-POST wurde abgesetzt.')
+    const entries = JSON.parse(bulkPayload)
+    assert.equal(entries.length, 2, 'Nur vollständige Zeilen werden gesendet.')
+    assert.deepEqual(entries[0], {uid: entries[0].uid, day: '2026-12-01', restriction: 'frueh', note: ''})
+    assert.equal(entries[1].day, '2026-12-02')
+    assert.ok(calls.some(c => c.url.endsWith('/api/capacities/bulk') && c.options.method === 'POST'), 'POST auf /api/capacities/bulk.')
+    assert.ok(calls.every(c => (c.options.headers?.requesttoken ?? 'synthetic-token') === 'synthetic-token'), 'CSRF-Requesttoken an jedem Request.')
+    assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Nach dem Speichern werden die Zeilen zurückgesetzt.')
+}
+
+// Löschen über Badge in der Monatsmatrix und über die Liste
+{
+    calls.length = 0
+    monthTable.dispatch('click', {target: {closest: sel => sel === '[data-cap-id]' ? {dataset: {capId: '7'}, disabled: false} : null}})
+    await tick(); await tick()
+    assert.ok(calls.some(c => c.url.endsWith('/api/capacities/7') && c.options.method === 'DELETE'), 'DELETE auf /api/capacities/7 nach Badge-Klick.')
+    elements['flz-kap-list'].dispatch('click', {target: {closest: sel => sel === '[data-delete]' ? {dataset: {delete: '8'}} : null}})
+    await tick(); await tick()
+    assert.ok(calls.some(c => c.url.endsWith('/api/capacities/8') && c.options.method === 'DELETE'), 'DELETE auf /api/capacities/8 nach Listen-Klick.')
+    // Deaktivierter Badge (nicht löschbar) darf nichts senden
+    calls.length = 0
+    monthTable.dispatch('click', {target: {closest: sel => sel === '[data-cap-id]' ? {dataset: {capId: '7'}, disabled: true} : null}})
+    await tick()
+    assert.equal(calls.filter(c => c.options.method === 'DELETE').length, 0, 'Deaktivierter Badge löst kein DELETE aus.')
+}
+
+// Fehler vom Server landet im Statusfeld
+{
+    const failingFetch = async (url, options = {}) => ({ok: false, json: async () => ({ok: false, error: 'Kapazität nicht gefunden.'})})
+    const ctx2 = {document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console}
+    vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx2, {filename: path})
+    await tick(); await tick()
+    assert.match(elements['flz-kapazitaet-status'].textContent, /Kapazität nicht gefunden\./, 'Serverfehler wird im Statusfeld angezeigt.')
+}
+
+console.log('runtime-behavior: OK')

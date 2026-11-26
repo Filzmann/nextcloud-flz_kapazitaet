@@ -1,0 +1,31 @@
+# Kapazitätsmeldungen
+
+Nextcloud-App `flz_kapazitaet`: Assistentinnen melden ihre freien Kapazitäten (laufender oder kommender Monat) an das Büro; das Büro erfasst und pflegt sie zentral. Die App ersetzt die bisherige Excel-Erfassung.
+
+## Aktueller Stand (v1, Entwicklung)
+
+- **Erfassung**: Einzel- oder Massenerfassung vieler Kapazitäten für eine Assistenz über ein Formular mit dynamischen Zeilen (`POST /api/capacities`, `POST /api/capacities/bulk`). Pro Kapazität: Tag (JJJJ-MM-TT), optionale Einschränkung (leer = alle Schichten am Tag anfragbar, `frueh`, `spaet`, `tag`, `nacht`) und kurze Notiz (max. 500 Zeichen).
+- **Monatsübersicht**: Matrix mit einer Zeile je bekannter Assistenz und einer Spalte je Kalendertag des gewählten Monats (Instanz-Zeitzone). Badges: `•` alle Schichten, `F` früh, `S` spät, `T` Tag, `N` Nacht. Klick auf ein Badge löscht die Kapazität (nur eigene oder als Büro).
+- **Liste**: alle sichtbaren Kapazitäten sortiert nach Tag mit Löschmöglichkeit.
+- **Berechtigung (deny by default, serverseitig geprüft)**: eigene Kapazitäten darf jede Person selbst lesen/anlegen/löschen. Mitglieder der nativen Nextcloud-Gruppen aus der AppConfig `office_groups` (Admin-Einstellungen, kommagetrennt) sehen und bearbeiten alle Kapazitäten. Unbekannte Assistenz-UIDs werden abgelehnt.
+- **Cross-App-Vertrag**: `OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent` (V1, read-only) liefert Kapazitäten für angefragte Assistenz-UIDs und einen Zeitraum an Konsumenten wie flz_akut. Abgleichregel (`CapacityMatching`): Ein Tag umfasst 00:00–24:00 Uhr in der Instanz-Zeitzone; eine Schicht zählt, wenn sie den Tag überlappt. `nacht` = mehr als die Hälfte der Schichtdauer liegt zwischen 00:00 und 06:00 Uhr; `tag` = nicht nacht; `frueh` = Schichtbeginn vor 12:00 Uhr; `spaet` = Beginn ab 12:00 Uhr.
+- **Datenschutz**: PersonalDataProvider und ProcessingMetadataProvider gegen den öffentlichen flz_data_protection-V1-Vertrag; Processing-Katalog in `resources/privacy-processing.json` (Rechtsgrundlage, Retention und Backup als `PRIVACY-DECISION-REQUIRED` ausgewiesen). Zeitzone ist die Instanz-Zeitzone aus den Nextcloud-Systemeinstellungen.
+
+## Installation und Betrieb
+
+- App im `custom_apps`-Verzeichnis ablegen und in Nextcloud aktivieren (`occ app:enable flz_kapazitaet`); Migration legt die Tabelle `flz_kapazitaet_cap` an.
+- Deklarierter Support: Nextcloud 33–35. Lizenz: AGPL (siehe `LICENSE`).
+- Admin-Einstellung `office_groups` (AppConfig, kommagetrennt) konfiguriert die Büro-Gruppen.
+
+## Tests
+
+- PHP: `php tests/run.php` (Domain-, Workflow-, Provider- und Vertragstests mit InMemory-Store).
+- JavaScript: `node tests/run-js.mjs` (Syntax-/Smoke- und Runtime-Verhaltenstests gegen gemockte DOM-/fetch-Umgebung).
+
+## Dokumentationsindex
+
+- `ROADMAP.md`: offene Arbeit und Entscheidungen.
+- `CHANGELOG.md`: abgeschlossene Änderungen.
+- `docs/architecture.md`: fachliche und technische Architektur, Daten- und Integrationsgrenzen.
+- `docs/manual-acceptance.md`: manuelle Prüfvorschrift.
+- `resources/privacy-processing.json`: kanonischer Processing-Katalog (technischer Vertrag).

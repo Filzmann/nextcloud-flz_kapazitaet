@@ -1,0 +1,15 @@
+#flz-kapazitaet-app { max-width: 1200px; margin: 0 auto; padding: 0 16px 32px; }
+#flz-kapazitaet-app header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+#flz-kapazitaet-status { color: var(--color-text-maxcontrast); }
+.table-scroll { overflow-x: auto; }
+#flz-kapazitaet-app table { border-collapse: collapse; width: 100%; }
+#flz-kapazitaet-app th, #flz-kapazitaet-app td { border: 1px solid var(--color-border); padding: 4px 8px; text-align: left; vertical-align: middle; }
+#flz-kapazitaet-app thead th { position: sticky; top: 0; background: var(--color-main-background); }
+.flz-kap-month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.flz-kap-legend { color: var(--color-text-maxcontrast); font-size: 0.9em; }
+#flz-kap-month-table td.flz-kap-day { text-align: center; white-space: nowrap; }
+.flz-kap-badge { display: inline-block; min-width: 1.4em; margin: 1px; padding: 0 4px; border-radius: 3px; background: var(--color-primary-element-light); color: var(--color-primary-element-dark, var(--color-text-maxcontrast)); font-weight: bold; cursor: pointer; }
+.flz-kap-badge:hover, .flz-kap-badge:focus-visible { outline: 2px solid var(--color-primary-element); }
+.flz-kap-badge-n { background: var(--color-primary-element); color: var(--color-primary-text); }
+.button-row { display: flex; gap: 8px; margin: 8px 0; }
+.hidden-visually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

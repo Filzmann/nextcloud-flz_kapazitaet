@@ -1,0 +1,51 @@
+# Architektur – Kapazitätsmeldungen (flz_kapazitaet)
+
+## Zweck und Einordnung
+
+Die App erfasst Kapazitätsmeldungen von Assistentinnen an das Büro: an welchen Tagen im laufenden oder kommenden Monat sie noch arbeiten könnten, optional eingeschränkt auf früh/spät/Tag/Nacht. Kategorie A gemäß ADR 0001: eigenständige Laufzeit-App **ohne** gemeinsame Bibliothek (kein LocalBase). Es gibt keine schreibende Abhängigkeit zu anderen Fach-Apps.
+
+## Datenmodell
+
+Tabelle `flz_kapazitaet_cap` (Migration `Version000001Date202611260001`):
+
+| Spalte | Bedeutung |
+| --- | --- |
+| `id` | Primärschlüssel |
+| `assistant_uid` | Nextcloud-UID der Assistenz (Index zusammen mit `day`) |
+| `day` | Kalendertag (DATE) in der Instanz-Zeitzone |
+| `restriction` | `''` (alle Schichten), `frueh`, `spaet`, `tag`, `nacht` |
+| `note` | optionale kurze Notiz (max. 500 Zeichen, NULL wenn leer) |
+| `created_by` / `created_at` / `updated_at` | Erfassungs-Audit |
+
+Es gibt keine eigenen Sessions, Tokens oder Caches. Die Instanz-Zeitzone kommt aus den Nextcloud-Systemeinstellungen (`IConfig` system `timezone`) — Single Source of Truth, keine eigene Zeitzonen-Einstellung.
+
+## Berechtigung (deny by default, serverseitig)
+
+`AccessService` prüft vor jedem Zugriff:
+
+- Lesen: eigene Kapazitäten (`listForUids([currentUid])`) oder, bei Mitgliedschaft in einer der nativen Gruppen aus AppConfig `office_groups`, alle (`listAll`).
+- Schreiben (anlegen/löschen): eigene UID oder Büro-Gruppe (`assertCanWrite`). Löschen fremder Kapazitäten ohne Büro-Recht ist `403`. Unbekannte Assistenz-UIDs werden beim Anlegen abgelehnt (`IUserManager::userExists`).
+- Alle Endpunkte sind `NoAdminRequired`; schreibende Endpunkte (POST/DELETE) haben **kein** `NoCSRFRequired` und bleiben damit CSRF-geschützt. GET-Endpunkte sind `NoCSRFRequired`.
+
+## Schichten und Abgleichregel
+
+`CapacityMatching` definiert den fachlichen Abgleich (identisch in PHP und im JS-Konsumenten):
+
+- Ein Kapazitätstag umfasst den Kalendertag 00:00 bis Folgetag 00:00 Uhr in der Instanz-Zeitzone. Eine Schicht zählt, wenn sie diesen Zeitraum überlappt (auch über Mitternacht).
+- `nacht`: mehr als die Hälfte der Schichtdauer liegt zwischen 00:00 und 06:00 Uhr (dieselbe Regel wie die Tag/Nacht-Anzeige in flz_akut).
+- `tag`: nicht nacht. `frueh`: Schichtbeginn vor 12:00 Uhr Instanz-Zeit. `spaet`: Beginn ab 12:00 Uhr.
+- `''` (leer): alle Schichten des Tages.
+
+## Cross-App-Vertrag (öffentlich, versioniert, read-only)
+
+`OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent` (V1) wird vom `CapacityQueryListener` beantwortet: Er erhält Start/Ende (UTC) und eine Liste von Assistenz-UIDs, liefert `CapacityInterval`-Einträge nur für angefragte UIDs, deren Tag das Fenster überlappt. Konsumenten (z. B. flz_akut) dispatchen den Event fail-closed per `class_exists` und behandeln ein fehlendes/fehlerhaftes Provider-Ergebnis als leere Liste (gültiger Standalone-Zustand, keine Rechte). Die App liest oder schreibt niemals Tabellen, Klassen oder AppConfig anderer Apps; der Vertrag liegt vollständig in dieser App.
+
+## Controller-Schichten
+
+Controller bleiben dünn (`PageController`, `CapacityController` mit `respond`-Wrapper: 400 bei `InvalidArgumentException`, 403 bei `DomainException`, 503 sonst). Fachlogik liegt in `CapacityWorkflow` (Validierung: Tag als `Y-m-d`, Einschränkung aus fester Liste, Notiz max. 500 Zeichen), Datenzugriff in `CapacityStore`/`DbCapacityStore` (QueryBuilder, gebundene Parameter).
+
+## Datenschutz
+
+- Personenbezogene Verarbeitung `capacity_reports` mit Katalog in `resources/privacy-processing.json` (Schema `docs/contracts/privacy-processing-metadata.schema.json` im Parent). Rechtsgrundlage, automatische Retention und Backup/Restore sind als `PRIVACY-DECISION-REQUIRED` ausgewiesen, nicht technisch ersetzt.
+- `KapazitaetPersonalDataProvider` (PersonalDataProvider V1 gegen flz_data_protection) projiziert eigene und erfasste Kapazitäten als Art.-15-Auskunft; `KapazitaetProcessingMetadataProvider` liefert den Katalog. Registrierung über `KapazitaetProviderListener`.
+- Notizen sind Freitext mit Zweckbindung; keine Telefonnummern, Diagnosen oder Kommunikationsinhalte. Logs enthalten keine Notiz-Inhalte.

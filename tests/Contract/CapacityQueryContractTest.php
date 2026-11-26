@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCP\EventDispatcher { if (!class_exists(Event::class)) { class Event { public function __construct() {} } } interface IEventListener { public function handle(Event $event): void; } }
+
+namespace {
+
+use OCA\FlzKapazitaet\Listener\CapacityQueryListener;
+use OCA\FlzKapazitaet\PublicApi\V1\CapacityInterval;
+use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
+use OCA\FlzKapazitaet\Tests\Support\InMemoryCapacityStore;
+
+$fail = static function (string $message): void { throw new RuntimeException($message); };
+
+// Event-Vertrag: ungültiger Zeitraum, Filterung nach UID und Überlappung
+try { new CapacityQueryEvent(new DateTimeImmutable('2026-11-27'), new DateTimeImmutable('2026-11-27'), ['alice']); $fail('Gleiches Start/Ende muss abgelehnt werden.'); }
+catch (InvalidArgumentException) {}
+
+$event = new CapacityQueryEvent(new DateTimeImmutable('2026-11-26T00:00:00+00:00'), new DateTimeImmutable('2026-11-28T00:00:00+00:00'), ['alice', 'alice', 'bob']);
+if ($event->employeeUids() !== ['alice', 'bob']) $fail('UIDs müssen eindeutig und in Reihenfolge bleiben.');
+$event->add(new CapacityInterval('alice', '2026-11-26'));
+$event->add(new CapacityInterval('mallory', '2026-11-26')); // nicht angefragt -> ignoriert
+$event->add(new CapacityInterval('alice', '2026-12-24')); // außerhalb des Fensters -> ignoriert
+$event->add(new CapacityInterval('bob', '2026-11-27', 'nacht', 'Notiz'));
+if (count($event->capacities()) !== 2) $fail('Event muss UID- und Zeitraumfilter anwenden.');
+$first = $event->capacities()[0]->toArray();
+if ($first !== ['uid' => 'alice', 'day' => '2026-11-26', 'restriction' => '', 'note' => null]) $fail('toArray-Vertrag verletzt: ' . json_encode($first));
+
+// Intervall-Vertrag
+try { new CapacityInterval('alice', '26.11.2026'); $fail('Ungültiger Tag muss abgelehnt werden.'); }
+catch (InvalidArgumentException) {}
+try { new CapacityInterval('alice', '2026-11-26', 'alles'); $fail('Ungültige Einschränkung muss abgelehnt werden.'); }
+catch (InvalidArgumentException) {}
+$interval = new CapacityInterval('alice', '2026-11-26', ' NACHT ');
+if ($interval->restriction() !== 'nacht') $fail('Einschränkung muss normalisiert werden.');
+if (!$interval->overlaps(new DateTimeImmutable('2026-11-26T23:00:00+00:00'), new DateTimeImmutable('2026-11-27T01:00:00+00:00'))) $fail('Intervall muss Überlappung über Mitternacht erkennen.');
+if ($interval->overlaps(new DateTimeImmutable('2026-11-27T00:00:00+00:00'), new DateTimeImmutable('2026-11-27T08:00:00+00:00'))) $fail('Intervall darf nicht über den Folgetag hinausreichen.');
+
+// Listener: beantwortet nur angefragte UIDs im Zeitraum aus dem Store
+$store = new InMemoryCapacityStore();
+$store->insert(['assistant_uid' => 'alice', 'day' => new DateTimeImmutable('2026-11-26'), 'restriction' => '', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
+$store->insert(['assistant_uid' => 'alice', 'day' => new DateTimeImmutable('2026-12-24'), 'restriction' => 'nacht', 'note' => 'außerhalb', 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
+$store->insert(['assistant_uid' => 'bob', 'day' => new DateTimeImmutable('2026-11-27'), 'restriction' => 'tag', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
+$store->insert(['assistant_uid' => 'mallory', 'day' => new DateTimeImmutable('2026-11-27'), 'restriction' => '', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
+$listener = new CapacityQueryListener($store);
+$event2 = new CapacityQueryEvent(new DateTimeImmutable('2026-11-26T00:00:00+00:00'), new DateTimeImmutable('2026-11-28T00:00:00+00:00'), ['alice', 'bob']);
+$listener->handle($event2);
+$days = array_map(static fn(CapacityInterval $c): array => $c->toArray(), $event2->capacities());
+if (count($days) !== 2) $fail('Listener darf nur angefragte UIDs im Fenster liefern, got: ' . json_encode($days));
+if ($days[0]['day'] !== '2026-11-26' || $days[1]['day'] !== '2026-11-27' || $days[1]['uid'] !== 'bob') $fail('Listener-Ergebnisreihenfolge/-inhalt falsch: ' . json_encode($days));
+// Fremd-Event wird ignoriert
+$listener->handle(new OCP\EventDispatcher\Event());
+
+echo "CapacityQueryContractTest: OK\n";
+}

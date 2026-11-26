@@ -1,0 +1,123 @@
+(function () {
+    'use strict'
+    const root = document.getElementById('flz-kapazitaet-app')
+    if (!root) return
+    const status = document.getElementById('flz-kapazitaet-status')
+    const monthInput = document.getElementById('flz-kap-month')
+    const monthTable = document.getElementById('flz-kap-month-table')
+    const bulkRows = document.getElementById('flz-kap-bulk-rows')
+    const listBody = document.getElementById('flz-kap-list')
+
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot', "'": '&#039;'}[character]))
+    const url = path => OC.generateUrl('/apps/flz_kapazitaet' + path)
+    const pad = n => String(n).padStart(2, '0')
+    const tz = () => String(state.timezone || 'UTC')
+    const tzParts = date => { const p = {}; for (const part of new Intl.DateTimeFormat('en-US', {timeZone: tz(), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(date)) p[part.type] = part.value; return {year: Number(p.year), month: Number(p.month), day: Number(p.day)} }
+    const todayMonth = () => { const p = tzParts(new Date()); return p.year + '-' + pad(p.month) }
+    const monthDays = ym => { const [y, m] = ym.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).getUTCDate(); const days = []; for (let d = 1; d <= last; d++) days.push(y + '-' + pad(m) + '-' + pad(d)); return days }
+    const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + delta, 1)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) }
+    const RESTRICTIONS = [['', 'alle Schichten'], ['frueh', 'Früh'], ['spaet', 'Spät'], ['tag', 'Tag'], ['nacht', 'Nacht']]
+    const restrictionLabel = r => (RESTRICTIONS.find(item => item[0] === r) || ['', r])[1]
+    const badgeLabel = r => ({'': '•', frueh: 'F', spaet: 'S', tag: 'T', nacht: 'N'})[r] || r
+    const assistantName = uid => (state.assistants.find(a => a.uid === uid) || {}).name || uid
+    const fmtDay = iso => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y }
+    const canDelete = cap => state.office || cap.mine
+
+    let state = {uid: null, office: false, timezone: 'UTC', assistants: [], capacities: []}
+    let bulkInitialized = false
+
+    async function api(path, options = {}) {
+        const response = await fetch(url(path), {credentials: 'same-origin', headers: {'Content-Type': 'application/json', requesttoken: OC.requestToken}, ...options})
+        const data = await response.json()
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Fehler bei der Anfrage.')
+        return data
+    }
+
+    async function reload() {
+        status.textContent = 'Daten werden geladen …'
+        state = await api('/api/state')
+        if (!state.assistants.some(a => a.uid === state.uid)) state.assistants.unshift({uid: state.uid, name: assistantName(state.uid) + ' (ich)'})
+        state.assistants.sort((a, b) => a.name.localeCompare(b.name, 'de'))
+        if (!monthInput.value) monthInput.value = todayMonth()
+        if (!bulkInitialized) { bulkInitialized = true; renderBulkRows(3) }
+        renderMonth()
+        renderList()
+        status.textContent = state.office ? 'Büro-Ansicht: alle Kapazitäten sichtbar.' : 'Nur eigene Kapazitäten sichtbar.'
+    }
+
+    function renderMonth() {
+        const days = monthDays(monthInput.value)
+        const byUidDay = {}
+        for (const cap of state.capacities) { (byUidDay[cap.uid + '|' + cap.day] = byUidDay[cap.uid + '|' + cap.day] || []).push(cap) }
+        let head = '<tr><th>Assistenz</th>' + days.map(d => '<th>' + d.slice(8) + '.' + d.slice(5, 7) + '.</th>').join('') + '</tr>'
+        monthTable.querySelector('thead').innerHTML = head
+        const rows = state.assistants.map(a => {
+            const cells = days.map(d => {
+                const caps = byUidDay[a.uid + '|' + d] || []
+                const badges = caps.map(c => '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(d) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>').join('')
+                return '<td class="flz-kap-day">' + badges + '</td>'
+            }).join('')
+            return '<tr><th scope="row">' + esc(a.name) + '</th>' + cells + '</tr>'
+        }).join('')
+        monthTable.querySelector('tbody').innerHTML = rows
+    }
+
+    function bulkRowHtml(index) {
+        const options = state.assistants.map(a => '<option value="' + esc(a.uid) + '"' + (a.uid === state.uid ? ' selected' : '') + (state.office || a.uid === state.uid ? '' : ' disabled') + '>' + esc(a.name + ' (' + a.uid + ')') + '</option>').join('')
+        const restrictionOptions = RESTRICTIONS.map(r => '<option value="' + r[0] + '">' + esc(r[1]) + '</option>').join('')
+        return '<tr><td><select name="uid" aria-label="Assistenz Zeile ' + (index + 1) + '">' + options + '</select></td>'
+            + '<td><input name="day" type="date" required aria-label="Tag Zeile ' + (index + 1) + '"></td>'
+            + '<td><select name="restriction" aria-label="Einschränkung Zeile ' + (index + 1) + '">' + restrictionOptions + '</select></td>'
+            + '<td><input name="note" maxlength="500" aria-label="Notiz Zeile ' + (index + 1) + '"></td>'
+            + '<td><button type="button" data-row-remove aria-label="Zeile ' + (index + 1) + ' entfernen">Entfernen</button></td></tr>'
+    }
+
+    function renderBulkRows(count) {
+        const start = bulkRows.querySelectorAll('tr').length
+        for (let i = start; i < count; i++) bulkRows.insertAdjacentHTML('beforeend', bulkRowHtml(i))
+    }
+
+    async function saveBulk() {
+        const entries = []
+        for (const row of bulkRows.querySelectorAll('tr')) {
+            const uid = row.querySelector('[name=uid]').value
+            const day = row.querySelector('[name=day]').value
+            if (!uid || !day) continue
+            entries.push({uid, day, restriction: row.querySelector('[name=restriction]').value, note: row.querySelector('[name=note]').value})
+        }
+        if (entries.length === 0) { status.textContent = 'Keine vollständigen Zeilen zum Speichern.'; return }
+        status.textContent = 'Kapazitäten werden gespeichert …'
+        await api('/api/capacities/bulk', {method: 'POST', body: JSON.stringify({capacitiesJson: JSON.stringify(entries)})})
+        bulkRows.innerHTML = ''
+        renderBulkRows(3)
+        await reload()
+    }
+
+    function renderList() {
+        const rows = [...state.capacities].sort((a, b) => (a.day + a.uid).localeCompare(b.day + b.uid))
+        listBody.innerHTML = rows.map(c => '<tr><td>' + esc(assistantName(c.uid)) + '</td><td>' + esc(fmtDay(c.day)) + '</td><td>' + esc(restrictionLabel(c.restriction)) + '</td><td>' + esc(c.note || '') + '</td><td>'
+            + (canDelete(c) ? '<button type="button" data-delete="' + c.id + '">Löschen</button>' : '') + '</td></tr>').join('')
+            || '<tr><td colspan="5">Noch keine Kapazitäten erfasst.</td></tr>'
+    }
+
+    document.getElementById('flz-kap-prev-month').addEventListener('click', () => { monthInput.value = shiftMonth(monthInput.value, -1); renderMonth() })
+    document.getElementById('flz-kap-next-month').addEventListener('click', () => { monthInput.value = shiftMonth(monthInput.value, 1); renderMonth() })
+    monthInput.addEventListener('change', renderMonth)
+    document.getElementById('flz-kap-add-row').addEventListener('click', () => renderBulkRows(bulkRows.querySelectorAll('tr').length + 1))
+    document.getElementById('flz-kap-save').addEventListener('click', () => { saveBulk().catch(error => { status.textContent = error.message }) })
+    bulkRows.addEventListener('click', event => { const button = event.target.closest('[data-row-remove]'); if (button) button.closest('tr').remove() })
+    monthTable.addEventListener('click', event => {
+        const button = event.target.closest('[data-cap-id]')
+        if (!button || button.disabled) return
+        api('/api/capacities/' + encodeURIComponent(button.dataset.capId), {method: 'DELETE'})
+            .then(reload).catch(error => { status.textContent = error.message })
+    })
+    listBody.addEventListener('click', event => {
+        const button = event.target.closest('[data-delete]')
+        if (!button) return
+        api('/api/capacities/' + encodeURIComponent(button.dataset.delete), {method: 'DELETE'})
+            .then(reload).catch(error => { status.textContent = error.message })
+    })
+
+    reload().catch(error => { status.textContent = error.message })
+})()

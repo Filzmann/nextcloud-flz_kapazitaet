@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\FlzKapazitaet\Controller;
+
+use OCA\FlzKapazitaet\AppInfo\Application;
+use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
+use OCA\FlzKapazitaet\Repository\CapacityStore;
+use OCA\FlzKapazitaet\Service\AccessService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\IConfig;
+use OCP\IRequest;
+use OCP\IUserManager;
+
+final class CapacityController extends Controller {
+    public function __construct(
+        IRequest $request,
+        private AccessService $access,
+        private CapacityStore $store,
+        private CapacityWorkflow $workflow,
+        private IConfig $systemConfig,
+        private IUserManager $userManager,
+    ) { parent::__construct(Application::APP_ID, $request); }
+
+    #[NoAdminRequired, NoCSRFRequired]
+    public function state(): DataResponse {
+        return $this->respond(function (): array {
+            $uid = $this->access->currentUid();
+            $office = $this->access->isOffice();
+            $rows = $office ? $this->store->listAll() : $this->store->listForUids([$uid]);
+            $capacities = array_map(static fn(array $row): array => [
+                'id' => (int)$row['id'],
+                'uid' => (string)$row['assistant_uid'],
+                'day' => (string)$row['day'],
+                'restriction' => (string)$row['restriction'],
+                'note' => $row['note'] === null ? null : (string)$row['note'],
+                'mine' => (string)$row['assistant_uid'] === $uid,
+            ], $rows);
+            $uids = array_values(array_unique(array_map(static fn(array $row): string => (string)$row['assistant_uid'], $rows)));
+            sort($uids);
+            $assistants = array_map(fn(string $assistantUid): array => [
+                'uid' => $assistantUid,
+                'name' => $this->userManager->get($assistantUid)?->getDisplayName() ?? $assistantUid,
+            ], $uids);
+            return ['uid' => $uid, 'office' => $office, 'timezone' => $this->timezone(), 'assistants' => $assistants, 'capacities' => $capacities];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function create(string $assistantUid, string $day, string $restriction = '', string $note = ''): DataResponse {
+        return $this->respond(function () use ($assistantUid, $day, $restriction, $note): array {
+            $this->access->assertCanWrite($assistantUid);
+            $this->assertUserExists($assistantUid);
+            return ['capacity' => $this->workflow->create($assistantUid, $day, $restriction, $note, $this->access->currentUid())];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function createBulk(string $capacitiesJson): DataResponse {
+        return $this->respond(function () use ($capacitiesJson): array {
+            $entries = json_decode($capacitiesJson, true);
+            if (!is_array($entries) || !array_is_list($entries)) throw new \InvalidArgumentException('Die Kapazitäten müssen als Liste übermittelt werden.');
+            foreach ($entries as $entry) {
+                if (!is_array($entry)) throw new \InvalidArgumentException('Jeder Kapazitätseintrag muss ein Objekt sein.');
+                $entryUid = (string)($entry['uid'] ?? '');
+                $this->access->assertCanWrite($entryUid);
+                $this->assertUserExists($entryUid);
+            }
+            return ['capacities' => $this->workflow->createBulk($entries, $this->access->currentUid())];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function delete(int $id): DataResponse {
+        return $this->respond(function () use ($id): array {
+            $this->workflow->delete($id, $this->access->currentUid(), $this->access->isOffice());
+            return ['deleted' => $id];
+        });
+    }
+
+    private function assertUserExists(string $assistantUid): void {
+        if (!$this->userManager->userExists($assistantUid)) throw new \InvalidArgumentException('Unbekannte Assistenz-UID.');
+    }
+
+    private function timezone(): string {
+        $tz = $this->systemConfig->getValueString('timezone', 'UTC');
+        return $tz === '' ? 'UTC' : $tz;
+    }
+
+    private function respond(callable $callback): DataResponse {
+        try {
+            return new DataResponse(['ok' => true] + $callback());
+        } catch (\InvalidArgumentException $e) {
+            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 400);
+        } catch (\DomainException $e) {
+            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
+        } catch (\Throwable) {
+            return new DataResponse(['ok' => false, 'error' => 'Kapazitätsmeldungen sind vorübergehend nicht verfügbar.'], 503);
+        }
+    }
+}

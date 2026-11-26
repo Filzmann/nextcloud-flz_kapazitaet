@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "app_id": "flz_kapazitaet",
+  "processings": [
+    {
+      "processing_id": "capacity_reports",
+      "name": "Kapazitätsmeldungen der Assistenzen",
+      "controller": {
+        "component": "Kapazitätsmeldungen",
+        "business_owner": "Büroorganisation und Büroleitung"
+      },
+      "data_categories": [
+        "Nextcloud-UID der Assistenz",
+        "Kalendertag der Kapazität",
+        "Einschränkung (leer/früh/spät/Tag/Nacht)",
+        "optionale kurze Notiz",
+        "Erfasser-UID und Erfassungszeitpunkt"
+      ],
+      "data_subjects": [
+        "Assistenzpersonen",
+        "Bearbeitende Mitglieder berechtigter Bürorollen"
+      ],
+      "purposes": [
+        "Einsatzplanung: an welchen Tagen im laufenden oder kommenden Monat die Assistenz noch arbeiten könnte",
+        "Bereitstellung passender Kapazitäten an die Akutschichtvermittlung (read-only)"
+      ],
+      "access_roles": [
+        "Die betroffene Person für eigene Kapazitäten",
+        "Büros (native Nextcloud-Gruppen aus AppConfig office_groups) für alle Kapazitäten"
+      ],
+      "recipients": [
+        {
+          "category": "Berechtigte Bürorollen",
+          "allowed_disclosures": [
+            "Kapazitätstag, Einschränkung, Notiz"
+          ],
+          "conditions": [
+            "Serverseitige Prüfung von Eigentum oder Bürorolle"
+          ]
+        },
+        {
+          "category": "Akutschichtvermittlung flz_akut",
+          "allowed_disclosures": [
+            "UID, Tag, Einschränkung, Notiz für angefragte Team-AS und sichtbaren Zeitraum"
+          ],
+          "conditions": [
+            "Read-only über CapacityQueryEvent V1",
+            "Nur wenn flz_kapazitaet installiert und kompatibel",
+            "Ohne Provider bleibt das Ergebnis leer (Standalone)"
+          ]
+        }
+      ],
+      "data_sources": [
+        "Manuelle Eingaben der betroffenen Person oder berechtigter Bürorollen",
+        "App-eigene Tabelle flz_kapazitaet_cap"
+      ],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Personenbezogene Kapazitätsmeldungen",
+        "planned_processing": "Einsatz- und Kapazitätsplanung",
+        "missing_decision": "Kundenlokale Rechtsgrundlage und Erforderlichkeit der optionalen Notiz",
+        "reason": "Diese Entscheidung ist nicht technisch ableitbar.",
+        "technical_impact": "Keine Rechtsgrundlage wird behauptet; Notiz bleibt kurz und zweckgebunden.",
+        "privacy_preserving_alternative": "Kapazität ohne Notiz erfassen.",
+        "responsible_party": "kundenlokal zu dokumentieren",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "capacity_report_retention",
+        "trigger": "Manuelle Löschung",
+        "duration_or_deadline": "PRIVACY-DECISION-REQUIRED: keine automatische Frist in v1",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Löschung durch betroffene Person oder Büro",
+          "Automatische Aufbewahrungsfrist ist eine offene fachliche Entscheidung"
+        ]
+      },
+      "logging": {
+        "audit_requirements": [
+          "Erfassung und Löschung bleiben über created_by/created_at nachvollziehbar"
+        ],
+        "personal_data_policy": "Keine Inhalte aus Notizen in technische Logs übernehmen."
+      },
+      "backup": {
+        "relevance": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Kapazitätsmeldungen in der Nextcloud-Datenbank",
+          "planned_processing": "Betriebliche Sicherung und Wiederherstellung",
+          "missing_decision": "Backupdauer und Löschwiederanlauf nach Restore",
+          "reason": "Die App kennt den externen Sicherungsbetrieb nicht.",
+          "technical_impact": "Keine separate App-Sicherung.",
+          "privacy_preserving_alternative": "Keine zusätzlichen Exportkopien erzeugen.",
+          "responsible_party": "kundenlokaler IT-Betrieb",
+          "blocking": false
+        },
+        "restore_handling": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Wiederhergestellte Kapazitätsmeldungen",
+          "planned_processing": "Erneute Fristprüfung",
+          "missing_decision": "Getesteter Wiederanlauf nach Restore",
+          "reason": "Restorezustand ist für die App nicht zuverlässig erkennbar.",
+          "technical_impact": "Keine automatische Löschung in v1.",
+          "privacy_preserving_alternative": "Manuelle Prüfung nach Restore.",
+          "responsible_party": "Datenschutzbeauftragte und IT-Betrieb",
+          "blocking": false
+        }
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "App-eigener PersonalDataProvider projiziert explizite UID-Bezüge.",
+        "other_outputs": [
+          "Monatsmatrix in der App-Oberfläche",
+          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)"
+        ],
+        "minimization": "Keine Telefonnummern, Diagnosen, Scores oder Rankings."
+      },
+      "data_subject_rights": {
+        "article_15": "App-eigener PersonalDataProvider.",
+        "rectification": "Eigene Kapazitäten können berichtigt/gelöscht werden; Büros für alle.",
+        "restriction": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Strittige Kapazitätsmeldungen",
+          "planned_processing": "Nutzungseinschränkung",
+          "missing_decision": "Kein Sperrgrund vorgesehen.",
+          "reason": "Keine automatische Löschung in v1.",
+          "technical_impact": "Kein Hold-Mechanismus.",
+          "privacy_preserving_alternative": "Löschung auf Antrag.",
+          "responsible_party": "kundenlokal",
+          "blocking": false
+        },
+        "erasure_or_anonymization": "Vollständige Löschung des Eintrags auf Antrag."
+      },
+      "international_transfers": "Die App übermittelt selbst keine Daten an Drittländer.",
+      "automated_decisions": "Die Abgleichregel (Tag/Nacht/früh/spät) ist ein regelbasierter Hinweis; Vermittlung erfolgt durch Personen.",
+      "special_safeguards": [
+        "Deny by default: ohne Bürogruppe nur eigene Kapazitäten",
+        "Serverseitige Schreibprüfung je Eintrag",
+        "Read-only-V1-Vertrag für flz_akut, fail-closed ohne Provider",
+        "Keine Kommunikationsinhalte"
+      ],
+      "systems": [
+        "Nextcloud",
+        "Kapazitätsmeldungen",
+        "flz_akut (Konsument, optional)"
+      ]
+    }
+  ]
+}
