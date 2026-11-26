@@ -11,8 +11,9 @@ class El {
     setAttribute(name, value) { this.attrs[name] = String(value) }
     showModal() { this.open = true }
     close() { this.open = false }
+    get classList() { const classes = new Set(this._classes || (this._classes = [])); return { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) } }
     getAttribute(name) { return name in this.attrs ? this.attrs[name] : null }
-    set innerHTML(v) { this._innerHTML = String(v); if (this.id === 'flz-kap-bulk-rows') this.rows = parseBulkRows(this._innerHTML) }
+    set innerHTML(v) { this._innerHTML = String(v); this._options = null; if (this.id === 'flz-kap-bulk-rows') this.rows = parseBulkRows(this._innerHTML) }
     get innerHTML() { return this._innerHTML }
     insertAdjacentHTML(_pos, html) { this.innerHTML = this._innerHTML + html }
     addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn) }
@@ -22,7 +23,11 @@ class El {
         if (sel === 'tbody') return this.tbody ??= new El('tbody')
         return null
     }
-    querySelectorAll(sel) { return sel === 'tr' ? this.rows : [] }
+    querySelectorAll(sel) {
+        if (sel === 'tr') return this.rows
+        if (sel === '[role=option]') return this._options ??= [...this._innerHTML.matchAll(/<li role="option" data-uid="([^"]+)"[^>]*>/g)].map(m => ({dataset: {uid: m[1]}, classList: { _set: new Set(), add(c) { this._set.add(c) }, remove(c) { this._set.delete(c) }, contains(c) { return this._set.has(c) } }}))
+        return []
+    }
 }
 
 function parseBulkRows(html) {
@@ -38,20 +43,25 @@ function parseBulkRows(html) {
             const first = /<option value="([^"]*)"/.exec(hit[2])
             return {value: selected ? selected[1] : (first ? first[1] : '')}
         }
-        const fields = {'[name=uid]': read('uid', 'input'), '[name=day]': read('day', 'input'), '[name=note]': read('note', 'input')}
+        const fields = {'[name=day]': read('day', 'input'), '[name=note]': read('note', 'input')}
         const boxes = [...cell.matchAll(/<input type="checkbox" name="restriction" value="([^"]+)"( checked)?>/g)].map(m => ({value: m[1], checked: Boolean(m[2])}))
+        const suggestions = new El('flz-kap-suggestions')
+        const uidCell = {querySelector: sel => sel === '.flz-kap-suggestions' ? suggestions : (sel === '[name=uid]' ? uidInput : null)}
+        const uidInput = {value: read('uid', 'input').value, attrs: {}, setAttribute(n, v) { this.attrs[n] = String(v) }, getAttribute(n) { return n in this.attrs ? this.attrs[n] : null }, closest: sel => sel === '[name=uid]' ? uidInput : (sel === 'td' ? uidCell : null)}
+        fields['[name=uid]'] = uidInput
         const row = {
             querySelector: sel => fields[sel] ?? null,
             querySelectorAll: sel => sel === 'input[name=restriction]' ? boxes : (sel === 'input[name=restriction]:checked' ? boxes.filter(b => b.checked) : []),
             closest: sel => sel === 'tr' ? row : null,
             remove: () => { row.removed = true },
+            suggestions,
         }
         rows.push(row)
     }
     return rows
 }
 
-const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-open-bulk', 'flz-kap-bulk-dialog', 'flz-kap-bulk-close', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-open-bulk', 'flz-kap-bulk-dialog', 'flz-kap-bulk-close', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
 const document = {getElementById: id => elements[id] ?? null}
 
@@ -200,22 +210,40 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
 
 // CSV-Export-Link zeigt auf den Export-Endpunkt
 assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv', 'CSV-Link gesetzt.')
-// Komfortsuche: input auf uid -> debounced GET /api/users -> Datalist befüllt
+// Assistenz-Suchfeld (Combobox): input -> debounced GET /api/users -> Vorschlagliste (listbox)
 {
     calls.length = 0
     const rows = elements['flz-kap-bulk-rows'].rows
-    rows[0].querySelector('[name=uid]').value = 'ali'
-    elements['flz-kap-bulk-rows'].dispatch('input', {target: {closest: sel => sel === '[name=uid]' ? rows[0].querySelector('[name=uid]') : null}})
+    const input = rows[0].querySelector('[name=uid]')
+    input.value = 'ali'
+    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
     assert.ok(calls.some(c => c.url.includes('/api/users?q=ali')), 'GET /api/users?q=ali nach Eingabe.')
-    assert.match(elements['flz-kap-users'].innerHTML, /<option value="alice">Alice A \(alice\)<\/option>/, 'Datalist mit UID als value und Name als Label.')
-    // leere Eingabe -> keine Anfrage, Datalist geleert
+    assert.match(rows[0].suggestions.innerHTML, /<li role="option" data-uid="alice">Alice A \(alice\)<\/li>/, 'Vorschlagliste (listbox) mit UID als data-uid und Name als Label.')
+    assert.equal(rows[0].suggestions.hidden, false, 'Vorschlagliste wird sichtbar.')
+    assert.equal(input.getAttribute('aria-expanded'), 'true', 'aria-expanded=true bei Treffern.')
+    // Tastatur: ArrowDown markiert ersten Vorschlag, Enter übernimmt die UID
+    elements['flz-kap-bulk-rows'].dispatch('keydown', {key: 'ArrowDown', target: input, preventDefault() {}})
+    let options = rows[0].suggestions.querySelectorAll('[role=option]')
+    assert.ok(options[0].classList.contains('active'), 'ArrowDown markiert den ersten Vorschlag.')
+    elements['flz-kap-bulk-rows'].dispatch('keydown', {key: 'Enter', target: input, preventDefault() {}})
+    assert.equal(input.value, 'alice', 'Enter übernimmt die markierte UID ins Suchfeld.')
+    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste schließt nach Enter-Auswahl.')
+    // Klick auf Vorschlag übernimmt die UID
+    input.value = 'bo'
+    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
+    await new Promise(resolve => setTimeout(resolve, 300))
+    elements['flz-kap-bulk-rows'].dispatch('click', {target: {closest: sel => sel === '[role=option]' ? {dataset: {uid: 'bob'}, closest: s2 => s2 === 'td' ? input.closest('td') : null} : null}})
+    assert.equal(input.value, 'bob', 'Klick auf Vorschlag setzt die UID ins Suchfeld.')
+    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste schließt nach Klick-Auswahl.')
+    // leere Eingabe -> keine Anfrage, Liste geleert
     calls.length = 0
-    rows[0].querySelector('[name=uid]').value = ''
-    elements['flz-kap-bulk-rows'].dispatch('input', {target: {closest: sel => sel === '[name=uid]' ? rows[0].querySelector('[name=uid]') : null}})
+    input.value = ''
+    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
     assert.ok(!calls.some(c => c.url.includes('/api/users')), 'Keine Anfrage bei leerer Eingabe.')
-    assert.equal(elements['flz-kap-users'].innerHTML, '', 'Datalist wird geleert.')
+    assert.equal(rows[0].suggestions.innerHTML, '', 'Vorschlagliste wird geleert.')
+    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste bleibt zu.')
 }
 
 // Fehler vom Server landet im Statusfeld

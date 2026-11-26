@@ -33,6 +33,11 @@
 .flz-kap-entry { display: inline-flex; align-items: center; gap: 4px; margin: 1px 8px 1px 0; white-space: nowrap; }
 .flz-kap-entry-name { font-weight: 600; }
 #flz-kap-bulk-table .flz-kap-restriction-cell { white-space: nowrap; }
+#flz-kap-bulk-table .flz-kap-uid-cell { position: relative; min-width: 14rem; }
+.flz-kap-suggestions { position: absolute; z-index: 40; top: 100%; left: 0; min-width: 100%; max-height: 14rem; overflow-y: auto; margin: 2px 0 0; padding: 0; list-style: none; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-main-background); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.flz-kap-suggestions[hidden] { display: none; }
+.flz-kap-suggestions li { padding: 6px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flz-kap-suggestions li:hover, .flz-kap-suggestions li.active, .flz-kap-suggestions li:focus-visible { background: var(--color-background-dark); }
 .flz-kap-restriction-boxes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .flz-kap-restrict { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .hidden-visually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

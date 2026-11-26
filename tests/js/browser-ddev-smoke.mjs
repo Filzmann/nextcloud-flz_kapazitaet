@@ -166,6 +166,15 @@ try {
     await evaluate(`document.getElementById('flz-kap-open-bulk').click()`);
     await waitFor(`document.getElementById('flz-kap-bulk-dialog')?.open === true`, 'Overlay öffnet per Plus-Button (showModal)', 10000);
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske liegt im Overlay.');
+    // Assistenz-Feld ist ein Suchfeld (Combobox mit Vorschlagliste, kein Datalist/Select)
+    assert.equal(await evaluate(`document.querySelector('#flz-kap-bulk-rows input[name=uid]')?.getAttribute('role')`), 'combobox', 'Assistenz-Feld ist ein Combobox-Suchfeld.');
+    assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-rows datalist, #flz-kap-bulk-rows select'))`), false, 'Kein Datalist/Select mehr im Erfassungs-Overlay.');
+    await evaluate(`(() => { const i = document.querySelector('#flz-kap-bulk-rows input[name=uid]'); i.value = 'a'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()`);
+    await waitFor(`document.querySelectorAll('#flz-kap-bulk-rows .flz-kap-suggestions li[role=option]').length > 0`, 'Vorschlagliste nach Eingabe im Suchfeld', 10000);
+    const picked = await evaluate(`(() => { const list = document.querySelector('#flz-kap-bulk-rows .flz-kap-suggestions'); const li = list.querySelector('li[role=option]'); li.click(); const i = document.querySelector('#flz-kap-bulk-rows input[name=uid]'); return { uid: i.value, expanded: i.getAttribute('aria-expanded'), hidden: list.hidden }; })()`);
+    assert.ok(picked.uid.length > 0, 'Klick auf Vorschlag übernimmt die UID ins Suchfeld.');
+    assert.equal(picked.expanded, 'false', 'aria-expanded=false nach Auswahl.');
+    assert.equal(picked.hidden, true, 'Vorschlagliste schließt nach Auswahl.');
     // Einschränkung als Checkboxen (keine Select mehr): Nacht + Früh kombinieren und speichern
     assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-rows select[name=restriction]'))`), false, 'Einschränkung darf kein Select mehr sein.');
     const boxInfo = await evaluate(`(() => { const row = document.querySelector('#flz-kap-bulk-rows tr'); const boxes = Array.from(row.querySelectorAll('input[name=restriction]')); return { count: boxes.length, values: boxes.map(b => b.value) }; })()`);

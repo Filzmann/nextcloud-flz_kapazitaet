@@ -105,9 +105,10 @@
     function bulkRowHtml(index) {
         // Einschränkung als Checkboxen: keine Auswahl = alle Schichten des Tages; Mehrfachauswahl (z. B. Nacht + Früh) wird als Komma-Liste gesendet
         const restrictionBoxes = RESTRICTIONS.slice(1).map(r => '<label class="flz-kap-restrict"><input type="checkbox" name="restriction" value="' + r[0] + '"> ' + esc(r[1]) + '</label>').join('')
-        // Komfortsuche: Freitext-Suche nach UID/Anzeigename, Datalist wird serverseitig befüllt (/api/users, nur Büro sieht fremde Nutzer)
+        // Assistenz als Suchfeld (Combobox mit Vorschlagliste je Zeile); /api/users liefert serverseitig gefiltert (nur Büro sieht fremde Nutzer)
         const uidValue = state.office ? '' : esc(state.uid)
-        return '<tr><td><input name="uid" type="search" list="flz-kap-users" autocomplete="off" required value="' + uidValue + '" placeholder="UID oder Name suchen" aria-label="Assistenz Zeile ' + (index + 1) + '"></td>'
+        const listId = 'flz-kap-suggestions-' + index
+        return '<tr><td class="flz-kap-uid-cell"><input name="uid" type="search" role="combobox" aria-expanded="false" aria-controls="' + listId + '" autocomplete="off" required value="' + uidValue + '" placeholder="Assistenz suchen …" aria-label="Assistenz Zeile ' + (index + 1) + '"><ul id="' + listId + '" class="flz-kap-suggestions" role="listbox" aria-label="Assistenz-Vorschläge Zeile ' + (index + 1) + '" hidden></ul></td>'
             + '<td><input name="day" type="date" required aria-label="Tag Zeile ' + (index + 1) + '"></td>'
             + '<td class="flz-kap-restriction-cell"><fieldset class="flz-kap-restriction-boxes"><legend class="hidden-visually">Einschränkung Zeile ' + (index + 1) + ' (keine Auswahl = alle Schichten)</legend>' + restrictionBoxes + '</fieldset></td>'
             + '<td><input name="note" maxlength="500" aria-label="Notiz Zeile ' + (index + 1) + '"></td>'
@@ -153,20 +154,62 @@
     })
     monthInput.addEventListener('change', renderMonth)
     document.getElementById('flz-kap-add-row').addEventListener('click', () => renderBulkRows(bulkRows.querySelectorAll('tr').length + 1))
-    const userList = document.getElementById('flz-kap-users')
+    // Assistenz-Suchfeld: Eingabe -> debounced GET /api/users -> Vorschlagliste (listbox) der jeweiligen Zeile
     let userSearchTimer = null
+    const suggestionsOf = input => {
+        const cell = input.closest('td')
+        return cell ? cell.querySelector('.flz-kap-suggestions') : null
+    }
+    const closeSuggestions = (input, list) => {
+        if (list) { list.innerHTML = ''; list.hidden = true }
+        if (input) input.setAttribute('aria-expanded', 'false')
+    }
     bulkRows.addEventListener('input', event => {
         const input = event.target.closest ? event.target.closest('[name=uid]') : null
-        if (!input || !userList) return
+        if (!input) return
+        const list = suggestionsOf(input)
         clearTimeout(userSearchTimer)
         userSearchTimer = setTimeout(async () => {
             const q = input.value.trim()
-            if (!q) { userList.innerHTML = ''; return }
+            if (!list) return
+            if (!q) { closeSuggestions(input, list); return }
             try {
                 const data = await api('/api/users?q=' + encodeURIComponent(q))
-                userList.innerHTML = (data.users || []).map(u => '<option value="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + '</option>').join('')
+                const users = data.users || []
+                list.innerHTML = users.map(u => '<li role="option" data-uid="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + '</li>').join('')
+                list.hidden = users.length === 0
+                input.setAttribute('aria-expanded', users.length > 0 ? 'true' : 'false')
             } catch (error) { status.textContent = error.message }
         }, 250)
+    })
+    bulkRows.addEventListener('click', event => {
+        const option = event.target.closest ? event.target.closest('[role=option]') : null
+        if (!option) return
+        const cell = option.closest('td')
+        const input = cell ? cell.querySelector('[name=uid]') : null
+        if (input) { input.value = option.dataset.uid || ''; input.setAttribute('aria-expanded', 'false') }
+        closeSuggestions(input, cell ? cell.querySelector('.flz-kap-suggestions') : null)
+    })
+    bulkRows.addEventListener('keydown', event => {
+        const input = event.target.closest ? event.target.closest('[name=uid]') : null
+        if (!input) return
+        const list = suggestionsOf(input)
+        if (!list || list.hidden) return
+        const options = [...list.querySelectorAll('[role=option]')]
+        if (!options.length) return
+        let active = options.findIndex(option => option.classList.contains('active'))
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            options.forEach(option => option.classList.remove('active'))
+            active = event.key === 'ArrowDown' ? (active + 1) % options.length : (active - 1 + options.length) % options.length
+            options[active].classList.add('active')
+        } else if (event.key === 'Enter' && active >= 0) {
+            event.preventDefault()
+            input.value = options[active].dataset.uid || ''
+            closeSuggestions(input, list)
+        } else if (event.key === 'Escape') {
+            closeSuggestions(input, list)
+        }
     })
     const csvLink = document.getElementById('flz-kap-csv')
     if (csvLink) csvLink.href = url('/api/export.csv')

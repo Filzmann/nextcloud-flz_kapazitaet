@@ -27,7 +27,6 @@ style('flz_kapazitaet','app');
     <section aria-labelledby="flz-kapazitaet-bulk-title">
       <h2 id="flz-kapazitaet-bulk-title">Kapazitäten erfassen</h2>
       <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).</p>
-      <datalist id="flz-kap-users"></datalist>
       <div class="table-scroll"><table id="flz-kap-bulk-table"><thead><tr><th>Assistenz</th><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Zeile entfernen</span></th></tr></thead><tbody id="flz-kap-bulk-rows"></tbody></table></div>
       <div class="button-row">
         <button type="button" id="flz-kap-add-row">+ Zeile hinzufügen</button>
