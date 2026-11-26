@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DDEV-Browser-Smoke `tests/browser-ddev-smoke.sh` + `tests/js/browser-ddev-smoke.mjs`: Login, Menü-Verankerung (Standalone-Eintrag bzw. FLZ-Suite-Bereich unter OrgSuite) und rendernde App-Seite gegen laufendes DDEV (google-chrome via CDP).
+
 - Menü-Verankerung zur Org-Suite (FLZ, nicht BR): OCP-only `StandaloneNavigationListener` (kein LocalBase — Umstellung auf flz_shared/flz_organization) für den Standalone-Eintrag „Kapazität“ (Order 87), plus explizites FLZ-Ziel in orgsuite `SuiteTargetCatalog::FLZ_EXTRA_TARGETS`; statische `<navigations>` aus `info.xml` entfernt.
 - Default-Büro-Gruppen: ohne gespeicherte Konfiguration gilt `office_groups = Büromitarbeiterinnen,Einsatzbegleitungen` (`AccessService::DEFAULT_OFFICE_GROUPS`); explizites Leeren in den Admin-Einstellungen schaltet Büro-Rechte ab.
 

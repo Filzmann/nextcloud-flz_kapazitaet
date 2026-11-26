@@ -25,6 +25,7 @@ Nextcloud-App `flz_kapazitaet`: Assistentinnen melden ihre freien Kapazitäten (
 
 - PHP: `php tests/run.php` (Domain-, Workflow-, Provider- und Vertragstests mit InMemory-Store).
 - JavaScript: `node tests/run-js.mjs` (Syntax-/Smoke- und Runtime-Verhaltenstests gegen gemockte DOM-/fetch-Umgebung).
+- DDEV-Browser-Smoke (opt-in, vor Push): `bash tests/browser-ddev-smoke.sh` — prüft gegen die laufende DDEV-Instanz Login, Menü-Verankerung (direkter Eintrag ohne OrgSuite bzw. FLZ-Suite-Bereich mit OrgSuite) und dass die App-Seite rendert. Voraussetzungen: DDEV läuft, `occ app:enable flz_kapazitaet`, google-chrome auf dem Host.
 
 ## Dokumentationsindex
 
