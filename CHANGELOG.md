@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Truncation-Hinweis in der AS-Vorschlagliste: `UserSearchService` holt LIMIT+1 und liefert `truncated` in `GET /api/users`; bei `truncated=true` erscheint ein nicht wählbarer Eintrag „… weitere Treffer — bitte Suche eingrenzen“.
+- Kontext-Hinweise (Effektivität) in der Vorschlagliste: neuer öffentlicher V1-Vertrag `AssistantContextQueryEvent` + `AssistantContext` (`entryDate`/`dpa`/`team`), konsumiert fail-closed über `AssistantContextService` in `GET /api/users` (`hints`-Map); UI zeigt Badges („neu seit …“, „Team …“, „DPA“) und sortiert Neu-Einsteiger vorn, dann Team im Büro. Provider (z. B. flzrecruitment plannedStartDate, Team aus der Organisation, geplantes DPA-Modul) sind eigene Folgeaufgaben.
 - Erfassungs-Overlay umgebaut: Assistenz wird einmalig oben über das Suchfeld gewählt (`flz-kap-bulk-uid`), darunter nur noch Zeilen mit Tag/Einschränkung/Notiz + „+ Zeile hinzufügen“; alle Zeilen bekommen dieselbe UID, ohne Assistenz wird nichts gesendet (Status-Hinweis).
 - Assistenz-Feld im Erfassungs-Overlay ist ein echtes Suchfeld: Combobox (`role="combobox"`, `aria-expanded`/`aria-controls`) mit eigener Vorschlagliste (`flz-kap-suggestions`, `role="listbox"`/`role="option"`) je Zeile statt Datalist; Auswahl per Klick oder Arrow/Enter/Escape; `GET /api/users?q=` bleibt serverseitig gefiltert (Debounce 250 ms).
 - Monatsmatrix: Name der Assistenz steht direkt in der Zelle (`flz-kap-entry` mit `flz-kap-entry-name` + Badge) — eine Kapazitäten-Spalte genügt für alle Assistenzen; Toggle „Tage als Zeilen“ (Default) / „Tage als Spalten“ (eine Zeile „Alle Assistenzen“).

@@ -74,7 +74,11 @@ let bulkPayload = null
 const fetch = async (url, options = {}) => {
     calls.push({url, options})
     if (url.endsWith('/api/state')) return {ok: true, json: async () => JSON.parse(JSON.stringify(state))}
-    if (url.includes('/api/users')) return {ok: true, json: async () => ({ok: true, users: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}]})}
+    if (url.includes('/api/users')) {
+        const q = (url.split('?q=')[1] || '').split('&')[0]
+        if (q === 'all') return {ok: true, json: async () => ({ok: true, users: Array.from({length: 20}, (_, i) => ({uid: 'user' + i, name: 'User ' + i})), truncated: true, hints: {}})}
+        return {ok: true, json: async () => ({ok: true, users: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}], truncated: false, hints: {alice: {entryDate: '2026-10-01', dpa: false, team: null}, bob: {entryDate: null, dpa: true, team: 'West'}}})}
+    }
     if (url.endsWith('/api/capacities/bulk')) { bulkPayload = JSON.parse(options.body).capacitiesJson; return {ok: true, json: async () => ({ok: true, capacities: []})} }
     if (options.method === 'DELETE') return {ok: true, json: async () => ({ok: true, deleted: Number(url.split('/').pop())})}
     return {ok: true, json: async () => ({ok: true})}
@@ -224,9 +228,21 @@ assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv'
     input.dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
     assert.ok(calls.some(c => c.url.includes('/api/users?q=ali')), 'GET /api/users?q=ali nach Eingabe.')
-    assert.match(sugg.innerHTML, /<li role="option" data-uid="alice">Alice A \(alice\)<\/li>/, 'Vorschlagliste (listbox) mit UID als data-uid und Name als Label.')
+    assert.match(sugg.innerHTML, /<li role="option" data-uid="alice">Alice A \(alice\) <span class="flz-kap-hint">neu seit 01\.10\.2026<\/span><\/li>/, 'Vorschlagliste (listbox) mit UID als data-uid, Name als Label und Einstiegsdatum-Hinweis.')
+    assert.match(sugg.innerHTML, /<li role="option" data-uid="bob">Bob B \(bob\) <span class="flz-kap-hint">Team West · DPA<\/span><\/li>/, 'Team- und DPA-Hinweise als Badge in der Vorschlagliste.')
+    // Sortierung: Neu-Einsteiger (entryDate) vorn, dann Team im Büro, dann Rest
+    assert.ok(sugg.innerHTML.indexOf('data-uid="alice"') < sugg.innerHTML.indexOf('data-uid="bob"'), 'Person mit Einstiegsdatum sortiert vor Person mit Team-Hinweis.')
     assert.equal(sugg.hidden, false, 'Vorschlagliste wird sichtbar.')
     assert.equal(input.getAttribute('aria-expanded'), 'true', 'aria-expanded=true bei Treffern.')
+    // Truncation: bei truncated=true erscheint ein nicht wählbarer Hinweis
+    input.value = 'all'
+    input.dispatch('input', {target: input})
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.match(sugg.innerHTML, /<li class="flz-kap-truncated" aria-disabled="true">[^<]*eingrenzen<\/li>/, 'Truncation-Hinweis „… weitere Treffer — bitte Suche eingrenzen“.')
+    assert.equal(sugg.querySelectorAll('[role=option]').length, 20, 'Bei Truncation genau 20 wählbare Optionen + Hinweis.')
+    input.value = 'ali'
+    input.dispatch('input', {target: input})
+    await new Promise(resolve => setTimeout(resolve, 300))
     // Tastatur: ArrowDown markiert ersten Vorschlag, Enter übernimmt die UID
     input.dispatch('keydown', {key: 'ArrowDown', target: input, preventDefault() {}})
     const options = sugg.querySelectorAll('[role=option]')

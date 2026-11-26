@@ -9,6 +9,7 @@ use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
 use OCA\FlzKapazitaet\Domain\CsvExport;
 use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Service\AccessService;
+use OCA\FlzKapazitaet\Service\AssistantContextService;
 use OCA\FlzKapazitaet\Service\RetentionSettingsService;
 use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
@@ -29,6 +30,7 @@ final class CapacityController extends Controller {
         private IConfig $systemConfig,
         private IUserManager $userManager,
         private UserSearchService $userSearch,
+        private AssistantContextService $context,
         private RetentionSettingsService $retention,
         private LoggerInterface $logger,
     ) { parent::__construct(Application::APP_ID, $request); }
@@ -93,7 +95,13 @@ final class CapacityController extends Controller {
     public function users(string $q = ''): DataResponse {
         return $this->respond(function () use ($q): array {
             // Deny by default: nur Büros dürfen beliebige Nutzer suchen (UserSearchService)
-            return ['users' => $this->userSearch->search($q)];
+            $result = $this->userSearch->search($q);
+            return [
+                'users' => $result['users'],
+                'truncated' => $result['truncated'],
+                // Kontext-Hinweise (Einstiegsdatum/DPA/Team) über öffentlichen V1-Event, fail-closed leer
+                'hints' => $this->context->hintsFor(array_column($result['users'], 'uid')),
+            ];
         });
     }
 

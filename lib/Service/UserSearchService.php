@@ -16,23 +16,25 @@ final class UserSearchService {
 
     public function __construct(private AccessService $access, private IUserManager $users) {}
 
-    /** @return list<array{uid:string,name:string}> */
+    /** @return array{users: list<array{uid:string,name:string}>, truncated: bool} */
     public function search(string $query): array {
         $q = trim($query);
-        if ($q === '') return [];
+        if ($q === '') return ['users' => [], 'truncated' => false];
         $currentUid = $this->access->currentUid();
         if (!$this->access->isOffice()) {
             $user = $this->users->get($currentUid);
-            if ($user === null) return [];
+            if ($user === null) return ['users' => [], 'truncated' => false];
             $haystack = strtolower($currentUid . ' ' . $user->getDisplayName());
             return str_contains($haystack, strtolower($q))
-                ? [['uid' => $currentUid, 'name' => $user->getDisplayName()]]
-                : [];
+                ? ['users' => [['uid' => $currentUid, 'name' => $user->getDisplayName()]], 'truncated' => false]
+                : ['users' => [], 'truncated' => false];
         }
+        // LIMIT+1 holen, um Truncation sicher zu erkennen
+        $found = $this->users->search($q, self::LIMIT + 1);
         $out = [];
-        foreach ($this->users->search($q, self::LIMIT) as $user) {
+        foreach (array_slice($found, 0, self::LIMIT) as $user) {
             $out[] = ['uid' => (string)$user->getUID(), 'name' => (string)$user->getDisplayName()];
         }
-        return array_slice($out, 0, self::LIMIT);
+        return ['users' => $out, 'truncated' => count($found) > self::LIMIT];
     }
 }

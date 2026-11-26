@@ -50,31 +50,41 @@ $configWith = static fn(string $officeGroups) => new class($officeGroups) implem
     public function getValueString(string $app, string $key, string $default = ''): string { return $key === 'office_groups' ? $this->officeGroups : $default; }
 };
 
-// Büro darf suchen und sieht Treffer nach Name und UID
+// Büro darf suchen und sieht Treffer nach Name und UID; Rückgabe: users + truncated
 $access = new AccessService($sessionFor('office1'), $groupsFor(['buero']), $configWith('buero'));
 $search = new UserSearchService($access, $manager);
 $hits = $search->search('ali');
-if (count($hits) !== 1 || $hits[0] !== ['uid' => 'alice', 'name' => 'Alice A']) $fail('Büro-Suche nach Name: ' . json_encode($hits));
+if ($hits['users'] !== [['uid' => 'alice', 'name' => 'Alice A']] || $hits['truncated'] !== false) $fail('Büro-Suche nach Name: ' . json_encode($hits));
 $hits = $search->search('BO'); // UID-Treffer (case-insensitive)
-if (count($hits) !== 1 || $hits[0]['uid'] !== 'bob') $fail('Büro-Suche nach UID: ' . json_encode($hits));
-if ($search->search('') !== []) $fail('Leere Suche muss leer liefern.');
-if ($search->search('   ') !== []) $fail('Whitespace-only muss leer liefern.');
+if (count($hits['users']) !== 1 || $hits['users'][0]['uid'] !== 'bob') $fail('Büro-Suche nach UID: ' . json_encode($hits));
+if ($search->search('')['users'] !== []) $fail('Leere Suche muss leer liefern.');
+if ($search->search('   ')['users'] !== []) $fail('Whitespace-only muss leer liefern.');
 
 // Nicht-Büro sieht nur sich selbst
 $access = new AccessService($sessionFor('alice'), $groupsFor([]), $configWith('buero'));
 $search = new UserSearchService($access, $manager);
 $hits = $search->search('a');
-foreach ($hits as $hit) if ($hit['uid'] !== 'alice') $fail('Nicht-Büro darf keine fremden Nutzer sehen: ' . json_encode($hit));
-if ($search->search('bob') !== []) $fail('Nicht-Büro darf fremde UIDs nicht finden.');
+foreach ($hits['users'] as $hit) if ($hit['uid'] !== 'alice') $fail('Nicht-Büro darf keine fremden Nutzer sehen: ' . json_encode($hit));
+if ($search->search('bob')['users'] !== []) $fail('Nicht-Büro darf fremde UIDs nicht finden.');
 $hits = $search->search('alice');
-if (count($hits) !== 1 || $hits[0]['uid'] !== 'alice') $fail('Nicht-Büro findet sich selbst: ' . json_encode($hits));
+if (count($hits['users']) !== 1 || $hits['users'][0]['uid'] !== 'alice' || $hits['truncated'] !== false) $fail('Nicht-Büro findet sich selbst: ' . json_encode($hits));
 
-// Limit wird hart bei 20 gedeckelt
+// Limit wird hart bei 20 gedeckelt, truncated signalisiert weitere Treffer (LIMIT+1 wird geholt)
 $many = [];
 for ($i = 0; $i < 30; $i++) { $uid = 'user' . str_pad((string)$i, 2, '0', STR_PAD_LEFT); $many[$uid] = $mkUser($uid, 'User ' . $i); }
 $access = new AccessService($sessionFor('office1'), $groupsFor(['buero']), $configWith('buero'));
 $hits = (new UserSearchService($access, $mkManager($many)))->search('user');
-if (count($hits) !== 20) $fail('Limit 20 muss hart greifen, got ' . count($hits));
+if (count($hits['users']) !== 20 || $hits['truncated'] !== true) $fail('30 Treffer: 20 geliefert + truncated=true, got: ' . json_encode([count($hits['users']), $hits['truncated']]));
+// Genau 20 Treffer -> nicht truncated
+$exact = [];
+for ($i = 0; $i < 20; $i++) { $uid = 'user' . str_pad((string)$i, 2, '0', STR_PAD_LEFT); $exact[$uid] = $mkUser($uid, 'User ' . $i); }
+$hits = (new UserSearchService($access, $mkManager($exact)))->search('user');
+if (count($hits['users']) !== 20 || $hits['truncated'] !== false) $fail('Genau 20 Treffer: truncated=false, got: ' . json_encode([count($hits['users']), $hits['truncated']]));
+// 21 Treffer -> 20 geliefert + truncated=true
+$exact21 = $exact;
+$exact21['user20'] = $mkUser('user20', 'User 20');
+$hits = (new UserSearchService($access, $mkManager($exact21)))->search('user');
+if (count($hits['users']) !== 20 || $hits['truncated'] !== true) $fail('21 Treffer: 20 geliefert + truncated=true, got: ' . json_encode([count($hits['users']), $hits['truncated']]));
 
 echo "UserSearchServiceTest: OK\n";
 }

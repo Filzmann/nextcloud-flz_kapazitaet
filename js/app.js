@@ -171,7 +171,22 @@
                 try {
                     const data = await api('/api/users?q=' + encodeURIComponent(q))
                     const users = data.users || []
-                    uidSuggestions.innerHTML = users.map(u => '<li role="option" data-uid="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + '</li>').join('')
+                    const hints = data.hints || {}
+                    const hintOf = uid => hints[uid] || null
+                    const hintHtml = h => {
+                        if (!h) return ''
+                        const parts = []
+                        if (h.entryDate) parts.push('neu seit ' + fmtDay(h.entryDate))
+                        if (h.team) parts.push('Team ' + h.team)
+                        if (h.dpa) parts.push('DPA')
+                        return parts.length ? ' <span class="flz-kap-hint">' + parts.map(esc).join(' · ') + '</span>' : ''
+                    }
+                    // Sortierung: Neu-Einsteiger (neuestes Einstiegsdatum) vorn, dann Team im Büro, dann Name
+                    const rank = u => { const h = hintOf(u.uid); return h && h.entryDate ? 0 : (h && h.team ? 1 : 2) }
+                    const entryOf = u => (hintOf(u.uid) || {}).entryDate || ''
+                    const sorted = [...users].sort((a, b) => rank(a) - rank(b) || (entryOf(b) < entryOf(a) ? -1 : entryOf(b) > entryOf(a) ? 1 : 0) || a.name.localeCompare(b.name, 'de'))
+                    uidSuggestions.innerHTML = sorted.map(u => '<li role="option" data-uid="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + hintHtml(hintOf(u.uid)) + '</li>').join('')
+                    if (data.truncated) uidSuggestions.innerHTML += '<li class="flz-kap-truncated" aria-disabled="true">… weitere Treffer — bitte Suche eingrenzen</li>'
                     uidSuggestions.hidden = users.length === 0
                     uidInput.setAttribute('aria-expanded', users.length > 0 ? 'true' : 'false')
                 } catch (error) { status.textContent = error.message }

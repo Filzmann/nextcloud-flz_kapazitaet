@@ -175,6 +175,7 @@ try {
     assert.ok(!bulkHead.some(t => t.includes('Assistenz')), 'Keine Assistenz-Spalte mehr in den Zeilen.');
     await evaluate(`(() => { const i = document.getElementById('flz-kap-bulk-uid'); i.value = 'a'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()`);
     await waitFor(`document.querySelectorAll('#flz-kap-bulk-suggestions li[role=option]').length > 0`, 'Vorschlagliste nach Eingabe im Suchfeld', 10000);
+    assert.equal(await evaluate(`document.querySelectorAll('#flz-kap-bulk-suggestions li.flz-kap-truncated').length`), 0, 'Ohne Truncation (truncated=false) erscheint kein Eingrenzen-Hinweis.');
     const picked = await evaluate(`(() => { const list = document.getElementById('flz-kap-bulk-suggestions'); const li = list.querySelector('li[role=option]'); li.click(); const i = document.getElementById('flz-kap-bulk-uid'); return { uid: i.value, expanded: i.getAttribute('aria-expanded'), hidden: list.hidden }; })()`);
     assert.ok(picked.uid.length > 0, 'Klick auf Vorschlag übernimmt die UID ins Suchfeld.');
     assert.equal(picked.expanded, 'false', 'aria-expanded=false nach Auswahl.');
