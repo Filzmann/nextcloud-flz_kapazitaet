@@ -26,8 +26,9 @@ style('flz_kapazitaet','app');
   <dialog id="flz-kap-bulk-dialog" aria-labelledby="flz-kapazitaet-bulk-title">
     <section aria-labelledby="flz-kapazitaet-bulk-title">
       <h2 id="flz-kapazitaet-bulk-title">Kapazitäten erfassen</h2>
-      <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).</p>
-      <div class="table-scroll"><table id="flz-kap-bulk-table"><thead><tr><th>Assistenz</th><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Zeile entfernen</span></th></tr></thead><tbody id="flz-kap-bulk-rows"></tbody></table></div>
+      <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen: Assistenz einmal oben über das Suchfeld wählen, darunter beliebig viele Zeilen (Tag, Einschränkung, Notiz) mit „+ Zeile hinzufügen“. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).</p>
+      <div class="flz-kap-bulk-uid"><label for="flz-kap-bulk-uid">Assistenz</label><input id="flz-kap-bulk-uid" name="uid" type="search" role="combobox" aria-expanded="false" aria-controls="flz-kap-bulk-suggestions" autocomplete="off" required placeholder="Assistenz suchen …"><ul id="flz-kap-bulk-suggestions" class="flz-kap-suggestions" role="listbox" aria-label="Assistenz-Vorschläge" hidden></ul></div>
+      <div class="table-scroll"><table id="flz-kap-bulk-table"><thead><tr><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Zeile entfernen</span></th></tr></thead><tbody id="flz-kap-bulk-rows"></tbody></table></div>
       <div class="button-row">
         <button type="button" id="flz-kap-add-row">+ Zeile hinzufügen</button>
         <button type="button" id="flz-kap-save">Kapazitäten speichern</button>

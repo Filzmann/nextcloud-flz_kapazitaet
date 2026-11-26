@@ -45,23 +45,18 @@ function parseBulkRows(html) {
         }
         const fields = {'[name=day]': read('day', 'input'), '[name=note]': read('note', 'input')}
         const boxes = [...cell.matchAll(/<input type="checkbox" name="restriction" value="([^"]+)"( checked)?>/g)].map(m => ({value: m[1], checked: Boolean(m[2])}))
-        const suggestions = new El('flz-kap-suggestions')
-        const uidCell = {querySelector: sel => sel === '.flz-kap-suggestions' ? suggestions : (sel === '[name=uid]' ? uidInput : null)}
-        const uidInput = {value: read('uid', 'input').value, attrs: {}, setAttribute(n, v) { this.attrs[n] = String(v) }, getAttribute(n) { return n in this.attrs ? this.attrs[n] : null }, closest: sel => sel === '[name=uid]' ? uidInput : (sel === 'td' ? uidCell : null)}
-        fields['[name=uid]'] = uidInput
         const row = {
             querySelector: sel => fields[sel] ?? null,
             querySelectorAll: sel => sel === 'input[name=restriction]' ? boxes : (sel === 'input[name=restriction]:checked' ? boxes.filter(b => b.checked) : []),
             closest: sel => sel === 'tr' ? row : null,
             remove: () => { row.removed = true },
-            suggestions,
         }
         rows.push(row)
     }
     return rows
 }
 
-const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-open-bulk', 'flz-kap-bulk-dialog', 'flz-kap-bulk-close', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-csv']
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-open-bulk', 'flz-kap-bulk-dialog', 'flz-kap-bulk-close', 'flz-kap-bulk-uid', 'flz-kap-bulk-suggestions', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
 const document = {getElementById: id => elements[id] ?? null}
 
@@ -167,12 +162,12 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
 {
     elements['flz-kap-open-bulk'].dispatch('click', {target: elements['flz-kap-open-bulk']})
     const rows = elements['flz-kap-bulk-rows'].rows
-    rows[0].querySelector('[name=uid]').value = 'alice'
+    // eine Assistenz oben im Formular, gilt für alle Zeilen
+    elements['flz-kap-bulk-uid'].value = 'alice'
     rows[0].querySelector('[name=day]').value = '2026-12-01'
     const boxes0 = rows[0].querySelectorAll('input[name=restriction]')
     boxes0.find(b => b.value === 'frueh').checked = true
     boxes0.find(b => b.value === 'nacht').checked = true
-    rows[1].querySelector('[name=uid]').value = 'bob'
     rows[1].querySelector('[name=day]').value = '2026-12-02'
     rows[1].querySelectorAll('input[name=restriction]').find(b => b.value === 'spaet').checked = true
     rows[1].querySelector('[name=note]').value = 'kurz'
@@ -183,13 +178,23 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     const entries = JSON.parse(bulkPayload)
     assert.equal(entries.length, 2, 'Nur vollständige Zeilen werden gesendet.')
     assert.deepEqual(entries[0], {uid: 'alice', day: '2026-12-01', restriction: 'frueh,nacht', note: ''})
-    assert.equal(entries[1].uid, 'bob')
-    assert.equal(entries[1].day, '2026-12-02')
-    assert.equal(entries[1].restriction, 'spaet', 'Nur angehakte Checkboxen werden als Komma-Liste gesendet.')
+    assert.deepEqual(entries[1], {uid: 'alice', day: '2026-12-02', restriction: 'spaet', note: 'kurz'}, 'Alle Zeilen bekommen die eine Assistenz-UID aus dem Suchfeld oben.')
     assert.ok(calls.some(c => c.url.endsWith('/api/capacities/bulk') && c.options.method === 'POST'), 'POST auf /api/capacities/bulk.')
     assert.ok(calls.every(c => (c.options.headers?.requesttoken ?? 'synthetic-token') === 'synthetic-token'), 'CSRF-Requesttoken an jedem Request.')
     assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Nach dem Speichern werden die Zeilen zurückgesetzt.')
     assert.equal(elements['flz-kap-bulk-dialog'].open, false, 'Overlay schließt nach erfolgreichem Speichern.')
+}
+
+// Ohne Assistenz im Suchfeld wird nichts gesendet
+{
+    calls.length = 0
+    bulkPayload = null
+    elements['flz-kap-bulk-uid'].value = ''
+    elements['flz-kap-bulk-rows'].rows[0].querySelector('[name=day]').value = '2026-12-03'
+    elements['flz-kap-save'].dispatch('click', {target: elements['flz-kap-save']})
+    await tick(); await tick(); await tick()
+    assert.ok(!calls.some(c => c.url.endsWith('/api/capacities/bulk')), 'Ohne Assistenz wird kein Bulk-POST abgesetzt.')
+    assert.match(elements['flz-kapazitaet-status'].textContent, /Assistenz/, 'Hinweis im Statusfeld: Assistenz fehlt.')
 }
 
 // Löschen über Badge in der Monatsmatrix und über die Liste
@@ -210,40 +215,40 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
 
 // CSV-Export-Link zeigt auf den Export-Endpunkt
 assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv', 'CSV-Link gesetzt.')
-// Assistenz-Suchfeld (Combobox): input -> debounced GET /api/users -> Vorschlagliste (listbox)
+// Assistenz-Suchfeld (Combobox, einmalig im Overlay): input -> debounced GET /api/users -> eine Vorschlagliste
 {
     calls.length = 0
-    const rows = elements['flz-kap-bulk-rows'].rows
-    const input = rows[0].querySelector('[name=uid]')
+    const input = elements['flz-kap-bulk-uid']
+    const sugg = elements['flz-kap-bulk-suggestions']
     input.value = 'ali'
-    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
+    input.dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
     assert.ok(calls.some(c => c.url.includes('/api/users?q=ali')), 'GET /api/users?q=ali nach Eingabe.')
-    assert.match(rows[0].suggestions.innerHTML, /<li role="option" data-uid="alice">Alice A \(alice\)<\/li>/, 'Vorschlagliste (listbox) mit UID als data-uid und Name als Label.')
-    assert.equal(rows[0].suggestions.hidden, false, 'Vorschlagliste wird sichtbar.')
+    assert.match(sugg.innerHTML, /<li role="option" data-uid="alice">Alice A \(alice\)<\/li>/, 'Vorschlagliste (listbox) mit UID als data-uid und Name als Label.')
+    assert.equal(sugg.hidden, false, 'Vorschlagliste wird sichtbar.')
     assert.equal(input.getAttribute('aria-expanded'), 'true', 'aria-expanded=true bei Treffern.')
     // Tastatur: ArrowDown markiert ersten Vorschlag, Enter übernimmt die UID
-    elements['flz-kap-bulk-rows'].dispatch('keydown', {key: 'ArrowDown', target: input, preventDefault() {}})
-    let options = rows[0].suggestions.querySelectorAll('[role=option]')
+    input.dispatch('keydown', {key: 'ArrowDown', target: input, preventDefault() {}})
+    const options = sugg.querySelectorAll('[role=option]')
     assert.ok(options[0].classList.contains('active'), 'ArrowDown markiert den ersten Vorschlag.')
-    elements['flz-kap-bulk-rows'].dispatch('keydown', {key: 'Enter', target: input, preventDefault() {}})
+    input.dispatch('keydown', {key: 'Enter', target: input, preventDefault() {}})
     assert.equal(input.value, 'alice', 'Enter übernimmt die markierte UID ins Suchfeld.')
-    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste schließt nach Enter-Auswahl.')
+    assert.equal(sugg.hidden, true, 'Vorschlagliste schließt nach Enter-Auswahl.')
     // Klick auf Vorschlag übernimmt die UID
     input.value = 'bo'
-    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
+    input.dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
-    elements['flz-kap-bulk-rows'].dispatch('click', {target: {closest: sel => sel === '[role=option]' ? {dataset: {uid: 'bob'}, closest: s2 => s2 === 'td' ? input.closest('td') : null} : null}})
+    sugg.dispatch('click', {target: {closest: sel => sel === '[role=option]' ? {dataset: {uid: 'bob'}} : null}})
     assert.equal(input.value, 'bob', 'Klick auf Vorschlag setzt die UID ins Suchfeld.')
-    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste schließt nach Klick-Auswahl.')
+    assert.equal(sugg.hidden, true, 'Vorschlagliste schließt nach Klick-Auswahl.')
     // leere Eingabe -> keine Anfrage, Liste geleert
     calls.length = 0
     input.value = ''
-    elements['flz-kap-bulk-rows'].dispatch('input', {target: input})
+    input.dispatch('input', {target: input})
     await new Promise(resolve => setTimeout(resolve, 300))
     assert.ok(!calls.some(c => c.url.includes('/api/users')), 'Keine Anfrage bei leerer Eingabe.')
-    assert.equal(rows[0].suggestions.innerHTML, '', 'Vorschlagliste wird geleert.')
-    assert.equal(rows[0].suggestions.hidden, true, 'Vorschlagliste bleibt zu.')
+    assert.equal(sugg.innerHTML, '', 'Vorschlagliste wird geleert.')
+    assert.equal(sugg.hidden, true, 'Vorschlagliste bleibt zu.')
 }
 
 // Fehler vom Server landet im Statusfeld

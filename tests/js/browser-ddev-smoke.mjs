@@ -166,12 +166,16 @@ try {
     await evaluate(`document.getElementById('flz-kap-open-bulk').click()`);
     await waitFor(`document.getElementById('flz-kap-bulk-dialog')?.open === true`, 'Overlay öffnet per Plus-Button (showModal)', 10000);
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske liegt im Overlay.');
-    // Assistenz-Feld ist ein Suchfeld (Combobox mit Vorschlagliste, kein Datalist/Select)
-    assert.equal(await evaluate(`document.querySelector('#flz-kap-bulk-rows input[name=uid]')?.getAttribute('role')`), 'combobox', 'Assistenz-Feld ist ein Combobox-Suchfeld.');
-    assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-rows datalist, #flz-kap-bulk-rows select'))`), false, 'Kein Datalist/Select mehr im Erfassungs-Overlay.');
-    await evaluate(`(() => { const i = document.querySelector('#flz-kap-bulk-rows input[name=uid]'); i.value = 'a'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()`);
-    await waitFor(`document.querySelectorAll('#flz-kap-bulk-rows .flz-kap-suggestions li[role=option]').length > 0`, 'Vorschlagliste nach Eingabe im Suchfeld', 10000);
-    const picked = await evaluate(`(() => { const list = document.querySelector('#flz-kap-bulk-rows .flz-kap-suggestions'); const li = list.querySelector('li[role=option]'); li.click(); const i = document.querySelector('#flz-kap-bulk-rows input[name=uid]'); return { uid: i.value, expanded: i.getAttribute('aria-expanded'), hidden: list.hidden }; })()`);
+    // Assistenz-Feld ist genau einmal oben im Formular und ein Suchfeld (Combobox mit einer Vorschlagliste)
+    assert.equal(await evaluate(`document.querySelectorAll('#flz-kap-bulk-dialog input[name=uid]').length`), 1, 'Genau ein Assistenz-Feld im Overlay (oben, nicht pro Zeile).');
+    assert.equal(await evaluate(`document.querySelector('#flz-kap-bulk-uid')?.getAttribute('role')`), 'combobox', 'Assistenz-Feld ist ein Combobox-Suchfeld.');
+    assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-dialog datalist, #flz-kap-bulk-dialog select'))`), false, 'Kein Datalist/Select mehr im Erfassungs-Overlay.');
+    const bulkHead = await evaluate(`Array.from(document.querySelectorAll('#flz-kap-bulk-table thead th')).map(th => th.textContent.trim())`);
+    assert.deepEqual(bulkHead.slice(0, 3), ['Tag', 'Einschränkung', 'Notiz'], 'Zeilen-Spalten ohne Assistenz-Spalte: ' + JSON.stringify(bulkHead));
+    assert.ok(!bulkHead.some(t => t.includes('Assistenz')), 'Keine Assistenz-Spalte mehr in den Zeilen.');
+    await evaluate(`(() => { const i = document.getElementById('flz-kap-bulk-uid'); i.value = 'a'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()`);
+    await waitFor(`document.querySelectorAll('#flz-kap-bulk-suggestions li[role=option]').length > 0`, 'Vorschlagliste nach Eingabe im Suchfeld', 10000);
+    const picked = await evaluate(`(() => { const list = document.getElementById('flz-kap-bulk-suggestions'); const li = list.querySelector('li[role=option]'); li.click(); const i = document.getElementById('flz-kap-bulk-uid'); return { uid: i.value, expanded: i.getAttribute('aria-expanded'), hidden: list.hidden }; })()`);
     assert.ok(picked.uid.length > 0, 'Klick auf Vorschlag übernimmt die UID ins Suchfeld.');
     assert.equal(picked.expanded, 'false', 'aria-expanded=false nach Auswahl.');
     assert.equal(picked.hidden, true, 'Vorschlagliste schließt nach Auswahl.');
@@ -182,7 +186,7 @@ try {
     assert.deepEqual(boxInfo.values, ['frueh', 'spaet', 'tag', 'nacht'], 'Checkbox-Reihenfolge kanonisch.');
     await evaluate(`(() => {
         const row = document.querySelector('#flz-kap-bulk-rows tr');
-        row.querySelector('[name=uid]').value = OC.getCurrentUser().uid;
+        document.getElementById('flz-kap-bulk-uid').value = OC.getCurrentUser().uid;
         row.querySelector('[name=day]').value = document.getElementById('flz-kap-month').value + '-15';
         for (const b of row.querySelectorAll('input[name=restriction]')) if (b.value === 'frueh' || b.value === 'nacht') b.checked = true;
         document.getElementById('flz-kap-save').click();
