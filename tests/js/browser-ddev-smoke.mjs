@@ -121,8 +121,8 @@ try {
     assert.match(monthLabel, /\p{L}+\s\d{4}/u, `Monats-Label muss „Monat Jahr“ zeigen, Ist: ${monthLabel}`);
     const headerInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); return { count: ths.length, first: ths[0]?.textContent.trim() || '', second: ths[1]?.textContent.trim() || '', stickyFirst: getComputedStyle(ths[0]).position }; })()`);
     assert.equal(headerInfo.first, 'Tag', 'Default: Kopf beginnt mit der Tag-Spalte (Tage als Zeilen).');
-    assert.ok(headerInfo.count >= 2, `Assistenz-Spalten fehlen (${headerInfo.count}).`);
-    assert.ok(headerInfo.second.length > 0, 'Assistenz-Spalte muss einen Namen zeigen.');
+    assert.equal(headerInfo.count, 2, `Kopf muss genau „Tag“ + „Kapazitäten“ haben (${headerInfo.count}).`);
+    assert.equal(headerInfo.second, 'Kapazitäten', 'Eine Kapazitäten-Spalte genügt — der Name steht in der Zelle.');
     assert.equal(headerInfo.stickyFirst, 'sticky', 'Erste Spalte (Tag) muss sticky sein.');
     const toggleInfo = await evaluate(`(() => { const b = document.getElementById('flz-kap-toggle-view'); return { text: b?.textContent.trim() || '', pressed: b?.getAttribute('aria-pressed') || '' }; })()`);
     assert.equal(toggleInfo.text, 'Tage als Zeilen', 'Toggle-Label im Default.');
@@ -143,21 +143,29 @@ try {
     await waitFor(`document.getElementById('flz-kap-month-label')?.textContent === ${JSON.stringify(labelBefore)}`, 'Monats-Label nach next', 10000);
     // Orientierung umschalten: Assistenzen als Spalten (Tag-Spalten wie flzcalendar), dann zurück
     await evaluate(`document.getElementById('flz-kap-toggle-view').click()`);
-    await waitFor(`document.querySelector('#flz-kap-month-table thead th')?.textContent.trim() === 'Assistenz'`, 'Toggle auf Spalten-Darstellung', 10000);
+    await waitFor(`document.querySelector('#flz-kap-month-table thead th')?.textContent.trim() === 'Kapazitäten'`, 'Toggle auf Spalten-Darstellung', 10000);
     const colsInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); const b = document.getElementById('flz-kap-toggle-view'); return { count: ths.length, first: ths[0]?.textContent.trim() || '', day: ths[1]?.textContent.trim() || '', dayTitle: ths[1]?.getAttribute('title') || '', weekendCount: ths.filter(t => t.classList.contains('flz-kap-weekend')).length, label: b?.textContent.trim() || '', pressed: b?.getAttribute('aria-pressed') || '', stored: localStorage.getItem('flz-kap-month-orientation') }; })()`);
-    assert.equal(colsInfo.first, 'Assistenz', 'Nach Toggle: Assistenz-Spalte zuerst.');
+    assert.equal(colsInfo.first, 'Kapazitäten', 'Nach Toggle: Kapazitäten-Spalte zuerst, dann Tag-Spalten.');
+    assert.equal(await evaluate(`document.querySelectorAll('#flz-kap-month-table tbody tr').length`), 1, 'Nach Toggle: genau eine Zeile (alle Assistenzen, Name in der Zelle).');
+    assert.match(await evaluate(`document.querySelector('#flz-kap-month-table tbody th[scope="row"]')?.textContent.trim() || ''`), /Alle Assistenzen/, 'Nach Toggle: Zeilenkopf „Alle Assistenzen“.');
     assert.ok(colsInfo.count >= 29, `Tag-Spalten fehlen (${colsInfo.count}).`);
     assert.match(colsInfo.day, /\p{L}+\.?,?\s*\d{2}\.\d{2}\./u, `Tag-Spalte muss Wochentag+Datum zeigen, Ist: ${colsInfo.day}`);
     assert.ok(colsInfo.dayTitle.length > 0, 'Tag-Spalte braucht ein Titel-Attribut mit vollem Datum.');
     assert.ok(colsInfo.weekendCount > 0, 'Wochenend-Spalten müssen markiert sein.');
-    assert.equal(colsInfo.label, 'Assistenzen als Spalten', 'Toggle-Label nach Umschaltung.');
+    assert.equal(colsInfo.label, 'Tage als Spalten', 'Toggle-Label nach Umschaltung.');
     assert.equal(colsInfo.pressed, 'false', 'aria-pressed nach Umschaltung.');
     assert.equal(colsInfo.stored, 'columns', 'Orientation wird im localStorage persistiert.');
     await evaluate(`document.getElementById('flz-kap-toggle-view').click()`);
     await waitFor(`document.querySelector('#flz-kap-month-table thead th')?.textContent.trim() === 'Tag'`, 'Toggle zurück auf Zeilen-Darstellung', 10000);
     assert.equal(await evaluate(`localStorage.getItem('flz-kap-month-orientation')`), 'rows', 'Orientation zurück persistiert.');
 
-    assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske fehlt.');
+    // Erfassungs-Overlay: Plus-Button oberhalb der Tabelle öffnet das Dialog
+    assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-open-bulk'))`), true, 'Plus-Button oberhalb der Tabelle fehlt.');
+    assert.equal(await evaluate(`document.getElementById('flz-kap-bulk-dialog')?.open ?? false`), false, 'Overlay startet geschlossen.');
+    assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-month-table')) && document.getElementById('flz-kap-open-bulk').getBoundingClientRect().bottom <= document.querySelector('.flz-kap-table-wrap').getBoundingClientRect().top + 1`), true, 'Plus-Button sitzt oberhalb der Tabelle.');
+    await evaluate(`document.getElementById('flz-kap-open-bulk').click()`);
+    await waitFor(`document.getElementById('flz-kap-bulk-dialog')?.open === true`, 'Overlay öffnet per Plus-Button (showModal)', 10000);
+    assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske liegt im Overlay.');
     // Einschränkung als Checkboxen (keine Select mehr): Nacht + Früh kombinieren und speichern
     assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-rows select[name=restriction]'))`), false, 'Einschränkung darf kein Select mehr sein.');
     const boxInfo = await evaluate(`(() => { const row = document.querySelector('#flz-kap-bulk-rows tr'); const boxes = Array.from(row.querySelectorAll('input[name=restriction]')); return { count: boxes.length, values: boxes.map(b => b.value) }; })()`);
@@ -172,8 +180,11 @@ try {
         return true;
     })()`);
     await waitFor(`(document.getElementById('flz-kap-list')?.textContent || '').includes('Früh + Nacht')`, 'Kombinations-Einschränkung in der Liste nach dem Speichern', 20000);
+    await waitFor(`document.getElementById('flz-kap-bulk-dialog')?.open === false`, 'Overlay schließt nach dem Speichern', 10000);
     const comboBadge = await evaluate(`Array.from(document.querySelectorAll('#flz-kap-month-table .flz-kap-badge')).map(b => b.textContent.trim()).find(t => t.includes('+')) || ''`);
     assert.equal(comboBadge, 'F+N', 'Monatsmatrix zeigt Kombinations-Badge F+N.');
+    const entryInfo = await evaluate(`(() => { const e = document.querySelector('#flz-kap-month-table .flz-kap-entry'); return { name: e?.querySelector('.flz-kap-entry-name')?.textContent.trim() || '', badge: e?.querySelector('.flz-kap-badge')?.textContent.trim() || '' }; })()`);
+    assert.ok(entryInfo.name.length > 0 && entryInfo.badge.length > 0, 'Name steht direkt in der Zelle neben dem Badge, Ist: ' + JSON.stringify(entryInfo));
 
     // Standard-Layout wie alle FLZ-Apps: orgsuite-Host (Quermenü) + deckender App-Hintergrund
     await waitFor(`Boolean(document.querySelector('.orgsuite-host .orgsuite-nav'))`, 'orgsuite-Quermenü', 20000);

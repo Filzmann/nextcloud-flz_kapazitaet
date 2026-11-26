@@ -7,6 +7,7 @@
     const monthLabel = document.getElementById('flz-kap-month-label')
     const monthTable = document.getElementById('flz-kap-month-table')
     const viewToggle = document.getElementById('flz-kap-toggle-view')
+    const bulkDialog = document.getElementById('flz-kap-bulk-dialog')
     const bulkRows = document.getElementById('flz-kap-bulk-rows')
     const listBody = document.getElementById('flz-kap-list')
 
@@ -56,9 +57,19 @@
         status.textContent = state.office ? 'Büro-Ansicht: alle Kapazitäten sichtbar.' : 'Nur eigene Kapazitäten sichtbar.'
     }
 
-    function dayBadges(uid, day, byUidDay) {
-        const caps = byUidDay[uid + '|' + day] || []
-        return caps.map(c => '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(day) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>').join('')
+    function badgeButton(c, day) {
+        return '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' || c.restriction.includes('nacht') ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(day) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>'
+    }
+
+    // Name steht direkt in der Zelle: ein Eintrag pro Kapazität als „Name + Badge“, damit eine Spalte die Kapazitäten verschiedener Assistenzen halten kann
+    function dayEntries(day, byUidDay) {
+        const parts = []
+        for (const a of state.assistants) {
+            for (const c of (byUidDay[a.uid + '|' + day] || [])) {
+                parts.push('<span class="flz-kap-entry"><span class="flz-kap-entry-name">' + esc(a.name) + '</span> ' + badgeButton(c, day) + '</span>')
+            }
+        }
+        return parts.join(' ')
     }
 
     function renderMonth() {
@@ -68,27 +79,27 @@
         for (const cap of state.capacities) { (byUidDay[cap.uid + '|' + cap.day] = byUidDay[cap.uid + '|' + cap.day] || []).push(cap) }
         if (monthLabel) monthLabel.textContent = monthTitle(ym)
         if (viewToggle) {
-            viewToggle.textContent = daysAsRows ? 'Tage als Zeilen' : 'Assistenzen als Spalten'
+            viewToggle.textContent = daysAsRows ? 'Tage als Zeilen' : 'Tage als Spalten'
             viewToggle.setAttribute('aria-pressed', daysAsRows ? 'true' : 'false')
         }
         if (daysAsRows) renderMonthRows(days, byUidDay)
         else renderMonthColumns(days, byUidDay)
     }
 
-    // Default: eine Zeile pro Tag, eine Spalte pro Assistenz
+    // Default: eine Zeile pro Tag, eine Kapazitäten-Spalte mit Name in der Zelle
     function renderMonthRows(days, byUidDay) {
-        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Tag</th>' + state.assistants.map(a => '<th scope="col">' + esc(a.name) + '</th>').join('') + '</tr>'
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Tag</th><th scope="col">Kapazitäten</th></tr>'
         monthTable.querySelector('tbody').innerHTML = days.map(d => '<tr><th scope="row"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>'
-            + state.assistants.map(a => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayBadges(a.uid, d, byUidDay) + '</td>').join('')
+            + '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayEntries(d, byUidDay) + '</td>'
             + '</tr>').join('')
     }
 
-    // Umschaltbar: eine Zeile pro Assistenz, eine Spalte pro Tag (Darstellung wie flzcalendar)
+    // Umschaltbar: eine Zeile (alle Assistenzen), eine Spalte pro Tag (Darstellung wie flzcalendar)
     function renderMonthColumns(days, byUidDay) {
-        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Assistenz</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
-        monthTable.querySelector('tbody').innerHTML = state.assistants.map(a => '<tr><th scope="row">' + esc(a.name) + '</th>'
-            + days.map(d => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayBadges(a.uid, d, byUidDay) + '</td>').join('')
-            + '</tr>').join('')
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Kapazitäten</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
+        monthTable.querySelector('tbody').innerHTML = '<tr><th scope="row">Alle Assistenzen</th>'
+            + days.map(d => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayEntries(d, byUidDay) + '</td>').join('')
+            + '</tr>'
     }
 
     function bulkRowHtml(index) {
@@ -123,6 +134,7 @@
         bulkRows.innerHTML = ''
         renderBulkRows(3)
         await reload()
+        if (bulkDialog) bulkDialog.close()
     }
 
     function renderList() {
@@ -159,6 +171,12 @@
     const csvLink = document.getElementById('flz-kap-csv')
     if (csvLink) csvLink.href = url('/api/export.csv')
     document.getElementById('flz-kap-save').addEventListener('click', () => { saveBulk().catch(error => { status.textContent = error.message }) })
+    // Erfassungs-Overlay: Plus-Button oberhalb der Tabelle öffnet es, Schließen/Backdrop-Klick schließen es
+    const openBulkButton = document.getElementById('flz-kap-open-bulk')
+    if (openBulkButton && bulkDialog) openBulkButton.addEventListener('click', () => bulkDialog.showModal())
+    const bulkCloseButton = document.getElementById('flz-kap-bulk-close')
+    if (bulkCloseButton && bulkDialog) bulkCloseButton.addEventListener('click', () => bulkDialog.close())
+    if (bulkDialog) bulkDialog.addEventListener('click', event => { if (event.target === bulkDialog) bulkDialog.close() })
     bulkRows.addEventListener('click', event => { const button = event.target.closest('[data-row-remove]'); if (button) button.closest('tr').remove() })
     monthTable.addEventListener('click', event => {
         const button = event.target.closest('[data-cap-id]')

@@ -25,7 +25,13 @@
 .flz-kap-badge { display: inline-block; min-width: 1.4em; margin: 1px; padding: 0 4px; border-radius: 3px; background: var(--color-primary-element-light); color: var(--color-primary-element-dark, var(--color-text-maxcontrast)); font-weight: bold; cursor: pointer; }
 .flz-kap-badge:hover, .flz-kap-badge:focus-visible { outline: 2px solid var(--color-primary-element); }
 .flz-kap-badge-n { background: var(--color-primary-element); color: var(--color-primary-text); }
-.button-row { display: flex; gap: 8px; margin: 8px 0; }
+.button-row { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+#flz-kap-open-bulk { font-size: 1.05em; padding: 6px 16px; }
+#flz-kap-bulk-dialog { border: 1px solid var(--color-border); border-radius: var(--border-radius-large); padding: 16px; width: min(1100px, calc(100% - 48px)); max-width: calc(100% - 48px); background: var(--color-main-background); color: var(--color-main-text); }
+#flz-kap-bulk-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+#flz-kap-bulk-dialog:not([open]) { display: none; }
+.flz-kap-entry { display: inline-flex; align-items: center; gap: 4px; margin: 1px 8px 1px 0; white-space: nowrap; }
+.flz-kap-entry-name { font-weight: 600; }
 #flz-kap-bulk-table .flz-kap-restriction-cell { white-space: nowrap; }
 .flz-kap-restriction-boxes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .flz-kap-restrict { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }

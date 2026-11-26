@@ -23,12 +23,12 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-06 | Ungültiger Tag (z. B. `31.02.2026`, `2026-2-1`) und ungültige Einschränkung (auch ungültiger Bestandteil einer Kombination wie `frueh,quatsch`) → 400 | [ ] | |
 | KAP-07 | Notiz > 500 Zeichen → 400 | [ ] | |
 | KAP-08 | Löschen fremder Kapazität ohne Büro-Recht → 403, mit Büro-Recht → 200 | [ ] | |
-| KAP-09 | Monatsmatrix zeigt Badges (•/F/S/T/N, Kombinationen z. B. F+N) an den richtigen Tagen; Default „Tage als Zeilen“, Toggle „Assistenzen als Spalten“; Klick löscht nur bei eigener Kapazität oder als Büro | [ ] | |
+| KAP-09 | Monatsmatrix zeigt Badges (•/F/S/T/N, Kombinationen z. B. F+N) mit Name direkt in der Zelle an den richtigen Tagen (eine Kapazitäten-Spalte genügt); Default „Tage als Zeilen“, Toggle „Tage als Spalten“ (eine Zeile); Klick löscht nur bei eigener Kapazität oder als Büro | [ ] | |
 | KAP-10 | Kapazität mit Einschränkung `nacht` erscheint in flz_akut-Suchbogen nur an Nachtschichten (> Hälfte 00:00–06:00 Uhr), `tag` nur an Tagschichten, `frueh`/`spaet` nach Beginn vor/ab 12:00 Uhr Instanz-Zeit; Kombination `frueh,nacht` erscheint an Früh- UND Nachtschichten (ODER, Badge F+N), nicht an reinen Spätschichten | [ ] | |
 | KAP-11 | Ohne installierte flz_kapazitaet liefert der flz_akut-Suchbogen keine Kapazitäts-Badges (fail-closed, kein Fehler) | [ ] | |
 | KAP-12 | Art.-15-Auskunft (flz_data_protection) enthält die Kapazitäten der betroffenen Person | [ ] | |
 | KAP-13 | `GET /api/export.csv` liefert genau die sichtbaren Kapazitäten als CSV (Header + RFC4180-Quoting); ohne Büro nur eigene | [ ] | |
-| KAP-14 | Erfassungsmaske: Mehrfachauswahl (z. B. Nacht + Früh anhaken) wird als `frueh,nacht` (kanonisch sortiert) gespeichert und in Liste/Matrix als „Früh + Nacht“ bzw. Badge F+N angezeigt; POST-Antwort ist JSON-serialisierbar (kein 503) | [ ] | |
+| KAP-14 | Erfassungs-Overlay: Plus-Button „+ Neue Kapazität“ oberhalb der Monatsmatrix öffnet das Dialog (showModal), Schließen/Backdrop schließt, Speichern schließt mit; Mehrfachauswahl (z. B. Nacht + Früh anhaken) wird als `frueh,nacht` (kanonisch sortiert) gespeichert und in Liste/Matrix als „Früh + Nacht“ bzw. Badge F+N mit Name in der Zelle angezeigt; POST-Antwort ist JSON-serialisierbar (kein 503) | [ ] | |
 | KAP-14 | `GET /api/users?q=` liefert als Büro Treffer nach UID/Anzeigename (max. 20), ohne Büro nur den eigenen Datensatz | [ ] | |
 | KAP-15 | `PUT /api/admin/retention` ohne DSB-Gruppe → 403 und keine Änderung; als DSB 1–365 → 200, Werte außerhalb → 400 | [ ] | |
 | KAP-16 | RetentionJob löscht nur Kapazitäten, deren Tag + Frist (Default 30) abgelaufen ist (Stichtag in Instanz-Zeitzone); Kapazität vom Vortag bleibt bei Frist 30 erhalten | [ ] | |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Monatsmatrix: Name der Assistenz steht direkt in der Zelle (`flz-kap-entry` mit `flz-kap-entry-name` + Badge) — eine Kapazitäten-Spalte genügt für alle Assistenzen; Toggle „Tage als Zeilen“ (Default) / „Tage als Spalten“ (eine Zeile „Alle Assistenzen“).
+- Erfassung in Overlay: Plus-Button „+ Neue Kapazität“ (`flz-kap-open-bulk`) oberhalb der Monatsmatrix öffnet `<dialog id="flz-kap-bulk-dialog">` per showModal(); schließt per Schließen-Button, Backdrop-Klick oder nach erfolgreichem Speichern.
 - Kombinierte Einschränkungen: Einschränkung ist kanonische Komma-Liste (z. B. `frueh,nacht` = Nacht + Früh, `spaet,nacht` = Spät + Nacht) mit ODER-Semantik beim Abgleich (`CapacityMatching::normalizeRestriction`/`restrictionMatches`, V1-Vertrag `CapacityInterval` ebenso); Erfassungsmaske mit Checkboxen statt Select (keine Auswahl = alle Schichten); Badges z. B. `F+N`, Label „Früh + Nacht“. Migration `Version000002Date202611270001` verbreitert `restriction` auf varchar(32); App-Version 0.1.0-dev.2.
 - Fix: `DbCapacityStore::insert()` bindet `created_at`/`updated_at` als PARAM_DATE_IMMUTABLE und normalisiert die Rückgabe — Create/Bulk-POST lieferte zuvor DateTimeImmutable in der Response (503).
 - flz_akut-Verbraucher: `restrictionMatches`/`capacityBadge` in `js/app.js` werten Komma-Listen mit ODER aus (Badge z. B. `F+N`).
