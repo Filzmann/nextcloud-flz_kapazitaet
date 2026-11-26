@@ -13,6 +13,7 @@ use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Repository\DbCapacityStore;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -28,6 +29,7 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(CapacityQueryEvent::class, CapacityQueryListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, KapazitaetProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, KapazitaetProviderListener::class);
+        $context->registerEventListener(RegisterRetentionProvidersEvent::class, KapazitaetProviderListener::class);
     }
 
     public function boot(\OCP\AppFramework\Bootstrap\IBootContext $context): void {}

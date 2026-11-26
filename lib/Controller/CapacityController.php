@@ -9,6 +9,7 @@ use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
 use OCA\FlzKapazitaet\Domain\CsvExport;
 use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Service\AccessService;
+use OCA\FlzKapazitaet\Service\RetentionSettingsService;
 use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -27,6 +28,7 @@ final class CapacityController extends Controller {
         private IConfig $systemConfig,
         private IUserManager $userManager,
         private UserSearchService $userSearch,
+        private RetentionSettingsService $retention,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -74,6 +76,14 @@ final class CapacityController extends Controller {
                 $this->assertUserExists($entryUid);
             }
             return ['capacities' => $this->workflow->createBulk($entries, $this->access->currentUid())];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function setRetention(int $days): DataResponse {
+        return $this->respond(function () use ($days): array {
+            // Nur Datenschutzbeauftragte (native Gruppe), serverseitig geprüft
+            return ['days' => $this->retention->save($days)];
         });
     }
 

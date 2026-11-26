@@ -29,6 +29,15 @@ final class InMemoryCapacityStore implements CapacityStore {
         return $this->filter(static fn(): bool => true, $fromDay, $toDay);
     }
 
+    public function deleteOlderThan(string $cutoffDay): int {
+        $deleted = 0;
+        foreach ($this->rows as $id => $row) {
+            $day = $row['day'] instanceof \DateTimeInterface ? $row['day']->format('Y-m-d') : (string)$row['day'];
+            if (strcmp($day, $cutoffDay) < 0) { unset($this->rows[$id]); $deleted++; }
+        }
+        return $deleted;
+    }
+
     /** @return list<array> */
     private function filter(callable $uidMatch, ?string $fromDay, ?string $toDay): array {
         $rows = array_values(array_filter($this->rows, static function (array $row) use ($uidMatch, $fromDay, $toDay): bool {

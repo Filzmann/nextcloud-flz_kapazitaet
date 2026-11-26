@@ -54,25 +54,19 @@
         "Manuelle Eingaben der betroffenen Person oder berechtigter Bürorollen",
         "App-eigene Tabelle flz_kapazitaet_cap"
       ],
-      "legal_basis": {
-        "status": "PRIVACY-DECISION-REQUIRED",
-        "affected_data": "Personenbezogene Kapazitätsmeldungen",
-        "planned_processing": "Einsatz- und Kapazitätsplanung",
-        "missing_decision": "Kundenlokale Rechtsgrundlage und Erforderlichkeit der optionalen Notiz",
-        "reason": "Diese Entscheidung ist nicht technisch ableitbar.",
-        "technical_impact": "Keine Rechtsgrundlage wird behauptet; Notiz bleibt kurz und zweckgebunden.",
-        "privacy_preserving_alternative": "Kapazität ohne Notiz erfassen.",
-        "responsible_party": "kundenlokal zu dokumentieren",
-        "blocking": false
-      },
+      "legal_basis": [
+        "Einwilligung (Art. 6 Abs. 1 lit. a DSGVO): Die Assistenz meldet ihre Kapazität freiwillig an das Büro; die Meldung selbst ist die Einwilligung.",
+        "Jederzeit widerrufbar; der Widerruf führt zur Löschung des betroffenen Eintrags auf Antrag.",
+        "Keine Nachteile bei Nicht-Meldung; die optionale Notiz bleibt freiwillig und zweckgebunden."
+      ],
       "retention": {
         "policy_id": "capacity_report_retention",
-        "trigger": "Manuelle Löschung",
-        "duration_or_deadline": "PRIVACY-DECISION-REQUIRED: keine automatische Frist in v1",
+        "trigger": "SUBJECT_EVENT: Ablauf des Kalendertags der Kapazität (Instanz-Zeitzone) plus konfigurierte Frist; täglicher Background-Job RetentionJob, RetentionProvider V1 meldet abgelaufene Kandidaten als REVIEW",
+        "duration_or_deadline": "Default 30 Tage nach dem Kapazitätstag; konfigurierbar 1–365 Tage ausschließlich durch die native Gruppe Datenschutzbeauftragte (PUT /api/admin/retention, AppConfig retention_days)",
         "action": "delete",
         "conditions_or_holds": [
-          "Löschung durch betroffene Person oder Büro",
-          "Automatische Aufbewahrungsfrist ist eine offene fachliche Entscheidung"
+          "Löschung auf Antrag (Einwilligungs-Widerruf) jederzeit zusätzlich möglich",
+          "Manuelle Löschung durch betroffene Person oder Büro jederzeit"
         ]
       },
       "logging": {

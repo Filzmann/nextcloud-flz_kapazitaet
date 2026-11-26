@@ -38,6 +38,13 @@ final class DbCapacityStore implements CapacityStore {
         return $this->listWhere(null, null, $fromDay, $toDay);
     }
 
+    public function deleteOlderThan(string $cutoffDay): int {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->delete('flz_kapazitaet_cap')
+            ->where($qb->expr()->lt('day', $qb->createNamedParameter(new \DateTimeImmutable($cutoffDay), IQueryBuilder::PARAM_DATE_IMMUTABLE)))
+            ->executeStatement();
+    }
+
     private function listWhere(mixed $unused, ?\Closure $uidFilter, ?string $fromDay, ?string $toDay): array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')->from('flz_kapazitaet_cap');

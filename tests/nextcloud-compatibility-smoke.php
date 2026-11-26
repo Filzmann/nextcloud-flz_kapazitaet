@@ -7,6 +7,7 @@ return [
         'flz_data_protection' => [
             OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent::class,
             OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent::class,
+            OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent::class,
         ],
     ],
     'uiPath' => '/index.php/apps/flz_kapazitaet/',

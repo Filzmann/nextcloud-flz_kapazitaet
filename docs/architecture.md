@@ -48,6 +48,7 @@ Controller bleiben dünn (`PageController`, `CapacityController` mit `respond`-W
 
 ## Datenschutz
 
-- Personenbezogene Verarbeitung `capacity_reports` mit Katalog in `resources/privacy-processing.json` (Schema `docs/contracts/privacy-processing-metadata.schema.json` im Parent). Rechtsgrundlage, automatische Retention und Backup/Restore sind als `PRIVACY-DECISION-REQUIRED` ausgewiesen, nicht technisch ersetzt.
+- Personenbezogene Verarbeitung `capacity_reports` mit Katalog in `resources/privacy-processing.json` (Schema `docs/contracts/privacy-processing-metadata.schema.json` im Parent). Rechtsgrundlage: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) — die freiwillige Meldung der Assistenz ist die Einwilligung, jederzeit widerrufbar (Löschung auf Antrag). Backup/Restore bleibt als `PRIVACY-DECISION-REQUIRED` ausgewiesen.
+- Retention: `RetentionService` löscht eine Kapazität, sobald ihr Kalendertag (Instanz-Zeitzone) plus die konfigurierte Frist in der Vergangenheit liegt (Default 30 Tage, Range 1–365). Konfiguration ausschließlich über `PUT /api/admin/retention` durch die native Gruppe „Datenschutzbeauftragte“ (serverseitig geprüft, CSRF-geschützt); Ausführung durch den täglichen `RetentionJob`. `KapazitaetRetentionProvider` (RetentionProvider V1) meldet Policy `capacity_report_retention` und abgelaufene Kandidaten als REVIEW an flz_data_protection.
 - `KapazitaetPersonalDataProvider` (PersonalDataProvider V1 gegen flz_data_protection) projiziert eigene und erfasste Kapazitäten als Art.-15-Auskunft; `KapazitaetProcessingMetadataProvider` liefert den Katalog. Registrierung über `KapazitaetProviderListener`.
 - Notizen sind Freitext mit Zweckbindung; keine Telefonnummern, Diagnosen oder Kommunikationsinhalte. Logs enthalten keine Notiz-Inhalte.

@@ -1,4 +1,3 @@
 # Roadmap
-
-- Büro-Scoping über flz_organization (welche Büros welche Assistenzen sehen dürfen) ist als eigene Entscheidung zurückgestellt; v1 nutzt flache native Gruppen (`office_groups`).
-- Automatische Frist/Retention für Kapazitäten nach Ablauf des Monats (`PRIVACY-DECISION-REQUIRED` im Processing-Katalog) — fachliche Entscheidung offen.
+- Admin-Oberfläche (Settings-Section) für `office_groups` und `retention_days` — derzeit via `occ config:app:set` bzw. `PUT /api/admin/retention` konfigurierbar.
+- Backup-/Restore-Verhalten bleibt PRIVACY-DECISION-REQUIRED (kundenlokaler IT-Betrieb).

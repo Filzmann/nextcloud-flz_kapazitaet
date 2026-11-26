@@ -29,3 +29,6 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-12 | Art.-15-Auskunft (flz_data_protection) enthält die Kapazitäten der betroffenen Person | [ ] | |
 | KAP-13 | `GET /api/export.csv` liefert genau die sichtbaren Kapazitäten als CSV (Header + RFC4180-Quoting); ohne Büro nur eigene | [ ] | |
 | KAP-14 | `GET /api/users?q=` liefert als Büro Treffer nach UID/Anzeigename (max. 20), ohne Büro nur den eigenen Datensatz | [ ] | |
+| KAP-15 | `PUT /api/admin/retention` ohne DSB-Gruppe → 403 und keine Änderung; als DSB 1–365 → 200, Werte außerhalb → 400 | [ ] | |
+| KAP-16 | RetentionJob löscht nur Kapazitäten, deren Tag + Frist (Default 30) abgelaufen ist (Stichtag in Instanz-Zeitzone); Kapazität vom Vortag bleibt bei Frist 30 erhalten | [ ] | |
+| KAP-17 | flz_data_protection zeigt Policy `capacity_report_retention` und abgelaufene Kapazitäten als REVIEW; Art.-15-Auskunft nennt die Retention-Frist | [ ] | |

@@ -31,7 +31,7 @@ final class KapazitaetPersonalDataProvider implements PersonalDataProvider {
             purpose: 'Einsatzplanung: an welchen Tagen die Assistenz im laufenden/kommenden Monat noch arbeiten könnte',
             source: 'Eingabe der betroffenen Person oder berechtigter Bürorollen (native Gruppen aus AppConfig office_groups)',
             recipientCategories: ['Berechtigte Bürorollen', 'Akutschichtvermittlung (read-only über CapacityQueryEvent V1)'],
-            retention: 'Manuelle Löschung durch betroffene Person oder Büro; keine automatische Frist in v1 (PRIVACY-DECISION-REQUIRED im Processing-Katalog)',
+            retention: 'Automatisch nach konfigurierter Frist (Default 30 Tage) nach Ablauf des Kapazitätstags via RetentionJob; zusätzlich jederzeit manuell durch betroffene Person oder Büro sowie auf Antrag (Einwilligungs-Widerruf)',
             thirdCountryTransfer: 'Die App selbst übermittelt keine Daten an Drittländer.',
             automatedDecision: 'Keine automatisierte Personalentscheidung; die Vermittlung erfolgt durch Personen.',
             thirdPartyContentNotice: 'Freitext kann Angaben anderer Personen enthalten und wird nur den berechtigten Rollen angezeigt.',
