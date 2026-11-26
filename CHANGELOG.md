@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin-Einstellungen (Settings-Section „Kapazitätsmeldungen“): Büro-Gruppen und Retention-Frist per UI pflegen (`GET /api/admin/settings`, `PUT /api/admin/office-groups` nur NC-Admin, `PUT /api/admin/retention` nur DSB); `AccessService::saveOfficeGroups` validiert Gruppen gegen `IGroupManager` und normalisiert.
+
 - Retention umgesetzt (Entscheidung Simon): Kapazitätstag + konfigurierte Frist (Default 30 Tage, 1–365 konfigurierbar) — `PUT /api/admin/retention` nur für native Gruppe „Datenschutzbeauftragte“, täglicher `RetentionJob`, `RetentionProvider` V1 (`capacity_report_retention`, REVIEW). Rechtsgrundlage im Processing-Katalog jetzt Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, freiwillige Meldung, widerrufbar) statt PRIVACY-DECISION-REQUIRED. Entscheidung: alle Büros sehen alle Kapazitäten (flache native Gruppen `office_groups` bleiben, kein flz_organization-Scoping).
 
 - CSV-Export `GET /api/export.csv` (sichtbare Kapazitäten, Semikolon-CSV mit RFC4180-Quoting) und Komfortsuche `GET /api/users?q=` für die Erfassungsmaske (nur Büro sieht fremde Nutzer, Limit 20).

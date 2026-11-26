@@ -4,4 +4,5 @@ const files=fs.readdirSync(new URL('../js/',import.meta.url)).filter(file=>file.
 for(const file of files){const check=spawnSync(process.execPath,['--check',new URL('../js/'+file,import.meta.url).pathname],{stdio:'inherit'});if(check.status!==0)process.exit(check.status??1)}
 await import('./js-smoke.mjs')
 await import('./runtime-behavior.mjs')
+await import('./admin-settings-smoke.mjs')
 console.log('flz_kapazitaet JavaScript tests passed')

@@ -32,3 +32,4 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-15 | `PUT /api/admin/retention` ohne DSB-Gruppe → 403 und keine Änderung; als DSB 1–365 → 200, Werte außerhalb → 400 | [ ] | |
 | KAP-16 | RetentionJob löscht nur Kapazitäten, deren Tag + Frist (Default 30) abgelaufen ist (Stichtag in Instanz-Zeitzone); Kapazität vom Vortag bleibt bei Frist 30 erhalten | [ ] | |
 | KAP-17 | flz_data_protection zeigt Policy `capacity_report_retention` und abgelaufene Kapazitäten als REVIEW; Art.-15-Auskunft nennt die Retention-Frist | [ ] | |
+| KAP-18 | Admin-Settings: Büro-Gruppen speichern validiert gegen existierende Gruppen (unbekannt → 400); nur NC-Admin darf speichern/lesen (sonst 403); Frist-Formular nur als DSB sichtbar/änderbar | [ ] | |

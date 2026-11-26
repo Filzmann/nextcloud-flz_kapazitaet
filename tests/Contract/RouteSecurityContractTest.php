@@ -23,7 +23,7 @@ foreach ($routes as $route) {
     $name = (string)($route['name'] ?? '');
     $verb = strtoupper((string)($route['verb'] ?? 'GET'));
     [$controllerName, $method] = array_pad(explode('#', $name, 2), 2, '');
-    $controllerName = ucfirst($controllerName) . 'Controller'; // Nextcloud-Mapping: page -> PageController
+    $controllerName = str_replace(' ', '', ucwords(str_replace('_', ' ', $controllerName))) . 'Controller'; // Nextcloud-Mapping: admin_settings -> AdminSettingsController
     $method = lcfirst(str_replace('_', '', ucwords($method, '_'))); // create_bulk -> createBulk
     if (!isset($controllers[$controllerName])) $fail("Controller fehlt für Route $name.");
     $source = $controllers[$controllerName]['source'];

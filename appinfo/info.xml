@@ -11,6 +11,10 @@
     <category>organization</category>
     <dependencies><php min-version="8.3"/><nextcloud min-version="33" max-version="35"/></dependencies>
     <background-jobs><job>OCA\FlzKapazitaet\BackgroundJob\RetentionJob</job></background-jobs>
+    <settings>
+        <admin>OCA\FlzKapazitaet\Settings\Admin</admin>
+        <admin-section>OCA\FlzKapazitaet\Settings\AdminSection</admin-section>
+    </settings>
     <navigations>
         <navigation>
             <id>flz_kapazitaet</id>

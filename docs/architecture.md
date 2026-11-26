@@ -26,6 +26,7 @@ Es gibt keine eigenen Sessions, Tokens oder Caches. Die Instanz-Zeitzone kommt a
 - Lesen: eigene Kapazitäten (`listForUids([currentUid])`) oder, bei Mitgliedschaft in einer der nativen Gruppen aus AppConfig `office_groups`, alle (`listAll`).
 - Schreiben (anlegen/löschen): eigene UID oder Büro-Gruppe (`assertCanWrite`). Löschen fremder Kapazitäten ohne Büro-Recht ist `403`. Unbekannte Assistenz-UIDs werden beim Anlegen abgelehnt (`IUserManager::userExists`).
 - Alle Endpunkte sind `NoAdminRequired`; schreibende Endpunkte (POST/DELETE) haben **kein** `NoCSRFRequired` und bleiben damit CSRF-geschützt. GET-Endpunkte sind `NoCSRFRequired`.
+- **Admin-Einstellungen**: Settings-Section mit `GET /api/admin/settings`, `PUT /api/admin/office-groups` (nur native `admin`-Gruppe, serverseitig geprüft; Gruppen-IDs werden gegen `IGroupManager::groupExists` validiert und normalisiert) und `PUT /api/admin/retention` (nur DSB-Gruppe). Schreibende Admin-Routen bleiben CSRF-geschützt.
 - **Nutzersuche**: `GET /api/users?q=` (GET, `NoAdminRequired`/`NoCSRFRequired`) liefert höchstens 20 Treffer nach UID/Anzeigename. Deny by default: ohne Büro-Gruppe nur der eigene Datensatz (`UserSearchService`).
 - **CSV-Export**: `GET /api/export.csv` liefert genau die Kapazitäten, die der Aufrufer sehen darf (eigene bzw. als Büro alle — dieselbe Scoping-Regel wie `/api/state`), als `text/csv` mit `attachment`-Disposition. Format und Quoting sind in `CsvExport` fachlich gekapselt und per Test gegen RFC4180-Rücklesen abgesichert.
 

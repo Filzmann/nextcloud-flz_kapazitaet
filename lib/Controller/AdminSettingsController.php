@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\FlzKapazitaet\Controller;
+
+use OCA\FlzKapazitaet\AppInfo\Application;
+use OCA\FlzKapazitaet\Service\AccessService;
+use OCA\FlzKapazitaet\Service\RetentionSettingsService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\IRequest;
+
+final class AdminSettingsController extends Controller {
+    public function __construct(
+        IRequest $request,
+        private AccessService $access,
+        private RetentionSettingsService $retention,
+    ) { parent::__construct(Application::APP_ID, $request); }
+
+    #[NoAdminRequired, NoCSRFRequired]
+    public function state(): DataResponse {
+        return $this->respond(function (): array {
+            $this->assertAdmin();
+            return ['officeGroups' => $this->access->officeGroups(), 'retentionDays' => $this->retention->days(), 'isDpo' => $this->retention->isDpo()];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function saveOfficeGroups(string $groups): DataResponse {
+        return $this->respond(function () use ($groups): array {
+            $this->assertAdmin();
+            return ['officeGroups' => $this->access->saveOfficeGroups($groups)];
+        });
+    }
+
+    private function assertAdmin(): void {
+        if (!$this->access->isAdmin()) throw new \DomainException('Nur Nextcloud-Admins dürfen diese Einstellungen sehen oder ändern.');
+    }
+
+    private function respond(callable $callback): DataResponse {
+        try {
+            return new DataResponse(['ok' => true] + $callback());
+        } catch (\InvalidArgumentException $e) {
+            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 400);
+        } catch (\DomainException $e) {
+            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
+        } catch (\Throwable) {
+            return new DataResponse(['ok' => false, 'error' => 'Einstellungen sind vorübergehend nicht verfügbar.'], 503);
+        }
+    }
+}

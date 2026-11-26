@@ -18,7 +18,7 @@ Nextcloud-App `flz_kapazitaet`: Assistentinnen melden ihre freien Kapazitäten (
 
 - App im `custom_apps`-Verzeichnis ablegen und in Nextcloud aktivieren (`occ app:enable flz_kapazitaet`); Migration legt die Tabelle `flz_kapazitaet_cap` an.
 - Deklarierter Support: Nextcloud 33–35. Lizenz: AGPL (siehe `LICENSE`).
-- Admin-Einstellung `office_groups` (AppConfig, kommagetrennt) konfiguriert die Büro-Gruppen.
+- **Admin-Einstellungen** (Einstellungen → Kapazitätsmeldungen): Büro-Gruppen (`office_groups`, kommagetrennte native Gruppen-IDs, nur Nextcloud-Admins, `PUT /api/admin/office-groups`) und Aufbewahrungsfrist (`retention_days`, nur Gruppe „Datenschutzbeauftragte“, `PUT /api/admin/retention`).
 
 ## Tests
 
