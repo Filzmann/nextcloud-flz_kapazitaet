@@ -19,12 +19,12 @@ style('flz_kapazitaet','app');
         <button type="button" id="flz-kap-toggle-view" aria-pressed="true">Tage als Zeilen</button>
       </nav>
     </div>
-    <p class="flz-kap-legend">Badges: <strong>•</strong> alle Schichten am Tag, <strong>F</strong> früh, <strong>S</strong> spät, <strong>T</strong> Tag, <strong>N</strong> Nacht. Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).</p>
+    <p class="flz-kap-legend">Badges: <strong>•</strong> alle Schichten am Tag, <strong>F</strong> früh, <strong>S</strong> spät, <strong>T</strong> Tag, <strong>N</strong> Nacht, Kombinationen z. B. <strong>F+N</strong> (früh oder Nacht). Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).</p>
     <div class="flz-kap-table-wrap"><table id="flz-kap-month-table" class="flz-kap-calendar"><caption>Erfasste Kapazitäten pro Assistenz und Tag</caption><thead></thead><tbody></tbody></table></div>
   </section>
   <section aria-labelledby="flz-kapazitaet-bulk-title">
     <h2 id="flz-kapazitaet-bulk-title">Kapazitäten erfassen</h2>
-    <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen. Leer lassen bei „Einschränkung“ bedeutet: alle Schichten an dem Tag sind anfragbar.</p>
+    <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).</p>
     <datalist id="flz-kap-users"></datalist>
     <div class="table-scroll"><table id="flz-kap-bulk-table"><thead><tr><th>Assistenz</th><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Zeile entfernen</span></th></tr></thead><tbody id="flz-kap-bulk-rows"></tbody></table></div>
     <div class="button-row">

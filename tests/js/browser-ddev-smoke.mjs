@@ -158,6 +158,22 @@ try {
     assert.equal(await evaluate(`localStorage.getItem('flz-kap-month-orientation')`), 'rows', 'Orientation zurück persistiert.');
 
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske fehlt.');
+    // Einschränkung als Checkboxen (keine Select mehr): Nacht + Früh kombinieren und speichern
+    assert.equal(await evaluate(`Boolean(document.querySelector('#flz-kap-bulk-rows select[name=restriction]'))`), false, 'Einschränkung darf kein Select mehr sein.');
+    const boxInfo = await evaluate(`(() => { const row = document.querySelector('#flz-kap-bulk-rows tr'); const boxes = Array.from(row.querySelectorAll('input[name=restriction]')); return { count: boxes.length, values: boxes.map(b => b.value) }; })()`);
+    assert.equal(boxInfo.count, 4, 'Vier Einschränkungs-Checkboxen (frueh/spaet/tag/nacht) erwartet.');
+    assert.deepEqual(boxInfo.values, ['frueh', 'spaet', 'tag', 'nacht'], 'Checkbox-Reihenfolge kanonisch.');
+    await evaluate(`(() => {
+        const row = document.querySelector('#flz-kap-bulk-rows tr');
+        row.querySelector('[name=uid]').value = OC.getCurrentUser().uid;
+        row.querySelector('[name=day]').value = document.getElementById('flz-kap-month').value + '-15';
+        for (const b of row.querySelectorAll('input[name=restriction]')) if (b.value === 'frueh' || b.value === 'nacht') b.checked = true;
+        document.getElementById('flz-kap-save').click();
+        return true;
+    })()`);
+    await waitFor(`(document.getElementById('flz-kap-list')?.textContent || '').includes('Früh + Nacht')`, 'Kombinations-Einschränkung in der Liste nach dem Speichern', 20000);
+    const comboBadge = await evaluate(`Array.from(document.querySelectorAll('#flz-kap-month-table .flz-kap-badge')).map(b => b.textContent.trim()).find(t => t.includes('+')) || ''`);
+    assert.equal(comboBadge, 'F+N', 'Monatsmatrix zeigt Kombinations-Badge F+N.');
 
     // Standard-Layout wie alle FLZ-Apps: orgsuite-Host (Quermenü) + deckender App-Hintergrund
     await waitFor(`Boolean(document.querySelector('.orgsuite-host .orgsuite-nav'))`, 'orgsuite-Quermenü', 20000);

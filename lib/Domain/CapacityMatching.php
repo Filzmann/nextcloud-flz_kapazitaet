@@ -7,7 +7,7 @@ namespace OCA\FlzKapazitaet\Domain;
 /**
  * Abgleichregel Kapazität <-> Schicht (in der Instanz-Zeitzone):
  * - Ein Tag (Y-m-d) umfasst den Kalendertag 00:00 bis Folgetag 00:00 Uhr; eine Schicht zählt zu dem Tag, wenn sie ihn überlappt.
- * - Einschränkung leer = alle Schichten an dem Tag.
+ * - Einschränkung leer = alle Schichten an dem Tag; sonst kanonische Komma-Liste aus frueh/spaet/tag/nacht (ODER: ein Bestandteil genügt).
  * - nacht = mehr als die Hälfte der Schichtdauer liegt zwischen 00:00 und 06:00 Uhr (identisch zur Tag/Nacht-Regel in flz_akut); tag = nicht nacht.
  * - frueh = Schichtbeginn vor 12:00 Uhr; spaet = Schichtbeginn ab 12:00 Uhr.
  */
@@ -36,18 +36,43 @@ final class CapacityMatching {
         return self::nightOverlapSeconds($start, $end, $tz) * 2 > ($end->getTimestamp() - $start->getTimestamp());
     }
 
+    /**
+     * Normalisiert eine Einschränkung zur kanonischen Komma-Liste (Reihenfolge wie RESTRICTIONS,
+     * ohne Duplikate, kleingeschrieben). Leer bleibt '' (alle Schichten). null = ungültig.
+     */
+    public static function normalizeRestriction(string $raw): ?string {
+        $r = strtolower(trim($raw));
+        if ($r === '') return '';
+        $parts = array_values(array_unique(array_filter(array_map('trim', explode(',', $r)), static fn(string $p): bool => $p !== '')));
+        $normalized = [];
+        foreach (self::RESTRICTIONS as $allowed) {
+            if (in_array($allowed, $parts, true)) $normalized[] = $allowed;
+        }
+        if (count($normalized) !== count($parts)) return null;
+        return implode(',', $normalized);
+    }
+
     public static function restrictionMatches(string $restriction, \DateTimeImmutable $start, \DateTimeImmutable $end, string $tz): bool {
         $r = strtolower(trim($restriction));
         if ($r === '') return true;
-        if (!in_array($r, self::RESTRICTIONS, true)) return false;
+        $parts = array_map('trim', explode(',', $r));
+        foreach ($parts as $part) {
+            if (!in_array($part, self::RESTRICTIONS, true)) return false;
+        }
         $startLocal = $start->setTimezone(new \DateTimeZone($tz));
         $hour = (int)$startLocal->format('G');
-        return match ($r) {
-            'nacht' => self::isNight($start, $end, $tz),
-            'tag' => !self::isNight($start, $end, $tz),
-            'frueh' => $hour < 12,
-            'spaet' => $hour >= 12,
-        };
+        $night = null;
+        foreach ($parts as $part) {
+            $night ??= self::isNight($start, $end, $tz);
+            $matches = match ($part) {
+                'nacht' => $night,
+                'tag' => !$night,
+                'frueh' => $hour < 12,
+                'spaet' => $hour >= 12,
+            };
+            if ($matches) return true;
+        }
+        return false;
     }
 
     public static function matchesShift(string $day, string $restriction, string $startsAt, string $endsAt, string $tz): bool {

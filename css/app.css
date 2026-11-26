@@ -26,4 +26,7 @@
 .flz-kap-badge:hover, .flz-kap-badge:focus-visible { outline: 2px solid var(--color-primary-element); }
 .flz-kap-badge-n { background: var(--color-primary-element); color: var(--color-primary-text); }
 .button-row { display: flex; gap: 8px; margin: 8px 0; }
+#flz-kap-bulk-table .flz-kap-restriction-cell { white-space: nowrap; }
+.flz-kap-restriction-boxes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.flz-kap-restrict { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .hidden-visually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

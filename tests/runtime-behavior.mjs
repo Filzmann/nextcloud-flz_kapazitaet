@@ -36,9 +36,11 @@ function parseBulkRows(html) {
             const first = /<option value="([^"]*)"/.exec(hit[2])
             return {value: selected ? selected[1] : (first ? first[1] : '')}
         }
-        const fields = {'[name=uid]': read('uid', 'input'), '[name=day]': read('day', 'input'), '[name=restriction]': read('restriction', 'select'), '[name=note]': read('note', 'input')}
+        const fields = {'[name=uid]': read('uid', 'input'), '[name=day]': read('day', 'input'), '[name=note]': read('note', 'input')}
+        const boxes = [...cell.matchAll(/<input type="checkbox" name="restriction" value="([^"]+)"( checked)?>/g)].map(m => ({value: m[1], checked: Boolean(m[2])}))
         const row = {
             querySelector: sel => fields[sel] ?? null,
+            querySelectorAll: sel => sel === 'input[name=restriction]' ? boxes : (sel === 'input[name=restriction]:checked' ? boxes.filter(b => b.checked) : []),
             closest: sel => sel === 'tr' ? row : null,
             remove: () => { row.removed = true },
         }
@@ -57,6 +59,7 @@ const state = {
     capacities: [
         {id: 7, uid: 'alice', day: '2026-11-27', restriction: 'nacht', note: 'nur bis 22 Uhr', mine: false},
         {id: 8, uid: 'office1', day: '2026-11-26', restriction: '', note: null, mine: true},
+        {id: 9, uid: 'bob', day: '2026-11-26', restriction: 'frueh,nacht', note: 'nur vormittags oder nachts', mine: false},
     ],
 }
 const calls = []
@@ -94,6 +97,9 @@ assert.ok(elements['flz-kap-month-label'].textContent.length > 0 && /\d{4}$/.tes
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="7"[^>]*>N</, 'Nacht-Badge für alice am 27.11. mit Label N.')
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="8"[^>]*>•</, 'Badge „alle Schichten“ für eigene Kapazität.')
 assert.match(monthTable.tbody.innerHTML, /title="27\.11\.2026 – Nacht – nur bis 22 Uhr"/, 'Badge-Titel mit Tag, Einschränkung und Notiz.')
+assert.match(monthTable.tbody.innerHTML, /data-cap-id="9"[^>]*>F\+N</, 'Kombinations-Badge F+N für frueh,nacht.')
+assert.match(monthTable.tbody.innerHTML, /title="26\.11\.2026 – Früh \+ Nacht – nur vormittags oder nachts"/, 'Badge-Titel mit kombinierter Einschränkung (ODER).')
+assert.match(elements['flz-kap-list'].innerHTML, /Früh \+ Nacht/, 'Liste zeigt kombinierte Einschränkung als Label.')
 assert.match(elements['flz-kap-list'].innerHTML, /27\.11\.2026/, 'Liste zeigt formatiertes Datum.')
 assert.match(elements['flz-kap-list'].innerHTML, /data-delete="7"/, 'Büro darf fremde Kapazität löschen (Button sichtbar).')
 assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist vorbefüllt.')
@@ -140,9 +146,12 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     const rows = elements['flz-kap-bulk-rows'].rows
     rows[0].querySelector('[name=uid]').value = 'alice'
     rows[0].querySelector('[name=day]').value = '2026-12-01'
-    rows[0].querySelector('[name=restriction]').value = 'frueh'
+    const boxes0 = rows[0].querySelectorAll('input[name=restriction]')
+    boxes0.find(b => b.value === 'frueh').checked = true
+    boxes0.find(b => b.value === 'nacht').checked = true
     rows[1].querySelector('[name=uid]').value = 'bob'
     rows[1].querySelector('[name=day]').value = '2026-12-02'
+    rows[1].querySelectorAll('input[name=restriction]').find(b => b.value === 'spaet').checked = true
     rows[1].querySelector('[name=note]').value = 'kurz'
     // Zeile 2 bleibt ohne Tag -> wird übersprungen; Zeile 3 (hinzugefügt) ebenfalls
     elements['flz-kap-save'].dispatch('click', {target: elements['flz-kap-save']})
@@ -150,9 +159,10 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.ok(bulkPayload, 'Bulk-POST wurde abgesetzt.')
     const entries = JSON.parse(bulkPayload)
     assert.equal(entries.length, 2, 'Nur vollständige Zeilen werden gesendet.')
-    assert.deepEqual(entries[0], {uid: 'alice', day: '2026-12-01', restriction: 'frueh', note: ''})
+    assert.deepEqual(entries[0], {uid: 'alice', day: '2026-12-01', restriction: 'frueh,nacht', note: ''})
     assert.equal(entries[1].uid, 'bob')
     assert.equal(entries[1].day, '2026-12-02')
+    assert.equal(entries[1].restriction, 'spaet', 'Nur angehakte Checkboxen werden als Komma-Liste gesendet.')
     assert.ok(calls.some(c => c.url.endsWith('/api/capacities/bulk') && c.options.method === 'POST'), 'POST auf /api/capacities/bulk.')
     assert.ok(calls.every(c => (c.options.headers?.requesttoken ?? 'synthetic-token') === 'synthetic-token'), 'CSRF-Requesttoken an jedem Request.')
     assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Nach dem Speichern werden die Zeilen zurückgesetzt.')

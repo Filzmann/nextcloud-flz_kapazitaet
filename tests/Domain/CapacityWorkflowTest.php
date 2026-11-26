@@ -29,6 +29,14 @@ foreach ([['alice', '2026-02-31', '', ''], ['alice', '27.11.2026', '', ''], ['al
 $row3 = $workflow->create('bob', '2026-11-27', ' NACHT ', '', 'bob');
 if ($row3['restriction'] !== 'nacht') $fail('Einschränkung muss kleingeschrieben normalisiert werden.');
 
+// Kombinierte Einschränkungen werden kanonisch normalisiert gespeichert
+$row4 = $workflow->create('alice', '2026-11-29', 'Nacht, FRUEH', '', 'alice');
+if ($row4['restriction'] !== 'frueh,nacht') $fail('Kombination muss kanonisch normalisiert werden (frueh,nacht), Ist: ' . $row4['restriction']);
+$row5 = $workflow->create('alice', '2026-11-29', 'spaet,nacht', '', 'alice');
+if ($row5['restriction'] !== 'spaet,nacht') $fail('spaet,nacht muss übernommen werden.');
+try { $workflow->create('alice', '2026-11-29', 'frueh,quatsch', '', 'alice'); $fail('Kombination mit ungültigem Bestandteil muss abgelehnt werden.'); }
+catch (InvalidArgumentException) {}
+
 // Bulk
 $created = $workflow->createBulk([['uid' => 'alice', 'day' => '2026-12-01'], ['uid' => 'bob', 'day' => '2026-12-01', 'restriction' => 'frueh', 'note' => 'x']], 'office1');
 if (count($created) !== 2) $fail('Bulk muss alle Einträge anlegen.');

@@ -34,6 +34,12 @@ try { new CapacityInterval('alice', '2026-11-26', 'alles'); $fail('Ungültige Ei
 catch (InvalidArgumentException) {}
 $interval = new CapacityInterval('alice', '2026-11-26', ' NACHT ');
 if ($interval->restriction() !== 'nacht') $fail('Einschränkung muss normalisiert werden.');
+// Kombinierte Einschränkung im V1-Vertrag (kommasepariert, ODER, kanonisch sortiert)
+$combo = new CapacityInterval('alice', '2026-11-26', 'Nacht,frueh');
+if ($combo->restriction() !== 'frueh,nacht') $fail('Kombination muss im V1-Vertrag kanonisch normalisiert werden, Ist: ' . $combo->restriction());
+if ($combo->toArray()['restriction'] !== 'frueh,nacht') $fail('toArray muss die Kombination liefern.');
+try { new CapacityInterval('alice', '2026-11-26', 'frueh,alles'); $fail('Ungültiger Bestandteil in Kombination muss abgelehnt werden.'); }
+catch (InvalidArgumentException) {}
 if (!$interval->overlaps(new DateTimeImmutable('2026-11-26T23:00:00+00:00'), new DateTimeImmutable('2026-11-27T01:00:00+00:00'))) $fail('Intervall muss Überlappung über Mitternacht erkennen.');
 if ($interval->overlaps(new DateTimeImmutable('2026-11-27T00:00:00+00:00'), new DateTimeImmutable('2026-11-27T08:00:00+00:00'))) $fail('Intervall darf nicht über den Folgetag hinausreichen.');
 
@@ -42,13 +48,16 @@ $store = new InMemoryCapacityStore();
 $store->insert(['assistant_uid' => 'alice', 'day' => new DateTimeImmutable('2026-11-26'), 'restriction' => '', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
 $store->insert(['assistant_uid' => 'alice', 'day' => new DateTimeImmutable('2026-12-24'), 'restriction' => 'nacht', 'note' => 'außerhalb', 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
 $store->insert(['assistant_uid' => 'bob', 'day' => new DateTimeImmutable('2026-11-27'), 'restriction' => 'tag', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
+$store->insert(['assistant_uid' => 'bob', 'day' => new DateTimeImmutable('2026-11-26'), 'restriction' => 'frueh,nacht', 'note' => 'kombi', 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
 $store->insert(['assistant_uid' => 'mallory', 'day' => new DateTimeImmutable('2026-11-27'), 'restriction' => '', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
 $listener = new CapacityQueryListener($store);
 $event2 = new CapacityQueryEvent(new DateTimeImmutable('2026-11-26T00:00:00+00:00'), new DateTimeImmutable('2026-11-28T00:00:00+00:00'), ['alice', 'bob']);
 $listener->handle($event2);
 $days = array_map(static fn(CapacityInterval $c): array => $c->toArray(), $event2->capacities());
-if (count($days) !== 2) $fail('Listener darf nur angefragte UIDs im Fenster liefern, got: ' . json_encode($days));
-if ($days[0]['day'] !== '2026-11-26' || $days[1]['day'] !== '2026-11-27' || $days[1]['uid'] !== 'bob') $fail('Listener-Ergebnisreihenfolge/-inhalt falsch: ' . json_encode($days));
+if (count($days) !== 3) $fail('Listener darf nur angefragte UIDs im Fenster liefern, got: ' . json_encode($days));
+$comboRow = null; foreach ($days as $d) { if (($d['restriction'] ?? '') === 'frueh,nacht') $comboRow = $d; }
+if ($comboRow === null) $fail('Listener muss Kombinations-Einschränkung unverändert ausliefern, got: ' . json_encode($days));
+if ($days[0]['uid'] !== 'alice' || $days[0]['day'] !== '2026-11-26' || $days[2]['uid'] !== 'bob' || $days[2]['day'] !== '2026-11-27') $fail('Listener-Ergebnisreihenfolge/-inhalt falsch: ' . json_encode($days));
 // Fremd-Event wird ignoriert
 $listener->handle(new OCP\EventDispatcher\Event());
 

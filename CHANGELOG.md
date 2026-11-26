@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Monatsübersicht und -navigation in der grundsätzlichen Darstellung von flzcalendar: Navigationsleiste (Vorheriger/Nächster Monat, Monats-Label als output, Monat-Picker), Tag-Spalten mit Wochentag+Datum und Titel, Wochenende markiert, sticky Kopfzeile und sticky Assistenz-Spalte, Scroll-Wrap (flz-kap-calendar/flz-kap-table-wrap).
+- Kombinierte Einschränkungen: Einschränkung ist kanonische Komma-Liste (z. B. `frueh,nacht` = Nacht + Früh, `spaet,nacht` = Spät + Nacht) mit ODER-Semantik beim Abgleich (`CapacityMatching::normalizeRestriction`/`restrictionMatches`, V1-Vertrag `CapacityInterval` ebenso); Erfassungsmaske mit Checkboxen statt Select (keine Auswahl = alle Schichten); Badges z. B. `F+N`, Label „Früh + Nacht“. Migration `Version000002Date202611270001` verbreitert `restriction` auf varchar(32); App-Version 0.1.0-dev.2.
+- Fix: `DbCapacityStore::insert()` bindet `created_at`/`updated_at` als PARAM_DATE_IMMUTABLE und normalisiert die Rückgabe — Create/Bulk-POST lieferte zuvor DateTimeImmutable in der Response (503).
+- flz_akut-Verbraucher: `restrictionMatches`/`capacityBadge` in `js/app.js` werten Komma-Listen mit ODER aus (Badge z. B. `F+N`).
+- Monatsübersicht und -navigation in der grundsätzlichen Darstellung von flzcalendar: Navigationsleiste (Vorheriger/Nächster Monat, Monats-Label als output, Monat-Picker), Default **Tage als Zeilen** (eine Zeile pro Tag mit Wochentag+Datum und Titel, umschaltbar auf Assistenzen als Zeilen/Tag-Spalten via `flz-kap-toggle-view`), Wochenende markiert, sticky Kopfzeile und sticky erste Spalte, Scroll-Wrap (flz-kap-calendar/flz-kap-table-wrap).
 
 - Standard-Layout wie alle FLZ-Apps: `orgsuite-host`-Quermenü im Template und deckender App-Hintergrund (`background: var(--color-main-background)`, volle Breite) — Text bleibt über dem blauen Theming-Hintergrund lesbar.
 - Fix: `IConfig::getValueString()` existiert in NC 34 nicht — Zeitzone über `getSystemValueString('timezone', 'UTC')` (CapacityController, RetentionService); 503-Fehler im `/api/state` dadurch behoben.

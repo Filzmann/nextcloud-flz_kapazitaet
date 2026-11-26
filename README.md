@@ -4,8 +4,8 @@ Nextcloud-App `flz_kapazitaet`: Assistentinnen melden ihre freien Kapazitäten (
 
 ## Aktueller Stand (v1, Entwicklung)
 
-- **Erfassung**: Einzel- oder Massenerfassung vieler Kapazitäten für eine Assistenz über ein Formular mit dynamischen Zeilen (`POST /api/capacities`, `POST /api/capacities/bulk`). Pro Kapazität: Tag (JJJJ-MM-TT), optionale Einschränkung (leer = alle Schichten am Tag anfragbar, `frueh`, `spaet`, `tag`, `nacht`) und kurze Notiz (max. 500 Zeichen).
-- **Monatsübersicht**: Matrix mit einer Zeile je bekannter Assistenz und einer Spalte je Kalendertag des gewählten Monats (Instanz-Zeitzone). Badges: `•` alle Schichten, `F` früh, `S` spät, `T` Tag, `N` Nacht. Klick auf ein Badge löscht die Kapazität (nur eigene oder als Büro).
+- **Erfassung**: Einzel- oder Massenerfassung vieler Kapazitäten für eine Assistenz über ein Formular mit dynamischen Zeilen (`POST /api/capacities`, `POST /api/capacities/bulk`). Pro Kapazität: Tag (JJJJ-MM-TT), optionale Einschränkung (leer = alle Schichten am Tag anfragbar; sonst kanonische Komma-Liste aus `frueh`/`spaet`/`tag`/`nacht` mit ODER-Semantik, z. B. `frueh,nacht` = Nacht + Früh, in der Erfassungsmaske als Checkboxen) und kurze Notiz (max. 500 Zeichen).
+- **Monatsübersicht**: Default eine Zeile je Kalendertag, eine Spalte je bekannter Assistenz (umschaltbar auf Assistenzen als Zeilen, persisted via localStorage); Instanz-Zeitzone. Badges: `•` alle Schichten, `F` früh, `S` spät, `T` Tag, `N` Nacht, Kombinationen z. B. `F+N`. Klick auf ein Badge löscht die Kapazität (nur eigene oder als Büro).
 - **Liste**: alle sichtbaren Kapazitäten sortiert nach Tag mit Löschmöglichkeit.
 - **CSV-Export**: `GET /api/export.csv` liefert genau die sichtbaren Kapazitäten (eigene bzw. als Büro alle) als Semikolon-CSV mit Header (`assistant_uid;day;restriction;note;created_by;created_at`, RFC4180-Quoting).
 - **Komfortsuche**: In der Erfassungsmaske wird die Assistenz per Freitext-Suche nach UID oder Anzeigename gefunden (`GET /api/users?q=`, Debounce 250 ms, Datalist). Deny by default: nur Büros erhalten Treffer für fremde Nutzer, alle anderen nur den eigenen Datensatz; hartes Limit 20.

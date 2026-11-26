@@ -42,6 +42,20 @@ $check(CapacityMatching::matchesShift('2026-11-26', 'spaet', '2026-11-26T12:00:0
 $check(!CapacityMatching::matchesShift('2026-11-26', 'spaet', '2026-11-26T06:00:00+01:00', '2026-11-26T14:00:00+01:00', $tz), 'spaet darf nicht zu Beginn vor 12:00 passen.');
 $check(!CapacityMatching::matchesShift('2026-11-26', 'unsinn', '2026-11-26T08:00:00+01:00', '2026-11-26T16:00:00+01:00', $tz), 'Unbekannte Einschränkung darf nicht passen.');
 
+// Kombinierte Einschränkungen: kanonische Komma-Liste, ODER-Semantik
+$check(CapacityMatching::normalizeRestriction('') === '', 'Leer bleibt leer (alle Schichten).');
+$check(CapacityMatching::normalizeRestriction(' NACHT , frueh ') === 'frueh,nacht', 'Kombination muss kanonisch sortiert normalisiert werden.');
+$check(CapacityMatching::normalizeRestriction('frueh,frueh') === 'frueh', 'Duplikate müssen entfernt werden.');
+$check(CapacityMatching::normalizeRestriction('spaet,nacht') === 'spaet,nacht', 'spaet,nacht muss stabil bleiben.');
+$check(CapacityMatching::normalizeRestriction('unsinn') === null, 'Ungültige Einschränkung -> null.');
+$check(CapacityMatching::normalizeRestriction('frueh,unsinn') === null, 'Ungültiger Bestandteil in Kombination -> null.');
+$check(CapacityMatching::matchesShift('2026-11-26', 'frueh,nacht', '2026-11-26T22:00:00+01:00', '2026-11-27T06:00:00+01:00', $tz), 'frueh,nacht muss zur Nachtschicht passen (Nacht-Anteil).');
+$check(CapacityMatching::matchesShift('2026-11-26', 'frueh,nacht', '2026-11-26T08:00:00+01:00', '2026-11-26T16:00:00+01:00', $tz), 'frueh,nacht muss zur Frühschicht passen (Früh-Anteil, ODER).');
+$check(!CapacityMatching::matchesShift('2026-11-26', 'frueh,nacht', '2026-11-26T14:00:00+01:00', '2026-11-26T22:00:00+01:00', $tz), 'frueh,nacht darf nicht zur reinen Spätschicht passen (kein Bestandteil greift).');
+$check(CapacityMatching::matchesShift('2026-11-26', 'spaet,nacht', '2026-11-26T22:00:00+01:00', '2026-11-27T06:00:00+01:00', $tz), 'spaet,nacht muss zur Nachtschicht passen.');
+$check(CapacityMatching::matchesShift('2026-11-26', 'spaet,nacht', '2026-11-26T14:00:00+01:00', '2026-11-26T22:00:00+01:00', $tz), 'spaet,nacht muss zur Spätschicht passen (Spät-Anteil, ODER).');
+$check(!CapacityMatching::matchesShift('2026-11-26', 'frueh,unsinn', '2026-11-26T08:00:00+01:00', '2026-11-26T16:00:00+01:00', $tz), 'Kombination mit ungültigem Bestandteil darf nicht passen.');
+
 // Zeitzonen-Effekt: 22:00 UTC = 23:00 Berlin -> frueh greift nicht, spaet schon
 $check(CapacityMatching::matchesShift('2026-11-26', 'spaet', '2026-11-26T22:00:00+00:00', '2026-11-27T04:00:00+00:00', $tz), '22:00 UTC ist 23:00 Berlin -> spaet.');
 $check(!CapacityMatching::matchesShift('2026-11-26', 'frueh', '2026-11-26T22:00:00+00:00', '2026-11-27T04:00:00+00:00', $tz), '22:00 UTC ist 23:00 Berlin -> nicht frueh.');

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace OCA\FlzKapazitaet\PublicApi\V1;
 
+use OCA\FlzKapazitaet\Domain\CapacityMatching;
+
 /**
  * Öffentlicher V1-Vertrag: eine Kapazitätsmeldung (Wert Objekt).
  * Tag ist ein Kalendertag (JJJJ-MM-TT); Einschränkung leer = alle Schichten des Tages,
- * sonst frueh/spaet/tag/nacht gemäß der Abgleichregel in OCA\FlzKapazitaet\Domain\CapacityMatching.
+ * sonst kanonische Komma-Liste aus frueh/spaet/tag/nacht (ODER) gemäß der Abgleichregel
+ * in OCA\FlzKapazitaet\Domain\CapacityMatching.
  */
 final class CapacityInterval {
     public function __construct(
@@ -17,8 +20,8 @@ final class CapacityInterval {
         private ?string $note = null,
     ) {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) throw new \InvalidArgumentException('Ungültiger Kapazitätstag.');
-        $r = strtolower(trim($restriction));
-        if ($r !== '' && !in_array($r, ['frueh', 'spaet', 'tag', 'nacht'], true)) throw new \InvalidArgumentException('Ungültige Kapazitätseinschränkung.');
+        $r = CapacityMatching::normalizeRestriction($restriction);
+        if ($r === null) throw new \InvalidArgumentException('Ungültige Kapazitätseinschränkung.');
         $this->restriction = $r;
     }
 

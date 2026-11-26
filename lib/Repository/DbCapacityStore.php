@@ -13,9 +13,10 @@ final class DbCapacityStore implements CapacityStore {
     public function insert(array $capacity): array {
         $qb = $this->db->getQueryBuilder();
         $values = [];
-        foreach ($capacity as $key => $value) $values[$key] = $qb->createNamedParameter($value, match (true) { $key === 'id' => IQueryBuilder::PARAM_INT, $key === 'day' => IQueryBuilder::PARAM_DATE_IMMUTABLE, default => null });
+        foreach ($capacity as $key => $value) $values[$key] = $qb->createNamedParameter($value, match (true) { $key === 'id' => IQueryBuilder::PARAM_INT, in_array($key, ['day', 'created_at', 'updated_at'], true) => IQueryBuilder::PARAM_DATE_IMMUTABLE, default => null });
         $qb->insert('flz_kapazitaet_cap')->values($values)->executeStatement();
-        return ['id' => (int)$this->db->lastInsertId('flz_kapazitaet_cap')] + $capacity;
+        // Rückgabe normalisieren (day/created_at/updated_at als String), damit die Response serialisierbar ist
+        return $this->normalize(['id' => (int)$this->db->lastInsertId('flz_kapazitaet_cap')] + $capacity);
     }
 
     public function delete(int $id): void {

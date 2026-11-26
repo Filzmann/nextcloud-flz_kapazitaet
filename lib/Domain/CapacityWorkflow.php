@@ -17,9 +17,9 @@ final class CapacityWorkflow {
     }
 
     public function validateRestriction(string $restriction): string {
-        $r = strtolower(trim($restriction));
-        if ($r !== '' && !in_array($r, CapacityMatching::RESTRICTIONS, true)) throw new \InvalidArgumentException('Die Einschränkung muss leer, früh, spät, Tag oder Nacht sein.');
-        return $r;
+        $normalized = CapacityMatching::normalizeRestriction($restriction);
+        if ($normalized === null) throw new \InvalidArgumentException('Die Einschränkung muss leer oder eine Kombination aus früh, spät, Tag und Nacht sein.');
+        return $normalized;
     }
 
     public function create(string $assistantUid, string $day, string $restriction, string $note, string $actorUid): array {

@@ -13,7 +13,7 @@ Tabelle `flz_kapazitaet_cap` (Migration `Version000001Date202611260001`):
 | `id` | Primärschlüssel |
 | `assistant_uid` | Nextcloud-UID der Assistenz (Index zusammen mit `day`) |
 | `day` | Kalendertag (DATE) in der Instanz-Zeitzone |
-| `restriction` | `''` (alle Schichten), `frueh`, `spaet`, `tag`, `nacht` |
+| `restriction` | `''` (alle Schichten) oder kanonische Komma-Liste aus `frueh`, `spaet`, `tag`, `nacht` (varchar(32), ODER-Semantik, z. B. `frueh,nacht`) |
 | `note` | optionale kurze Notiz (max. 500 Zeichen, NULL wenn leer) |
 | `created_by` / `created_at` / `updated_at` | Erfassungs-Audit |
 
@@ -48,7 +48,7 @@ Es gibt keine eigenen Sessions, Tokens oder Caches. Die Instanz-Zeitzone kommt a
 
 ## Controller-Schichten
 
-Controller bleiben dünn (`PageController`, `CapacityController` mit `respond`-Wrapper: 400 bei `InvalidArgumentException`, 403 bei `DomainException`, 503 sonst). Fachlogik liegt in `CapacityWorkflow` (Validierung: Tag als `Y-m-d`, Einschränkung aus fester Liste, Notiz max. 500 Zeichen), Datenzugriff in `CapacityStore`/`DbCapacityStore` (QueryBuilder, gebundene Parameter).
+Controller bleiben dünn (`PageController`, `CapacityController` mit `respond`-Wrapper: 400 bei `InvalidArgumentException`, 403 bei `DomainException`, 503 sonst). Fachlogik liegt in `CapacityWorkflow` (Validierung: Tag als `Y-m-d`, Einschränkung als Komma-Kombination aus fester Liste (`CapacityMatching::normalizeRestriction`), Notiz max. 500 Zeichen), Datenzugriff in `CapacityStore`/`DbCapacityStore` (QueryBuilder, gebundene Parameter).
 
 ## Datenschutz
 

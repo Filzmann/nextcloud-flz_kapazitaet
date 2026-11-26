@@ -19,8 +19,9 @@
     const monthDays = ym => { const [y, m] = ym.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).getUTCDate(); const days = []; for (let d = 1; d <= last; d++) days.push(y + '-' + pad(m) + '-' + pad(d)); return days }
     const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + delta, 1)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) }
     const RESTRICTIONS = [['', 'alle Schichten'], ['frueh', 'Früh'], ['spaet', 'Spät'], ['tag', 'Tag'], ['nacht', 'Nacht']]
-    const restrictionLabel = r => (RESTRICTIONS.find(item => item[0] === r) || ['', r])[1]
-    const badgeLabel = r => ({'': '•', frueh: 'F', spaet: 'S', tag: 'T', nacht: 'N'})[r] || r
+    // Einschränkung ist eine Komma-Liste (ODER): '' = alle Schichten, sonst z. B. 'frueh,nacht'
+    const restrictionLabel = r => r === '' ? 'alle Schichten' : String(r).split(',').map(p => (RESTRICTIONS.find(item => item[0] === p) || ['', p])[1]).join(' + ')
+    const badgeLabel = r => r === '' ? '•' : String(r).split(',').map(p => ({frueh: 'F', spaet: 'S', tag: 'T', nacht: 'N'})[p] || p).join('+')
     const assistantName = uid => (state.assistants.find(a => a.uid === uid) || {}).name || uid
     const fmtDay = iso => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y }
     const dayDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
@@ -91,12 +92,13 @@
     }
 
     function bulkRowHtml(index) {
-        const restrictionOptions = RESTRICTIONS.map(r => '<option value="' + r[0] + '">' + esc(r[1]) + '</option>').join('')
+        // Einschränkung als Checkboxen: keine Auswahl = alle Schichten des Tages; Mehrfachauswahl (z. B. Nacht + Früh) wird als Komma-Liste gesendet
+        const restrictionBoxes = RESTRICTIONS.slice(1).map(r => '<label class="flz-kap-restrict"><input type="checkbox" name="restriction" value="' + r[0] + '"> ' + esc(r[1]) + '</label>').join('')
         // Komfortsuche: Freitext-Suche nach UID/Anzeigename, Datalist wird serverseitig befüllt (/api/users, nur Büro sieht fremde Nutzer)
         const uidValue = state.office ? '' : esc(state.uid)
         return '<tr><td><input name="uid" type="search" list="flz-kap-users" autocomplete="off" required value="' + uidValue + '" placeholder="UID oder Name suchen" aria-label="Assistenz Zeile ' + (index + 1) + '"></td>'
             + '<td><input name="day" type="date" required aria-label="Tag Zeile ' + (index + 1) + '"></td>'
-            + '<td><select name="restriction" aria-label="Einschränkung Zeile ' + (index + 1) + '">' + restrictionOptions + '</select></td>'
+            + '<td class="flz-kap-restriction-cell"><fieldset class="flz-kap-restriction-boxes"><legend class="hidden-visually">Einschränkung Zeile ' + (index + 1) + ' (keine Auswahl = alle Schichten)</legend>' + restrictionBoxes + '</fieldset></td>'
             + '<td><input name="note" maxlength="500" aria-label="Notiz Zeile ' + (index + 1) + '"></td>'
             + '<td><button type="button" data-row-remove aria-label="Zeile ' + (index + 1) + ' entfernen">Entfernen</button></td></tr>'
     }
@@ -112,7 +114,8 @@
             const uid = row.querySelector('[name=uid]').value
             const day = row.querySelector('[name=day]').value
             if (!uid || !day) continue
-            entries.push({uid, day, restriction: row.querySelector('[name=restriction]').value, note: row.querySelector('[name=note]').value})
+            const restriction = [...row.querySelectorAll('input[name=restriction]:checked')].map(input => input.value).join(',')
+            entries.push({uid, day, restriction, note: row.querySelector('[name=note]').value})
         }
         if (entries.length === 0) { status.textContent = 'Keine vollständigen Zeilen zum Speichern.'; return }
         status.textContent = 'Kapazitäten werden gespeichert …'

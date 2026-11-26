@@ -15,7 +15,7 @@ Die App ist Kategorie A ohne gemeinsame Laufzeitabhängigkeit (ADR 0001): kein L
 
 - Deny by default: Jede Person darf ausschließlich eigene Kapazitäten lesen und schreiben. „Büro“ ist über native Nextcloud-Gruppen in der AppConfig `office_groups` (kommagetrennt, Default `Büromitarbeiterinnen,Einsatzbegleitungen` bis zur ersten admin-seitigen Speicherung) konfiguriert und darf alle Kapazitäten lesen sowie für beliebige bestehende Nutzer anlegen/löschen. Explizites Leeren der Konfiguration schaltet Büro-Rechte ab; dann hat niemand Büro-Rechte.
 - Autorisierung erfolgt serverseitig vor jedem Lesen und Schreiben (`AccessService`), schreibende Endpunkte bleiben CSRF-geschützt und mit `NoAdminRequired` versehen.
-- Eine Kapazität besteht aus Assistenz-UID, Kalendertag (Instanz-Zeitzone), optionaler Einschränkung (leer = alle Schichten des Tages, früh, spät, Tag, Nacht) und einer kurzen Notiz (max. 500 Zeichen, keine Diagnosen, keine Kommunikationsinhalte).
+- Eine Kapazität besteht aus Assistenz-UID, Kalendertag (Instanz-Zeitzone), optionaler Einschränkung (leer = alle Schichten des Tages; sonst kanonische Komma-Liste aus früh/spaet/tag/nacht mit ODER-Semantik, z. B. frueh,nacht für Nacht + Früh) und einer kurzen Notiz (max. 500 Zeichen, keine Diagnosen, keine Kommunikationsinhalte).
 - PersonalData- und ProcessingMetadataProvider werden mit jeder Daten- oder Rechteänderung vollständig mitgeführt; der Processing-Katalog liegt in `resources/privacy-processing.json`.
 - Zeitzone ist immer die in den Nextcloud-Systemeinstellungen hinterlegte Instanz-Zeitzone (`IConfig` system `timezone`), nie Browser-lokal.
 
