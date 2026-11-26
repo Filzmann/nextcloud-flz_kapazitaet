@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+- Standard-Layout wie alle FLZ-Apps: `orgsuite-host`-Quermenü im Template und deckender App-Hintergrund (`background: var(--color-main-background)`, volle Breite) — Text bleibt über dem blauen Theming-Hintergrund lesbar.
+- Fix: `IConfig::getValueString()` existiert in NC 34 nicht — Zeitzone über `getSystemValueString('timezone', 'UTC')` (CapacityController, RetentionService); 503-Fehler im `/api/state` dadurch behoben.
+- 503-Catch-all loggt die Exception jetzt strukturiert (Psr\Log\LoggerInterface) statt sie still zu schlucken (CapacityController, AdminSettingsController).
+- Browser-Smoke assertet Quermenü-Eintrag, deckenden Hintergrund und erfolgreichen API-Status.
 - DDEV-Browser-Smoke `tests/browser-ddev-smoke.sh` + `tests/js/browser-ddev-smoke.mjs`: Login, Menü-Verankerung (Standalone-Eintrag bzw. FLZ-Suite-Bereich unter OrgSuite) und rendernde App-Seite gegen laufendes DDEV (google-chrome via CDP).
-
 - Menü-Verankerung zur Org-Suite (FLZ, nicht BR): OCP-only `StandaloneNavigationListener` (kein LocalBase — Umstellung auf flz_shared/flz_organization) für den Standalone-Eintrag „Kapazität“ (Order 87), plus explizites FLZ-Ziel in orgsuite `SuiteTargetCatalog::FLZ_EXTRA_TARGETS`; statische `<navigations>` aus `info.xml` entfernt.
 - Default-Büro-Gruppen: ohne gespeicherte Konfiguration gilt `office_groups = Büromitarbeiterinnen,Einsatzbegleitungen` (`AccessService::DEFAULT_OFFICE_GROUPS`); explizites Leeren in den Admin-Einstellungen schaltet Büro-Rechte ab.
 

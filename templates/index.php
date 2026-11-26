@@ -3,6 +3,7 @@ script('flz_kapazitaet','app');
 style('flz_kapazitaet','app');
 ?>
 <main id="flz-kapazitaet-app" aria-labelledby="flz-kapazitaet-title">
+  <div class="orgsuite-host" data-orgsuite data-suite="flz" data-current-app="flz_kapazitaet"></div>
   <header>
     <h1 id="flz-kapazitaet-title">Kapazitätsmeldungen</h1>
     <p id="flz-kapazitaet-status" role="status">Daten werden geladen …</p>

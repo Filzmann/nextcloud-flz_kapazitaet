@@ -1,4 +1,4 @@
-#flz-kapazitaet-app { max-width: 1200px; margin: 0 auto; padding: 0 16px 32px; }
+#flz-kapazitaet-app { width: 100%; max-width: none; min-height: 100%; box-sizing: border-box; background: var(--color-main-background); color: var(--color-main-text); padding: 24px; overflow-y: auto; }
 #flz-kapazitaet-app header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 #flz-kapazitaet-status { color: var(--color-text-maxcontrast); }
 .table-scroll { overflow-x: auto; }

@@ -7,7 +7,7 @@ namespace OCP {
     if (!interface_exists(IUserSession::class)) { interface IUserSession { public function getUser(): ?IUser; } }
     if (!interface_exists(IGroupManager::class)) { interface IGroupManager { /** @return list<string> */ public function getUserGroupIds(IUser $user): array; } }
     if (!interface_exists(IAppConfig::class)) { interface IAppConfig { public function getValueString(string $app, string $key, string $default = ''): string; public function getValueInt(string $app, string $key, int $default = 0): int; public function setValueInt(string $app, string $key, int $value): void; } }
-    if (!interface_exists(IConfig::class)) { interface IConfig { public function getValueString(string $key, string $default = ''): string; } }
+    if (!interface_exists(IConfig::class)) { interface IConfig { public function getSystemValueString(string $key, string $default = ''): string; } }
 }
 
 namespace {
@@ -30,7 +30,7 @@ $config = new class implements OCP\IAppConfig {
     public function setValueInt(string $app, string $key, int $value): void { $this->ints[$key] = $value; }
 };
 $systemConfig = new class implements OCP\IConfig {
-    public function getValueString(string $key, string $default = ''): string { return $key === 'timezone' ? 'Europe/Berlin' : $default; }
+    public function getSystemValueString(string $key, string $default = ''): string { return $key === 'timezone' ? 'Europe/Berlin' : $default; }
 };
 $session = new class implements OCP\IUserSession { public function getUser(): ?OCP\IUser { return null; } };
 $groups = new class implements OCP\IGroupManager { public function getUserGroupIds(OCP\IUser $user): array { return []; } };

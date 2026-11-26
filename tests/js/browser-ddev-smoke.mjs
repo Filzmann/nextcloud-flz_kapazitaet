@@ -104,11 +104,29 @@ try {
     // App-Seite rendert
     await cdp.call('Page.navigate', { url: `${baseUrl}/index.php/apps/flz_kapazitaet/?browser-smoke=${Date.now()}` });
     await waitFor(`document.readyState === 'complete' && document.getElementById('flz-kapazitaet-app')`, 'App-Dokument');
-    await waitFor(`document.getElementById('flz-kapazitaet-status')?.textContent !== 'Daten werden geladen …'`, 'geladener App-Zustand', 20000);
+    await waitFor(`['Büro-Ansicht: alle Kapazitäten sichtbar.', 'Nur eigene Kapazitäten sichtbar.'].includes(document.getElementById('flz-kapazitaet-status')?.textContent)`, 'geladener App-Zustand (API ok)', 20000);
     const title = await evaluate(`document.getElementById('flz-kapazitaet-title')?.textContent || ''`);
     assert.equal(title.trim(), 'Kapazitätsmeldungen', 'App-Überschrift fehlt.');
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-month-table'))`), true, 'Monatsübersicht fehlt.');
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske fehlt.');
+
+    // Standard-Layout wie alle FLZ-Apps: orgsuite-Host (Quermenü) + deckender App-Hintergrund
+    await waitFor(`Boolean(document.querySelector('.orgsuite-host .orgsuite-nav'))`, 'orgsuite-Quermenü', 20000);
+    const hostInfo = await evaluate(`(() => {
+        const host = document.querySelector('.orgsuite-host');
+        const current = host.querySelector('.orgsuite-nav__link.is-current');
+        const app = document.getElementById('flz-kapazitaet-app');
+        const bg = getComputedStyle(app).backgroundColor;
+        return {
+            currentText: current ? current.textContent.trim() : null,
+            currentHref: current ? current.getAttribute('href') : null,
+            bg,
+            appColor: getComputedStyle(app).color,
+        };
+    })()`);
+    assert.equal(hostInfo.currentText, 'Kapazität', 'Quermenü muss "Kapazität" als aktuellen Eintrag markieren.');
+    assert.ok(hostInfo.currentHref.includes('/apps/flz_kapazitaet'), 'Quermenü-Eintrag verweist nicht auf die App.');
+    assert.notEqual(hostInfo.bg, 'rgba(0, 0, 0, 0)', 'App-Root braucht einen deckenden Hintergrund (lesbar über dem Theming-Hintergrund).');
 
     // Menü-Verankerung: NC34 rendert das App-Menü als Waffel-Popover.
     // OrgSuite aktiv -> Eintrag "Kapazität" im FLZ-Suite-Bereich; sonst direkter Standalone-Eintrag.

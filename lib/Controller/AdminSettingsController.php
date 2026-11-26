@@ -12,12 +12,14 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 final class AdminSettingsController extends Controller {
     public function __construct(
         IRequest $request,
         private AccessService $access,
         private RetentionSettingsService $retention,
+        private LoggerInterface $logger,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -47,7 +49,8 @@ final class AdminSettingsController extends Controller {
             return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 400);
         } catch (\DomainException $e) {
             return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->error('flz_kapazitaet settings request failed: ' . $e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
             return new DataResponse(['ok' => false, 'error' => 'Einstellungen sind vorübergehend nicht verfügbar.'], 503);
         }
     }

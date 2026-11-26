@@ -16,7 +16,7 @@ final class RetentionService {
     public function __construct(private RetentionSettingsService $settings, private CapacityStore $store, private IConfig $systemConfig) {}
 
     public function timezone(): string {
-        $tz = $this->systemConfig->getValueString('timezone', 'UTC');
+        $tz = $this->systemConfig->getSystemValueString('timezone', 'UTC');
         return $tz === '' ? 'UTC' : $tz;
     }
 

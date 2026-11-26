@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IConfig;
+use Psr\Log\LoggerInterface;
 use OCP\IRequest;
 use OCP\IUserManager;
 
@@ -29,6 +30,7 @@ final class CapacityController extends Controller {
         private IUserManager $userManager,
         private UserSearchService $userSearch,
         private RetentionSettingsService $retention,
+        private LoggerInterface $logger,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -122,7 +124,7 @@ final class CapacityController extends Controller {
     }
 
     private function timezone(): string {
-        $tz = $this->systemConfig->getValueString('timezone', 'UTC');
+        $tz = $this->systemConfig->getSystemValueString('timezone', 'UTC');
         return $tz === '' ? 'UTC' : $tz;
     }
 
@@ -133,7 +135,8 @@ final class CapacityController extends Controller {
             return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 400);
         } catch (\DomainException $e) {
             return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->error('flz_kapazitaet request failed: ' . $e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
             return new DataResponse(['ok' => false, 'error' => 'Kapazitätsmeldungen sind vorübergehend nicht verfügbar.'], 503);
         }
     }
