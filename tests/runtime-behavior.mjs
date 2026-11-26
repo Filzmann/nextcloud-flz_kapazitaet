@@ -34,7 +34,7 @@ function parseBulkRows(html) {
             const first = /<option value="([^"]*)"/.exec(hit[2])
             return {value: selected ? selected[1] : (first ? first[1] : '')}
         }
-        const fields = {'[name=uid]': read('uid', 'select'), '[name=day]': read('day', 'input'), '[name=restriction]': read('restriction', 'select'), '[name=note]': read('note', 'input')}
+        const fields = {'[name=uid]': read('uid', 'input'), '[name=day]': read('day', 'input'), '[name=restriction]': read('restriction', 'select'), '[name=note]': read('note', 'input')}
         const row = {
             querySelector: sel => fields[sel] ?? null,
             closest: sel => sel === 'tr' ? row : null,
@@ -45,7 +45,7 @@ function parseBulkRows(html) {
     return rows
 }
 
-const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save']
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
 const document = {getElementById: id => elements[id] ?? null}
 
@@ -62,11 +62,12 @@ let bulkPayload = null
 const fetch = async (url, options = {}) => {
     calls.push({url, options})
     if (url.endsWith('/api/state')) return {ok: true, json: async () => JSON.parse(JSON.stringify(state))}
+    if (url.includes('/api/users')) return {ok: true, json: async () => ({ok: true, users: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}]})}
     if (url.endsWith('/api/capacities/bulk')) { bulkPayload = JSON.parse(options.body).capacitiesJson; return {ok: true, json: async () => ({ok: true, capacities: []})} }
     if (options.method === 'DELETE') return {ok: true, json: async () => ({ok: true, deleted: Number(url.split('/').pop())})}
     return {ok: true, json: async () => ({ok: true})}
 }
-const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console}
+const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
 const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
 vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
 await tick(); await tick(); await tick()
@@ -107,8 +108,10 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
 // Bulk speichern: nur vollständige Zeilen werden gesendet
 {
     const rows = elements['flz-kap-bulk-rows'].rows
+    rows[0].querySelector('[name=uid]').value = 'alice'
     rows[0].querySelector('[name=day]').value = '2026-12-01'
     rows[0].querySelector('[name=restriction]').value = 'frueh'
+    rows[1].querySelector('[name=uid]').value = 'bob'
     rows[1].querySelector('[name=day]').value = '2026-12-02'
     rows[1].querySelector('[name=note]').value = 'kurz'
     // Zeile 2 bleibt ohne Tag -> wird übersprungen; Zeile 3 (hinzugefügt) ebenfalls
@@ -117,7 +120,8 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.ok(bulkPayload, 'Bulk-POST wurde abgesetzt.')
     const entries = JSON.parse(bulkPayload)
     assert.equal(entries.length, 2, 'Nur vollständige Zeilen werden gesendet.')
-    assert.deepEqual(entries[0], {uid: entries[0].uid, day: '2026-12-01', restriction: 'frueh', note: ''})
+    assert.deepEqual(entries[0], {uid: 'alice', day: '2026-12-01', restriction: 'frueh', note: ''})
+    assert.equal(entries[1].uid, 'bob')
     assert.equal(entries[1].day, '2026-12-02')
     assert.ok(calls.some(c => c.url.endsWith('/api/capacities/bulk') && c.options.method === 'POST'), 'POST auf /api/capacities/bulk.')
     assert.ok(calls.every(c => (c.options.headers?.requesttoken ?? 'synthetic-token') === 'synthetic-token'), 'CSRF-Requesttoken an jedem Request.')
@@ -140,10 +144,30 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.equal(calls.filter(c => c.options.method === 'DELETE').length, 0, 'Deaktivierter Badge löst kein DELETE aus.')
 }
 
+// CSV-Export-Link zeigt auf den Export-Endpunkt
+assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv', 'CSV-Link gesetzt.')
+// Komfortsuche: input auf uid -> debounced GET /api/users -> Datalist befüllt
+{
+    calls.length = 0
+    const rows = elements['flz-kap-bulk-rows'].rows
+    rows[0].querySelector('[name=uid]').value = 'ali'
+    elements['flz-kap-bulk-rows'].dispatch('input', {target: {closest: sel => sel === '[name=uid]' ? rows[0].querySelector('[name=uid]') : null}})
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.ok(calls.some(c => c.url.includes('/api/users?q=ali')), 'GET /api/users?q=ali nach Eingabe.')
+    assert.match(elements['flz-kap-users'].innerHTML, /<option value="alice">Alice A \(alice\)<\/option>/, 'Datalist mit UID als value und Name als Label.')
+    // leere Eingabe -> keine Anfrage, Datalist geleert
+    calls.length = 0
+    rows[0].querySelector('[name=uid]').value = ''
+    elements['flz-kap-bulk-rows'].dispatch('input', {target: {closest: sel => sel === '[name=uid]' ? rows[0].querySelector('[name=uid]') : null}})
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.ok(!calls.some(c => c.url.includes('/api/users')), 'Keine Anfrage bei leerer Eingabe.')
+    assert.equal(elements['flz-kap-users'].innerHTML, '', 'Datalist wird geleert.')
+}
+
 // Fehler vom Server landet im Statusfeld
 {
     const failingFetch = async (url, options = {}) => ({ok: false, json: async () => ({ok: false, error: 'Kapazität nicht gefunden.'})})
-    const ctx2 = {document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console}
+    const ctx2 = {document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
     vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx2, {filename: path})
     await tick(); await tick()
     assert.match(elements['flz-kapazitaet-status'].textContent, /Kapazität nicht gefunden\./, 'Serverfehler wird im Statusfeld angezeigt.')

@@ -27,3 +27,5 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-10 | Kapazität mit Einschränkung `nacht` erscheint in flz_akut-Suchbogen nur an Nachtschichten (> Hälfte 00:00–06:00 Uhr), `tag` nur an Tagschichten, `frueh`/`spaet` nach Beginn vor/ab 12:00 Uhr Instanz-Zeit | [ ] | |
 | KAP-11 | Ohne installierte flz_kapazitaet liefert der flz_akut-Suchbogen keine Kapazitäts-Badges (fail-closed, kein Fehler) | [ ] | |
 | KAP-12 | Art.-15-Auskunft (flz_data_protection) enthält die Kapazitäten der betroffenen Person | [ ] | |
+| KAP-13 | `GET /api/export.csv` liefert genau die sichtbaren Kapazitäten als CSV (Header + RFC4180-Quoting); ohne Büro nur eigene | [ ] | |
+| KAP-14 | `GET /api/users?q=` liefert als Büro Treffer nach UID/Anzeigename (max. 20), ohne Büro nur den eigenen Datensatz | [ ] | |

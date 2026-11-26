@@ -6,11 +6,14 @@ namespace OCA\FlzKapazitaet\Controller;
 
 use OCA\FlzKapazitaet\AppInfo\Application;
 use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
+use OCA\FlzKapazitaet\Domain\CsvExport;
 use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Service\AccessService;
+use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserManager;
@@ -23,6 +26,7 @@ final class CapacityController extends Controller {
         private CapacityWorkflow $workflow,
         private IConfig $systemConfig,
         private IUserManager $userManager,
+        private UserSearchService $userSearch,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -71,6 +75,28 @@ final class CapacityController extends Controller {
             }
             return ['capacities' => $this->workflow->createBulk($entries, $this->access->currentUid())];
         });
+    }
+
+    #[NoAdminRequired, NoCSRFRequired]
+    public function users(string $q = ''): DataResponse {
+        return $this->respond(function () use ($q): array {
+            // Deny by default: nur Büros dürfen beliebige Nutzer suchen (UserSearchService)
+            return ['users' => $this->userSearch->search($q)];
+        });
+    }
+
+    #[NoAdminRequired, NoCSRFRequired]
+    public function exportCsv(): Response {
+        $uid = $this->access->currentUid();
+        // Gleiche Sichtbarkeit wie /api/state: eigene Kapazitäten bzw. als Büro alle
+        $rows = $this->access->isOffice() ? $this->store->listAll() : $this->store->listForUids([$uid]);
+        $response = new Response();
+        $response->setHeaders([
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="kapazitaeten.csv"',
+        ]);
+        $response->setBody(CsvExport::capacities($rows));
+        return $response;
     }
 
     #[NoAdminRequired]

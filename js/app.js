@@ -63,9 +63,10 @@
     }
 
     function bulkRowHtml(index) {
-        const options = state.assistants.map(a => '<option value="' + esc(a.uid) + '"' + (a.uid === state.uid ? ' selected' : '') + (state.office || a.uid === state.uid ? '' : ' disabled') + '>' + esc(a.name + ' (' + a.uid + ')') + '</option>').join('')
         const restrictionOptions = RESTRICTIONS.map(r => '<option value="' + r[0] + '">' + esc(r[1]) + '</option>').join('')
-        return '<tr><td><select name="uid" aria-label="Assistenz Zeile ' + (index + 1) + '">' + options + '</select></td>'
+        // Komfortsuche: Freitext-Suche nach UID/Anzeigename, Datalist wird serverseitig befüllt (/api/users, nur Büro sieht fremde Nutzer)
+        const uidValue = state.office ? '' : esc(state.uid)
+        return '<tr><td><input name="uid" type="search" list="flz-kap-users" autocomplete="off" required value="' + uidValue + '" placeholder="UID oder Name suchen" aria-label="Assistenz Zeile ' + (index + 1) + '"></td>'
             + '<td><input name="day" type="date" required aria-label="Tag Zeile ' + (index + 1) + '"></td>'
             + '<td><select name="restriction" aria-label="Einschränkung Zeile ' + (index + 1) + '">' + restrictionOptions + '</select></td>'
             + '<td><input name="note" maxlength="500" aria-label="Notiz Zeile ' + (index + 1) + '"></td>'
@@ -104,6 +105,23 @@
     document.getElementById('flz-kap-next-month').addEventListener('click', () => { monthInput.value = shiftMonth(monthInput.value, 1); renderMonth() })
     monthInput.addEventListener('change', renderMonth)
     document.getElementById('flz-kap-add-row').addEventListener('click', () => renderBulkRows(bulkRows.querySelectorAll('tr').length + 1))
+    const userList = document.getElementById('flz-kap-users')
+    let userSearchTimer = null
+    bulkRows.addEventListener('input', event => {
+        const input = event.target.closest ? event.target.closest('[name=uid]') : null
+        if (!input || !userList) return
+        clearTimeout(userSearchTimer)
+        userSearchTimer = setTimeout(async () => {
+            const q = input.value.trim()
+            if (!q) { userList.innerHTML = ''; return }
+            try {
+                const data = await api('/api/users?q=' + encodeURIComponent(q))
+                userList.innerHTML = (data.users || []).map(u => '<option value="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + '</option>').join('')
+            } catch (error) { status.textContent = error.message }
+        }, 250)
+    })
+    const csvLink = document.getElementById('flz-kap-csv')
+    if (csvLink) csvLink.href = url('/api/export.csv')
     document.getElementById('flz-kap-save').addEventListener('click', () => { saveBulk().catch(error => { status.textContent = error.message }) })
     bulkRows.addEventListener('click', event => { const button = event.target.closest('[data-row-remove]'); if (button) button.closest('tr').remove() })
     monthTable.addEventListener('click', event => {

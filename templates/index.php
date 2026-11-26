@@ -21,6 +21,7 @@ style('flz_kapazitaet','app');
   <section aria-labelledby="flz-kapazitaet-bulk-title">
     <h2 id="flz-kapazitaet-bulk-title">Kapazitäten erfassen</h2>
     <p>Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen. Leer lassen bei „Einschränkung“ bedeutet: alle Schichten an dem Tag sind anfragbar.</p>
+    <datalist id="flz-kap-users"></datalist>
     <div class="table-scroll"><table id="flz-kap-bulk-table"><thead><tr><th>Assistenz</th><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Zeile entfernen</span></th></tr></thead><tbody id="flz-kap-bulk-rows"></tbody></table></div>
     <div class="button-row">
       <button type="button" id="flz-kap-add-row">+ Zeile hinzufügen</button>
@@ -29,6 +30,7 @@ style('flz_kapazitaet','app');
   </section>
   <section aria-labelledby="flz-kapazitaet-list-title">
     <h2 id="flz-kapazitaet-list-title">Erfasste Kapazitäten</h2>
+    <p><a class="button" id="flz-kap-csv" href="#">CSV exportieren</a> <span class="flz-kap-legend">Export enthält genau die hier sichtbaren Kapazitäten (eigene bzw. als Büro alle).</span></p>
     <div class="table-scroll"><table id="flz-kap-list-table"><thead><tr><th>Assistenz</th><th>Tag</th><th>Einschränkung</th><th>Notiz</th><th><span class="hidden-visually">Aktionen</span></th></tr></thead><tbody id="flz-kap-list"></tbody></table></div>
   </section>
 </main>

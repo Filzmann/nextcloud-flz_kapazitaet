@@ -5,4 +5,6 @@ return ['routes'=>[
  ['name'=>'capacity#create','url'=>'/api/capacities','verb'=>'POST'],
  ['name'=>'capacity#create_bulk','url'=>'/api/capacities/bulk','verb'=>'POST'],
  ['name'=>'capacity#delete','url'=>'/api/capacities/{id}','verb'=>'DELETE','requirements'=>['id'=>'\\d+']],
+ ['name'=>'capacity#users','url'=>'/api/users','verb'=>'GET'],
+ ['name'=>'capacity#export_csv','url'=>'/api/export.csv','verb'=>'GET'],
 ]];

@@ -109,7 +109,8 @@
         "article_15_relevance": "App-eigener PersonalDataProvider projiziert explizite UID-Bezüge.",
         "other_outputs": [
           "Monatsmatrix in der App-Oberfläche",
-          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)"
+          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)",
+          "CSV-Export der sichtbaren Kapazitäten (gleiche Scoping-Regel wie die Oberfläche; Notiz-Feld included, Zweckbindung bleibt)"
         ],
         "minimization": "Keine Telefonnummern, Diagnosen, Scores oder Rankings."
       },
