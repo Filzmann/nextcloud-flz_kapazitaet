@@ -45,7 +45,7 @@ function parseBulkRows(html) {
     return rows
 }
 
-const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
 const document = {getElementById: id => elements[id] ?? null}
 
@@ -76,7 +76,10 @@ await tick(); await tick(); await tick()
 assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Bulk-Formular startet mit 3 Zeilen.')
 assert.match(elements['flz-kapazitaet-status'].textContent, /Büro-Ansicht/, 'Statustext nach Laden.')
 const monthTable = elements['flz-kap-month-table']
-assert.match(monthTable.thead.innerHTML, /<th>Assistenz<\/th>/, 'Monatsmatrix-Kopf.')
+assert.match(monthTable.thead.innerHTML, /<th scope="col">Assistenz<\/th>/, 'Monatsmatrix-Kopf.')
+assert.match(monthTable.thead.innerHTML, /<th scope="col"[^>]*title="[^"]*2026"[^>]*>[A-ZÄÖÜ][a-zäöü]+\.?, \d{2}\.\d{2}\.<\/th>/, 'Tag-Spalten mit Wochentag und Datum wie im Kalender.')
+assert.match(monthTable.thead.innerHTML, /class="flz-kap-weekend"/, 'Wochenende wird in der Kopfzeile markiert.')
+assert.ok(elements['flz-kap-month-label'].textContent.length > 0 && /\d{4}$/.test(elements['flz-kap-month-label'].textContent), 'Monats-Label (output) wird gesetzt: ' + elements['flz-kap-month-label'].textContent)
 assert.match(monthTable.tbody.innerHTML, /Alice A/, 'AS-Zeile in der Matrix.')
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="7"[^>]*>N</, 'Nacht-Badge für alice am 27.11. mit Label N.')
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="8"[^>]*>•</, 'Badge „alle Schichten“ für eigene Kapazität.')

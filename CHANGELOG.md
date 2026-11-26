@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Monatsübersicht und -navigation in der grundsätzlichen Darstellung von flzcalendar: Navigationsleiste (Vorheriger/Nächster Monat, Monats-Label als output, Monat-Picker), Tag-Spalten mit Wochentag+Datum und Titel, Wochenende markiert, sticky Kopfzeile und sticky Assistenz-Spalte, Scroll-Wrap (flz-kap-calendar/flz-kap-table-wrap).
+
 - Standard-Layout wie alle FLZ-Apps: `orgsuite-host`-Quermenü im Template und deckender App-Hintergrund (`background: var(--color-main-background)`, volle Breite) — Text bleibt über dem blauen Theming-Hintergrund lesbar.
 - Fix: `IConfig::getValueString()` existiert in NC 34 nicht — Zeitzone über `getSystemValueString('timezone', 'UTC')` (CapacityController, RetentionService); 503-Fehler im `/api/state` dadurch behoben.
 - 503-Catch-all loggt die Exception jetzt strukturiert (Psr\Log\LoggerInterface) statt sie still zu schlucken (CapacityController, AdminSettingsController).

@@ -2,12 +2,25 @@
 #flz-kapazitaet-app header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 #flz-kapazitaet-status { color: var(--color-text-maxcontrast); }
 .table-scroll { overflow-x: auto; }
-#flz-kapazitaet-app table { border-collapse: collapse; width: 100%; }
-#flz-kapazitaet-app th, #flz-kapazitaet-app td { border: 1px solid var(--color-border); padding: 4px 8px; text-align: left; vertical-align: middle; }
-#flz-kapazitaet-app thead th { position: sticky; top: 0; background: var(--color-main-background); }
-.flz-kap-month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#flz-kap-list-table { border-collapse: collapse; width: 100%; }
+#flz-kap-list-table th, #flz-kap-list-table td { border: 1px solid var(--color-border); padding: 4px 8px; text-align: left; vertical-align: middle; }
+#flz-kap-list-table thead th { position: sticky; top: 0; background: var(--color-main-background); }
+.flz-kap-overview-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; }
+.flz-kap-overview-header h2 { margin: 14px 0 8px; }
+.flz-kap-navigation { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.flz-kap-navigation button { max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.flz-kap-navigation output { min-width: 13rem; text-align: center; font-weight: 600; }
 .flz-kap-legend { color: var(--color-text-maxcontrast); font-size: 0.9em; }
-#flz-kap-month-table td.flz-kap-day { text-align: center; white-space: nowrap; }
+/* Monatsmatrix: grundsätzliche Darstellung wie flzcalendar */
+.flz-kap-table-wrap { flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; overflow: auto; scrollbar-gutter: stable both-edges; }
+.flz-kap-calendar { width: max-content; min-width: 100%; table-layout: auto; border-collapse: collapse; }
+.flz-kap-calendar caption { height: 1px; overflow: hidden; clip-path: inset(50%); position: absolute; white-space: nowrap; }
+.flz-kap-calendar th, .flz-kap-calendar td { border: 1px solid var(--color-border); padding: 3px 5px; vertical-align: top; }
+.flz-kap-calendar thead th { position: sticky; top: 0; z-index: 20; background: var(--color-main-background); white-space: nowrap; }
+.flz-kap-calendar thead th:first-child, .flz-kap-calendar tbody th[scope="row"] { position: sticky; inset-inline-start: 0; z-index: 10; background: var(--color-main-background); box-shadow: 2px 0 0 var(--color-border); }
+.flz-kap-calendar .flz-kap-weekend { background: var(--color-background-dark); }
+.flz-kap-calendar th.flz-kap-weekend { font-weight: 700; }
+.flz-kap-calendar td.flz-kap-day { text-align: center; white-space: nowrap; min-width: 2.2rem; }
 .flz-kap-badge { display: inline-block; min-width: 1.4em; margin: 1px; padding: 0 4px; border-radius: 3px; background: var(--color-primary-element-light); color: var(--color-primary-element-dark, var(--color-text-maxcontrast)); font-weight: bold; cursor: pointer; }
 .flz-kap-badge:hover, .flz-kap-badge:focus-visible { outline: 2px solid var(--color-primary-element); }
 .flz-kap-badge-n { background: var(--color-primary-element); color: var(--color-primary-text); }

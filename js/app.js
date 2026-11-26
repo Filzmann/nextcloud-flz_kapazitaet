@@ -4,6 +4,7 @@
     if (!root) return
     const status = document.getElementById('flz-kapazitaet-status')
     const monthInput = document.getElementById('flz-kap-month')
+    const monthLabel = document.getElementById('flz-kap-month-label')
     const monthTable = document.getElementById('flz-kap-month-table')
     const bulkRows = document.getElementById('flz-kap-bulk-rows')
     const listBody = document.getElementById('flz-kap-list')
@@ -21,6 +22,11 @@
     const badgeLabel = r => ({'': '•', frueh: 'F', spaet: 'S', tag: 'T', nacht: 'N'})[r] || r
     const assistantName = uid => (state.assistants.find(a => a.uid === uid) || {}).name || uid
     const fmtDay = iso => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y }
+    const dayDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
+    const isWeekend = iso => { const dow = dayDate(iso).getUTCDay(); return dow === 0 || dow === 6 }
+    const fmtDayHeader = iso => new Intl.DateTimeFormat('de-DE', {timeZone: tz(), weekday: 'short', day: '2-digit', month: '2-digit'}).format(dayDate(iso))
+    const fmtDayTitle = iso => new Intl.DateTimeFormat('de-DE', {timeZone: tz(), weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'}).format(dayDate(iso))
+    const monthTitle = ym => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat('de-DE', {timeZone: tz(), month: 'long', year: 'numeric'}).format(new Date(Date.UTC(y, m - 1, 1))) }
     const canDelete = cap => state.office || cap.mine
 
     let state = {uid: null, office: false, timezone: 'UTC', assistants: [], capacities: []}
@@ -46,16 +52,19 @@
     }
 
     function renderMonth() {
-        const days = monthDays(monthInput.value)
+        const ym = monthInput.value
+        const days = monthDays(ym)
         const byUidDay = {}
         for (const cap of state.capacities) { (byUidDay[cap.uid + '|' + cap.day] = byUidDay[cap.uid + '|' + cap.day] || []).push(cap) }
-        let head = '<tr><th>Assistenz</th>' + days.map(d => '<th>' + d.slice(8) + '.' + d.slice(5, 7) + '.</th>').join('') + '</tr>'
+        if (monthLabel) monthLabel.textContent = monthTitle(ym)
+        // Darstellung wie flzcalendar: Tag-Spalten mit Wochentag, Wochenende markiert
+        let head = '<tr><th scope="col">Assistenz</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
         monthTable.querySelector('thead').innerHTML = head
         const rows = state.assistants.map(a => {
             const cells = days.map(d => {
                 const caps = byUidDay[a.uid + '|' + d] || []
                 const badges = caps.map(c => '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(d) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>').join('')
-                return '<td class="flz-kap-day">' + badges + '</td>'
+                return '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + badges + '</td>'
             }).join('')
             return '<tr><th scope="row">' + esc(a.name) + '</th>' + cells + '</tr>'
         }).join('')

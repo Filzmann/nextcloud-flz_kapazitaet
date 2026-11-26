@@ -9,15 +9,17 @@ style('flz_kapazitaet','app');
     <p id="flz-kapazitaet-status" role="status">Daten werden geladen …</p>
   </header>
   <section aria-labelledby="flz-kapazitaet-month-title">
-    <h2 id="flz-kapazitaet-month-title">Monatsübersicht</h2>
-    <div class="flz-kap-month-nav">
-      <button type="button" id="flz-kap-prev-month" aria-label="Vorheriger Monat">&larr;</button>
-      <label for="flz-kap-month">Monat</label>
-      <input type="month" id="flz-kap-month">
-      <button type="button" id="flz-kap-next-month" aria-label="Nächster Monat">&rarr;</button>
+    <div class="flz-kap-overview-header">
+      <h2 id="flz-kapazitaet-month-title">Monatsübersicht</h2>
+      <nav aria-label="Monats-Navigation" class="flz-kap-navigation">
+        <button type="button" id="flz-kap-prev-month">Vorheriger Monat</button>
+        <output id="flz-kap-month-label" aria-live="polite"></output>
+        <label id="flz-kap-month-picker">Monat <input type="month" id="flz-kap-month"></label>
+        <button type="button" id="flz-kap-next-month">Nächster Monat</button>
+      </nav>
     </div>
     <p class="flz-kap-legend">Badges: <strong>•</strong> alle Schichten am Tag, <strong>F</strong> früh, <strong>S</strong> spät, <strong>T</strong> Tag, <strong>N</strong> Nacht. Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).</p>
-    <div class="table-scroll"><table id="flz-kap-month-table"><thead></thead><tbody></tbody></table></div>
+    <div class="flz-kap-table-wrap"><table id="flz-kap-month-table" class="flz-kap-calendar"><caption>Erfasste Kapazitäten pro Assistenz und Tag</caption><thead></thead><tbody></tbody></table></div>
   </section>
   <section aria-labelledby="flz-kapazitaet-bulk-title">
     <h2 id="flz-kapazitaet-bulk-title">Kapazitäten erfassen</h2>

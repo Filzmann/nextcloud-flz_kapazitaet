@@ -108,6 +108,27 @@ try {
     const title = await evaluate(`document.getElementById('flz-kapazitaet-title')?.textContent || ''`);
     assert.equal(title.trim(), 'Kapazitätsmeldungen', 'App-Überschrift fehlt.');
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-month-table'))`), true, 'Monatsübersicht fehlt.');
+    // Monatsübersicht im flzcalendar-Stil: Navigation mit Monats-Label, Tag-Spalten mit Wochentag, Wochenende markiert
+    assert.equal(await evaluate(`document.getElementById('flz-kap-month-table')?.classList.contains('flz-kap-calendar')`), true, 'Monatsmatrix nutzt die Calendar-Darstellung (flz-kap-calendar).');
+    assert.equal(await evaluate(`Boolean(document.querySelector('.flz-kap-table-wrap > table#flz-kap-month-table'))`), true, 'Monatsmatrix sitzt im Scroll-Wrap.');
+    assert.equal(await evaluate(`Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-prev-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-next-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-month'))`), true, 'Monats-Navigation (prev/next/picker) fehlt.');
+    const monthLabel = await evaluate(`document.getElementById('flz-kap-month-label')?.textContent || ''`);
+    assert.match(monthLabel, /\p{L}+\s\d{4}/u, `Monats-Label muss „Monat Jahr“ zeigen, Ist: ${monthLabel}`);
+    const headerInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); return { count: ths.length, first: ths[1]?.textContent.trim() || '', firstTitle: ths[1]?.getAttribute('title') || '', weekendCount: ths.filter(t => t.classList.contains('flz-kap-weekend')).length, stickyFirst: getComputedStyle(ths[0]).position }; })()`);
+    assert.ok(headerInfo.count >= 29, `Tag-Spalten fehlen (${headerInfo.count}).`);
+    assert.match(headerInfo.first, /\p{L}+\.?,?\s*\d{2}\.\d{2}\./u, `Tag-Spalte muss Wochentag+Datum zeigen, Ist: ${headerInfo.first}`);
+    assert.ok(headerInfo.firstTitle.length > 0, 'Tag-Spalte braucht ein Titel-Attribut mit vollem Datum.');
+    assert.ok(headerInfo.weekendCount > 0, 'Wochenend-Spalten müssen markiert sein.');
+    assert.equal(headerInfo.stickyFirst, 'sticky', 'Erste Spalte (Assistenz) muss sticky sein.');
+    // Navigation: ein Monat vor und zurück ändert Label und Datum
+    const labelBefore = monthLabel;
+    await evaluate(`document.getElementById('flz-kap-prev-month').click()`);
+    await waitFor(`(document.getElementById('flz-kap-month-label')?.textContent || '') !== ${JSON.stringify(labelBefore)}`, 'Monats-Label nach prev', 10000);
+    const labelPrev = await evaluate(`document.getElementById('flz-kap-month-label')?.textContent || ''`);
+    assert.notEqual(labelPrev, labelBefore, 'prev ändert das Monats-Label.');
+    await evaluate(`document.getElementById('flz-kap-next-month').click()`);
+    await waitFor(`document.getElementById('flz-kap-month-label')?.textContent === ${JSON.stringify(labelBefore)}`, 'Monats-Label nach next', 10000);
+
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske fehlt.');
 
     // Standard-Layout wie alle FLZ-Apps: orgsuite-Host (Quermenü) + deckender App-Hintergrund
