@@ -15,12 +15,4 @@
         <admin>OCA\FlzKapazitaet\Settings\Admin</admin>
         <admin-section>OCA\FlzKapazitaet\Settings\AdminSection</admin-section>
     </settings>
-    <navigations>
-        <navigation>
-            <id>flz_kapazitaet</id>
-            <name>Kapazität</name>
-            <route>flz_kapazitaet.page#index</route>
-            <icon>app.svg</icon>
-        </navigation>
-    </navigations>
 </info>

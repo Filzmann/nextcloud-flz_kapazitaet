@@ -7,24 +7,30 @@ namespace {
 
     $root = dirname(__DIR__);
 
-    // Menü-Verankerung: statischer Eintrag in info.xml (neue Apps ohne LocalBase)
-    $info = simplexml_load_file($root . '/appinfo/info.xml');
-    if ($info === false) throw new RuntimeException('info.xml ist nicht wohlgeformt.');
-    $nav = $info->navigations->navigation ?? null;
-    if ($nav === null
-        || (string)$nav->id !== 'flz_kapazitaet'
-        || (string)$nav->name !== 'Kapazität'
-        || (string)$nav->route !== 'flz_kapazitaet.page#index'
-        || (string)$nav->icon !== 'app.svg') {
-        throw new RuntimeException('Statischer Menü-Eintrag „Kapazität“ fehlt oder weicht ab.');
+    // Menü-Verankerung: dynamischer Standalone-Listener (neue Apps ohne LocalBase);
+    // keine statische <navigations>-Deklaration (sonst Duplikat zur OrgSuite-FLZ-Liste)
+    $info = (string)file_get_contents($root . '/appinfo/info.xml');
+    if (!str_contains($info, '<settings>')) {
+        throw new RuntimeException('info.xml muss die Settings-Registrierung enthalten.');
     }
-    if (!is_file($root . '/img/' . (string)$nav->icon)) {
-        throw new RuntimeException('Navigation-Icon fehlt: img/' . (string)$nav->icon);
+    if (str_contains($info, '<navigations>')) {
+        throw new RuntimeException('Statische Navigation würde den dynamischen Standalone-Vertrag duplizieren.');
+    }
+    if (!is_file($root . '/img/app.svg')) {
+        throw new RuntimeException('App-Icon fehlt: img/app.svg');
+    }
+    $application = (string)file_get_contents($root . '/lib/AppInfo/Application.php');
+    if (!str_contains($application, 'LoadAdditionalEntriesEvent::class')
+        || !str_contains($application, 'StandaloneNavigationListener::class')) {
+        throw new RuntimeException('Standalone-Navigation ist in Application.php nicht registriert.');
+    }
+    if (!is_file($root . '/lib/Listener/StandaloneNavigationListener.php')) {
+        throw new RuntimeException('StandaloneNavigationListener fehlt.');
     }
     $routes = require $root . '/appinfo/routes.php';
     $routeNames = array_map(static fn(array $r): string => $r['name'], $routes['routes']);
     if (!in_array('page#index', $routeNames, true)) {
-        throw new RuntimeException('Navigation-Route page#index ist nicht in routes.php registriert.');
+        throw new RuntimeException('Route page#index ist nicht in routes.php registriert.');
     }
 
     // Guard: neue Apps dürfen LocalBase nicht nutzen (Umstellung auf flz_shared/flz_organization)

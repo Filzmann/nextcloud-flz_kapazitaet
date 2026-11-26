@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzKapazitaet\AppInfo;
 
 use OCA\FlzKapazitaet\Listener\CapacityQueryListener;
+use OCA\FlzKapazitaet\Listener\StandaloneNavigationListener;
 use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
 use OCA\FlzKapazitaet\Privacy\KapazitaetPrivacySource;
 use OCA\FlzKapazitaet\Privacy\KapazitaetProviderListener;
@@ -17,6 +18,7 @@ use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 final class Application extends App implements IBootstrap {
     public const APP_ID = 'flz_kapazitaet';
@@ -27,6 +29,7 @@ final class Application extends App implements IBootstrap {
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);
         $context->registerServiceAlias(KapazitaetPrivacySource::class, NextcloudKapazitaetPrivacySource::class);
         $context->registerEventListener(CapacityQueryEvent::class, CapacityQueryListener::class);
+        $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, KapazitaetProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, KapazitaetProviderListener::class);
         $context->registerEventListener(RegisterRetentionProvidersEvent::class, KapazitaetProviderListener::class);
