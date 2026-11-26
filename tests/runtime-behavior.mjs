@@ -7,7 +7,9 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0))
 
 // --- Minimaler DOM-Mock, ausreichend für js/app.js ---
 class El {
-    constructor(id = '') { this.id = id; this._innerHTML = ''; this.textContent = ''; this.value = ''; this.listeners = {}; this.dataset = {}; this.disabled = false; this.rows = [] }
+    constructor(id = '') { this.id = id; this._innerHTML = ''; this.textContent = ''; this.value = ''; this.listeners = {}; this.dataset = {}; this.attrs = {}; this.disabled = false; this.rows = [] }
+    setAttribute(name, value) { this.attrs[name] = String(value) }
+    getAttribute(name) { return name in this.attrs ? this.attrs[name] : null }
     set innerHTML(v) { this._innerHTML = String(v); if (this.id === 'flz-kap-bulk-rows') this.rows = parseBulkRows(this._innerHTML) }
     get innerHTML() { return this._innerHTML }
     insertAdjacentHTML(_pos, html) { this.innerHTML = this._innerHTML + html }
@@ -45,7 +47,7 @@ function parseBulkRows(html) {
     return rows
 }
 
-const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
+const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-users', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
 const document = {getElementById: id => elements[id] ?? null}
 
@@ -67,7 +69,9 @@ const fetch = async (url, options = {}) => {
     if (options.method === 'DELETE') return {ok: true, json: async () => ({ok: true, deleted: Number(url.split('/').pop())})}
     return {ok: true, json: async () => ({ok: true})}
 }
-const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
+const storage = {}
+const localStorage = {getItem: key => (key in storage ? storage[key] : null), setItem: (key, value) => { storage[key] = String(value) }, removeItem: key => { delete storage[key] }}
+const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
 const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
 vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
 await tick(); await tick(); await tick()
@@ -76,11 +80,17 @@ await tick(); await tick(); await tick()
 assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Bulk-Formular startet mit 3 Zeilen.')
 assert.match(elements['flz-kapazitaet-status'].textContent, /Büro-Ansicht/, 'Statustext nach Laden.')
 const monthTable = elements['flz-kap-month-table']
-assert.match(monthTable.thead.innerHTML, /<th scope="col">Assistenz<\/th>/, 'Monatsmatrix-Kopf.')
-assert.match(monthTable.thead.innerHTML, /<th scope="col"[^>]*title="[^"]*2026"[^>]*>[A-ZÄÖÜ][a-zäöü]+\.?, \d{2}\.\d{2}\.<\/th>/, 'Tag-Spalten mit Wochentag und Datum wie im Kalender.')
-assert.match(monthTable.thead.innerHTML, /class="flz-kap-weekend"/, 'Wochenende wird in der Kopfzeile markiert.')
+const viewToggle = elements['flz-kap-toggle-view']
+// Default: Tage als Zeilen — Kopf beginnt mit „Tag“, Spalten sind die Assistenzen
+assert.match(monthTable.thead.innerHTML, /^<tr><th scope="col">Tag<\/th>/, 'Default-Kopf beginnt mit Tag-Spalte.')
+assert.match(monthTable.thead.innerHTML, /<th scope="col">Alice A<\/th>/, 'Assistenz-Spalten im Kopf.')
+assert.match(monthTable.tbody.innerHTML, /<th scope="row"[^>]*title="[^"]*2026"[^>]*>[A-ZÄÖÜ][a-zäöü]+\.?, \d{2}\.\d{2}\.<\/th>/, 'Tag-Zeilen mit Wochentag und Datum wie im Kalender.')
+assert.match(monthTable.tbody.innerHTML, /class="flz-kap-weekend"/, 'Wochenende wird in den Tag-Zeilen markiert.')
+const dayRowCount = (monthTable.tbody.innerHTML.match(/<tr>/g) || []).length
+assert.ok(dayRowCount >= 28 && dayRowCount <= 31, 'Eine Zeile pro Tag des Monats, Ist: ' + dayRowCount)
+assert.equal(viewToggle.textContent, 'Tage als Zeilen', 'Toggle-Label im Default.')
+assert.equal(viewToggle.getAttribute('aria-pressed'), 'true', 'aria-pressed im Default.')
 assert.ok(elements['flz-kap-month-label'].textContent.length > 0 && /\d{4}$/.test(elements['flz-kap-month-label'].textContent), 'Monats-Label (output) wird gesetzt: ' + elements['flz-kap-month-label'].textContent)
-assert.match(monthTable.tbody.innerHTML, /Alice A/, 'AS-Zeile in der Matrix.')
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="7"[^>]*>N</, 'Nacht-Badge für alice am 27.11. mit Label N.')
 assert.match(monthTable.tbody.innerHTML, /data-cap-id="8"[^>]*>•</, 'Badge „alle Schichten“ für eigene Kapazität.')
 assert.match(monthTable.tbody.innerHTML, /title="27\.11\.2026 – Nacht – nur bis 22 Uhr"/, 'Badge-Titel mit Tag, Einschränkung und Notiz.')
@@ -97,6 +107,23 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.equal(elements['flz-kap-month'].value, expected.getUTCFullYear() + '-' + String(expected.getUTCMonth() + 1).padStart(2, '0'), 'Vorheriger Monat wird gesetzt.')
     elements['flz-kap-next-month'].dispatch('click', {target: elements['flz-kap-next-month']})
     assert.equal(elements['flz-kap-month'].value, before, 'Nächster Monat stellt den Ausgang wieder her.')
+}
+
+// Orientierung umschalten: Assistenzen als Spalten (Tag-Spalten wie flzcalendar), dann zurück
+{
+    viewToggle.dispatch('click', {target: viewToggle})
+    assert.match(monthTable.thead.innerHTML, /^<tr><th scope="col">Assistenz<\/th>/, 'Nach Toggle: Assistenz-Spalte zuerst.')
+    assert.match(monthTable.thead.innerHTML, /<th scope="col"[^>]*title="[^"]*2026"[^>]*>[A-ZÄÖÜ][a-zäöü]+\.?, \d{2}\.\d{2}\.<\/th>/, 'Nach Toggle: Tag-Spalten mit Wochentag und Datum.')
+    assert.match(monthTable.thead.innerHTML, /class="flz-kap-weekend"/, 'Nach Toggle: Wochenende in der Kopfzeile markiert.')
+    assert.match(monthTable.tbody.innerHTML, /<th scope="row">Alice A<\/th>/, 'Nach Toggle: AS-Zeilen in der Matrix.')
+    assert.equal(viewToggle.textContent, 'Assistenzen als Spalten', 'Toggle-Label nach Umschaltung.')
+    assert.equal(viewToggle.getAttribute('aria-pressed'), 'false', 'aria-pressed nach Umschaltung.')
+    assert.equal(storage['flz-kap-month-orientation'], 'columns', 'Orientation wird persistiert.')
+    assert.match(monthTable.tbody.innerHTML, /data-cap-id="7"[^>]*>N</, 'Badges bleiben nach Toggle sichtbar.')
+    viewToggle.dispatch('click', {target: viewToggle})
+    assert.match(monthTable.thead.innerHTML, /^<tr><th scope="col">Tag<\/th>/, 'Erneuter Toggle: zurück zu Tagen als Zeilen.')
+    assert.equal(viewToggle.getAttribute('aria-pressed'), 'true', 'aria-pressed nach Rückschaltung.')
+    assert.equal(storage['flz-kap-month-orientation'], 'rows', 'Orientation zurück persistiert.')
 }
 
 // Zeile entfernen + hinzufügen

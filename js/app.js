@@ -6,6 +6,7 @@
     const monthInput = document.getElementById('flz-kap-month')
     const monthLabel = document.getElementById('flz-kap-month-label')
     const monthTable = document.getElementById('flz-kap-month-table')
+    const viewToggle = document.getElementById('flz-kap-toggle-view')
     const bulkRows = document.getElementById('flz-kap-bulk-rows')
     const listBody = document.getElementById('flz-kap-list')
 
@@ -31,6 +32,9 @@
 
     let state = {uid: null, office: false, timezone: 'UTC', assistants: [], capacities: []}
     let bulkInitialized = false
+    // Default wie flzcalendar-Grunddarstellung: Tage als Zeilen (eine Zeile pro Tag, Spalten = Assistenzen)
+    const store = typeof localStorage !== 'undefined' ? localStorage : null
+    let daysAsRows = !store || store.getItem('flz-kap-month-orientation') !== 'columns'
 
     async function api(path, options = {}) {
         const response = await fetch(url(path), {credentials: 'same-origin', headers: {'Content-Type': 'application/json', requesttoken: OC.requestToken}, ...options})
@@ -51,24 +55,39 @@
         status.textContent = state.office ? 'Büro-Ansicht: alle Kapazitäten sichtbar.' : 'Nur eigene Kapazitäten sichtbar.'
     }
 
+    function dayBadges(uid, day, byUidDay) {
+        const caps = byUidDay[uid + '|' + day] || []
+        return caps.map(c => '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(day) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>').join('')
+    }
+
     function renderMonth() {
         const ym = monthInput.value
         const days = monthDays(ym)
         const byUidDay = {}
         for (const cap of state.capacities) { (byUidDay[cap.uid + '|' + cap.day] = byUidDay[cap.uid + '|' + cap.day] || []).push(cap) }
         if (monthLabel) monthLabel.textContent = monthTitle(ym)
-        // Darstellung wie flzcalendar: Tag-Spalten mit Wochentag, Wochenende markiert
-        let head = '<tr><th scope="col">Assistenz</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
-        monthTable.querySelector('thead').innerHTML = head
-        const rows = state.assistants.map(a => {
-            const cells = days.map(d => {
-                const caps = byUidDay[a.uid + '|' + d] || []
-                const badges = caps.map(c => '<button type="button" class="flz-kap-badge' + (c.restriction === 'nacht' ? ' flz-kap-badge-n' : '') + '" data-cap-id="' + c.id + '" title="' + esc(fmtDay(d) + ' – ' + restrictionLabel(c.restriction) + (c.note ? ' – ' + c.note : '')) + '"' + (canDelete(c) ? '' : ' disabled') + '>' + esc(badgeLabel(c.restriction)) + '</button>').join('')
-                return '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + badges + '</td>'
-            }).join('')
-            return '<tr><th scope="row">' + esc(a.name) + '</th>' + cells + '</tr>'
-        }).join('')
-        monthTable.querySelector('tbody').innerHTML = rows
+        if (viewToggle) {
+            viewToggle.textContent = daysAsRows ? 'Tage als Zeilen' : 'Assistenzen als Spalten'
+            viewToggle.setAttribute('aria-pressed', daysAsRows ? 'true' : 'false')
+        }
+        if (daysAsRows) renderMonthRows(days, byUidDay)
+        else renderMonthColumns(days, byUidDay)
+    }
+
+    // Default: eine Zeile pro Tag, eine Spalte pro Assistenz
+    function renderMonthRows(days, byUidDay) {
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Tag</th>' + state.assistants.map(a => '<th scope="col">' + esc(a.name) + '</th>').join('') + '</tr>'
+        monthTable.querySelector('tbody').innerHTML = days.map(d => '<tr><th scope="row"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>'
+            + state.assistants.map(a => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayBadges(a.uid, d, byUidDay) + '</td>').join('')
+            + '</tr>').join('')
+    }
+
+    // Umschaltbar: eine Zeile pro Assistenz, eine Spalte pro Tag (Darstellung wie flzcalendar)
+    function renderMonthColumns(days, byUidDay) {
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Assistenz</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
+        monthTable.querySelector('tbody').innerHTML = state.assistants.map(a => '<tr><th scope="row">' + esc(a.name) + '</th>'
+            + days.map(d => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayBadges(a.uid, d, byUidDay) + '</td>').join('')
+            + '</tr>').join('')
     }
 
     function bulkRowHtml(index) {
@@ -112,6 +131,11 @@
 
     document.getElementById('flz-kap-prev-month').addEventListener('click', () => { monthInput.value = shiftMonth(monthInput.value, -1); renderMonth() })
     document.getElementById('flz-kap-next-month').addEventListener('click', () => { monthInput.value = shiftMonth(monthInput.value, 1); renderMonth() })
+    if (viewToggle) viewToggle.addEventListener('click', () => {
+        daysAsRows = !daysAsRows
+        if (store) store.setItem('flz-kap-month-orientation', daysAsRows ? 'rows' : 'columns')
+        renderMonth()
+    })
     monthInput.addEventListener('change', renderMonth)
     document.getElementById('flz-kap-add-row').addEventListener('click', () => renderBulkRows(bulkRows.querySelectorAll('tr').length + 1))
     const userList = document.getElementById('flz-kap-users')

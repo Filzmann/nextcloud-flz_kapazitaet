@@ -105,21 +105,34 @@ try {
     await cdp.call('Page.navigate', { url: `${baseUrl}/index.php/apps/flz_kapazitaet/?browser-smoke=${Date.now()}` });
     await waitFor(`document.readyState === 'complete' && document.getElementById('flz-kapazitaet-app')`, 'App-Dokument');
     await waitFor(`['Büro-Ansicht: alle Kapazitäten sichtbar.', 'Nur eigene Kapazitäten sichtbar.'].includes(document.getElementById('flz-kapazitaet-status')?.textContent)`, 'geladener App-Zustand (API ok)', 20000);
+    // Orientation-Default testen: gespeicherte Wahl zurücksetzen und Seite neu laden
+    await evaluate(`localStorage.removeItem('flz-kap-month-orientation')`);
+    await cdp.call('Page.navigate', { url: `${baseUrl}/index.php/apps/flz_kapazitaet/?browser-smoke=${Date.now()}` });
+    await waitFor(`document.readyState === 'complete' && document.getElementById('flz-kapazitaet-app')`, 'App-Dokument (Reload für Orientation-Default)');
+    await waitFor(`['Büro-Ansicht: alle Kapazitäten sichtbar.', 'Nur eigene Kapazitäten sichtbar.'].includes(document.getElementById('flz-kapazitaet-status')?.textContent)`, 'geladener App-Zustand nach Reload (API ok)', 20000);
     const title = await evaluate(`document.getElementById('flz-kapazitaet-title')?.textContent || ''`);
     assert.equal(title.trim(), 'Kapazitätsmeldungen', 'App-Überschrift fehlt.');
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-month-table'))`), true, 'Monatsübersicht fehlt.');
-    // Monatsübersicht im flzcalendar-Stil: Navigation mit Monats-Label, Tag-Spalten mit Wochentag, Wochenende markiert
+    // Monatsübersicht im flzcalendar-Stil: Navigation mit Monats-Label; Default = Tage als Zeilen
     assert.equal(await evaluate(`document.getElementById('flz-kap-month-table')?.classList.contains('flz-kap-calendar')`), true, 'Monatsmatrix nutzt die Calendar-Darstellung (flz-kap-calendar).');
     assert.equal(await evaluate(`Boolean(document.querySelector('.flz-kap-table-wrap > table#flz-kap-month-table'))`), true, 'Monatsmatrix sitzt im Scroll-Wrap.');
-    assert.equal(await evaluate(`Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-prev-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-next-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-month'))`), true, 'Monats-Navigation (prev/next/picker) fehlt.');
+    assert.equal(await evaluate(`Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-prev-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-next-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-month')) && Boolean(document.querySelector('nav.flz-kap-navigation #flz-kap-toggle-view'))`), true, 'Monats-Navigation (prev/next/picker/orientation) fehlt.');
     const monthLabel = await evaluate(`document.getElementById('flz-kap-month-label')?.textContent || ''`);
     assert.match(monthLabel, /\p{L}+\s\d{4}/u, `Monats-Label muss „Monat Jahr“ zeigen, Ist: ${monthLabel}`);
-    const headerInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); return { count: ths.length, first: ths[1]?.textContent.trim() || '', firstTitle: ths[1]?.getAttribute('title') || '', weekendCount: ths.filter(t => t.classList.contains('flz-kap-weekend')).length, stickyFirst: getComputedStyle(ths[0]).position }; })()`);
-    assert.ok(headerInfo.count >= 29, `Tag-Spalten fehlen (${headerInfo.count}).`);
-    assert.match(headerInfo.first, /\p{L}+\.?,?\s*\d{2}\.\d{2}\./u, `Tag-Spalte muss Wochentag+Datum zeigen, Ist: ${headerInfo.first}`);
-    assert.ok(headerInfo.firstTitle.length > 0, 'Tag-Spalte braucht ein Titel-Attribut mit vollem Datum.');
-    assert.ok(headerInfo.weekendCount > 0, 'Wochenend-Spalten müssen markiert sein.');
-    assert.equal(headerInfo.stickyFirst, 'sticky', 'Erste Spalte (Assistenz) muss sticky sein.');
+    const headerInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); return { count: ths.length, first: ths[0]?.textContent.trim() || '', second: ths[1]?.textContent.trim() || '', stickyFirst: getComputedStyle(ths[0]).position }; })()`);
+    assert.equal(headerInfo.first, 'Tag', 'Default: Kopf beginnt mit der Tag-Spalte (Tage als Zeilen).');
+    assert.ok(headerInfo.count >= 2, `Assistenz-Spalten fehlen (${headerInfo.count}).`);
+    assert.ok(headerInfo.second.length > 0, 'Assistenz-Spalte muss einen Namen zeigen.');
+    assert.equal(headerInfo.stickyFirst, 'sticky', 'Erste Spalte (Tag) muss sticky sein.');
+    const toggleInfo = await evaluate(`(() => { const b = document.getElementById('flz-kap-toggle-view'); return { text: b?.textContent.trim() || '', pressed: b?.getAttribute('aria-pressed') || '' }; })()`);
+    assert.equal(toggleInfo.text, 'Tage als Zeilen', 'Toggle-Label im Default.');
+    assert.equal(toggleInfo.pressed, 'true', 'aria-pressed im Default.');
+    const bodyInfo = await evaluate(`(() => { const rows = Array.from(document.querySelectorAll('#flz-kap-month-table tbody tr')); const firstTh = document.querySelector('#flz-kap-month-table tbody th[scope="row"]'); return { count: rows.length, first: firstTh?.textContent.trim() || '', firstTitle: firstTh?.getAttribute('title') || '', weekendCount: rows.filter(r => r.querySelector('th.flz-kap-weekend')).length, stickyFirst: firstTh ? getComputedStyle(firstTh).position : '' }; })()`);
+    assert.ok(bodyInfo.count >= 28 && bodyInfo.count <= 31, `Eine Zeile pro Tag des Monats erwartet (28-31), Ist: ${bodyInfo.count}.`);
+    assert.match(bodyInfo.first, /\p{L}+\.?,?\s*\d{2}\.\d{2}\./u, `Tag-Zeile muss Wochentag+Datum zeigen, Ist: ${bodyInfo.first}`);
+    assert.ok(bodyInfo.firstTitle.length > 0, 'Tag-Zeile braucht ein Titel-Attribut mit vollem Datum.');
+    assert.ok(bodyInfo.weekendCount > 0, 'Wochenend-Zeilen müssen markiert sein.');
+    assert.equal(bodyInfo.stickyFirst, 'sticky', 'Tag-Zeilenkopf muss sticky sein.');
     // Navigation: ein Monat vor und zurück ändert Label und Datum
     const labelBefore = monthLabel;
     await evaluate(`document.getElementById('flz-kap-prev-month').click()`);
@@ -128,6 +141,21 @@ try {
     assert.notEqual(labelPrev, labelBefore, 'prev ändert das Monats-Label.');
     await evaluate(`document.getElementById('flz-kap-next-month').click()`);
     await waitFor(`document.getElementById('flz-kap-month-label')?.textContent === ${JSON.stringify(labelBefore)}`, 'Monats-Label nach next', 10000);
+    // Orientierung umschalten: Assistenzen als Spalten (Tag-Spalten wie flzcalendar), dann zurück
+    await evaluate(`document.getElementById('flz-kap-toggle-view').click()`);
+    await waitFor(`document.querySelector('#flz-kap-month-table thead th')?.textContent.trim() === 'Assistenz'`, 'Toggle auf Spalten-Darstellung', 10000);
+    const colsInfo = await evaluate(`(() => { const ths = Array.from(document.querySelectorAll('#flz-kap-month-table thead th')); const b = document.getElementById('flz-kap-toggle-view'); return { count: ths.length, first: ths[0]?.textContent.trim() || '', day: ths[1]?.textContent.trim() || '', dayTitle: ths[1]?.getAttribute('title') || '', weekendCount: ths.filter(t => t.classList.contains('flz-kap-weekend')).length, label: b?.textContent.trim() || '', pressed: b?.getAttribute('aria-pressed') || '', stored: localStorage.getItem('flz-kap-month-orientation') }; })()`);
+    assert.equal(colsInfo.first, 'Assistenz', 'Nach Toggle: Assistenz-Spalte zuerst.');
+    assert.ok(colsInfo.count >= 29, `Tag-Spalten fehlen (${colsInfo.count}).`);
+    assert.match(colsInfo.day, /\p{L}+\.?,?\s*\d{2}\.\d{2}\./u, `Tag-Spalte muss Wochentag+Datum zeigen, Ist: ${colsInfo.day}`);
+    assert.ok(colsInfo.dayTitle.length > 0, 'Tag-Spalte braucht ein Titel-Attribut mit vollem Datum.');
+    assert.ok(colsInfo.weekendCount > 0, 'Wochenend-Spalten müssen markiert sein.');
+    assert.equal(colsInfo.label, 'Assistenzen als Spalten', 'Toggle-Label nach Umschaltung.');
+    assert.equal(colsInfo.pressed, 'false', 'aria-pressed nach Umschaltung.');
+    assert.equal(colsInfo.stored, 'columns', 'Orientation wird im localStorage persistiert.');
+    await evaluate(`document.getElementById('flz-kap-toggle-view').click()`);
+    await waitFor(`document.querySelector('#flz-kap-month-table thead th')?.textContent.trim() === 'Tag'`, 'Toggle zurück auf Zeilen-Darstellung', 10000);
+    assert.equal(await evaluate(`localStorage.getItem('flz-kap-month-orientation')`), 'rows', 'Orientation zurück persistiert.');
 
     assert.equal(await evaluate(`Boolean(document.getElementById('flz-kap-bulk-table'))`), true, 'Erfassungsmaske fehlt.');
 

@@ -16,6 +16,7 @@ style('flz_kapazitaet','app');
         <output id="flz-kap-month-label" aria-live="polite"></output>
         <label id="flz-kap-month-picker">Monat <input type="month" id="flz-kap-month"></label>
         <button type="button" id="flz-kap-next-month">Nächster Monat</button>
+        <button type="button" id="flz-kap-toggle-view" aria-pressed="true">Tage als Zeilen</button>
       </nav>
     </div>
     <p class="flz-kap-legend">Badges: <strong>•</strong> alle Schichten am Tag, <strong>F</strong> früh, <strong>S</strong> spät, <strong>T</strong> Tag, <strong>N</strong> Nacht. Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).</p>

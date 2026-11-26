@@ -17,7 +17,8 @@
 .flz-kap-calendar caption { height: 1px; overflow: hidden; clip-path: inset(50%); position: absolute; white-space: nowrap; }
 .flz-kap-calendar th, .flz-kap-calendar td { border: 1px solid var(--color-border); padding: 3px 5px; vertical-align: top; }
 .flz-kap-calendar thead th { position: sticky; top: 0; z-index: 20; background: var(--color-main-background); white-space: nowrap; }
-.flz-kap-calendar thead th:first-child, .flz-kap-calendar tbody th[scope="row"] { position: sticky; inset-inline-start: 0; z-index: 10; background: var(--color-main-background); box-shadow: 2px 0 0 var(--color-border); }
+.flz-kap-calendar thead th:first-child, .flz-kap-calendar tbody th[scope="row"] { position: sticky; inset-inline-start: 0; z-index: 10; background: var(--color-main-background); box-shadow: 2px 0 0 var(--color-border); white-space: nowrap; }
+.flz-kap-calendar tbody th[scope="row"] { min-width: 8rem; text-align: left; font-weight: 600; }
 .flz-kap-calendar .flz-kap-weekend { background: var(--color-background-dark); }
 .flz-kap-calendar th.flz-kap-weekend { font-weight: 700; }
 .flz-kap-calendar td.flz-kap-day { text-align: center; white-space: nowrap; min-width: 2.2rem; }
