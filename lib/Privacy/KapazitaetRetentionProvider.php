@@ -29,8 +29,8 @@ final class KapazitaetRetentionProvider implements RetentionProvider {
     }
 
     public function preview(RetentionPreviewRequest $request): RetentionPreviewPage {
-        if ($request->policyId() !== self::POLICY) throw new \InvalidArgumentException('Unknown retention policy.');
-        if ($request->cursor() !== null) throw new \InvalidArgumentException('Cursor paging is not supported.');
+        if ($request->policyId() !== self::POLICY) throw new \InvalidArgumentException('Unbekannte Retention-Richtlinie.');
+        if ($request->cursor() !== null) throw new \InvalidArgumentException('Cursor-Paging wird nicht unterstützt.');
         $evaluated = new \DateTimeImmutable($request->evaluatedAt());
         $cutoff = $this->retention->cutoffDay($evaluated);
         $items = [];

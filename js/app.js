@@ -1,5 +1,7 @@
 (function () {
     'use strict'
+    const locale = (window.OC && typeof OC.getLocale === 'function') ? OC.getLocale() : 'de-DE'
+    const translate = typeof window.t === 'function' ? window.t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
     const root = document.getElementById('flz-kapazitaet-app')
     if (!root) return
     const status = document.getElementById('flz-kapazitaet-status')
@@ -21,17 +23,17 @@
     const todayMonth = () => { const p = tzParts(new Date()); return p.year + '-' + pad(p.month) }
     const monthDays = ym => { const [y, m] = ym.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).getUTCDate(); const days = []; for (let d = 1; d <= last; d++) days.push(y + '-' + pad(m) + '-' + pad(d)); return days }
     const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + delta, 1)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) }
-    const RESTRICTIONS = [['', 'alle Schichten'], ['frueh', 'Früh'], ['spaet', 'Spät'], ['tag', 'Tag'], ['nacht', 'Nacht']]
+    const RESTRICTIONS = [['', translate('flz_kapazitaet', 'alle Schichten')], ['frueh', translate('flz_kapazitaet', 'Früh')], ['spaet', translate('flz_kapazitaet', 'Spät')], ['tag', translate('flz_kapazitaet', 'Tag')], ['nacht', translate('flz_kapazitaet', 'Nacht')]]
     // Einschränkung ist eine Komma-Liste (ODER): '' = alle Schichten, sonst z. B. 'frueh,nacht'
-    const restrictionLabel = r => r === '' ? 'alle Schichten' : String(r).split(',').map(p => (RESTRICTIONS.find(item => item[0] === p) || ['', p])[1]).join(' + ')
+    const restrictionLabel = r => r === '' ? translate('flz_kapazitaet', 'alle Schichten') : String(r).split(',').map(p => (RESTRICTIONS.find(item => item[0] === p) || ['', p])[1]).join(' + ')
     const badgeLabel = r => r === '' ? '•' : String(r).split(',').map(p => ({frueh: 'F', spaet: 'S', tag: 'T', nacht: 'N'})[p] || p).join('+')
     const assistantName = uid => (state.assistants.find(a => a.uid === uid) || {}).name || uid
     const fmtDay = iso => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y }
     const dayDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
     const isWeekend = iso => { const dow = dayDate(iso).getUTCDay(); return dow === 0 || dow === 6 }
-    const fmtDayHeader = iso => new Intl.DateTimeFormat('de-DE', {timeZone: tz(), weekday: 'short', day: '2-digit', month: '2-digit'}).format(dayDate(iso))
-    const fmtDayTitle = iso => new Intl.DateTimeFormat('de-DE', {timeZone: tz(), weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'}).format(dayDate(iso))
-    const monthTitle = ym => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat('de-DE', {timeZone: tz(), month: 'long', year: 'numeric'}).format(new Date(Date.UTC(y, m - 1, 1))) }
+    const fmtDayHeader = iso => new Intl.DateTimeFormat(locale, {timeZone: tz(), weekday: 'short', day: '2-digit', month: '2-digit'}).format(dayDate(iso))
+    const fmtDayTitle = iso => new Intl.DateTimeFormat(locale, {timeZone: tz(), weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'}).format(dayDate(iso))
+    const monthTitle = ym => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat(locale, {timeZone: tz(), month: 'long', year: 'numeric'}).format(new Date(Date.UTC(y, m - 1, 1))) }
     const canDelete = cap => state.office || cap.mine
 
     let state = {uid: null, office: false, timezone: 'UTC', assistants: [], capacities: []}
@@ -43,21 +45,21 @@
     async function api(path, options = {}) {
         const response = await fetch(url(path), {credentials: 'same-origin', headers: {'Content-Type': 'application/json', requesttoken: OC.requestToken}, ...options})
         const data = await response.json()
-        if (!response.ok || !data.ok) throw new Error(data.error || 'Fehler bei der Anfrage.')
+        if (!response.ok || !data.ok) throw new Error(data.error || translate('flz_kapazitaet', 'Fehler bei der Anfrage.'))
         return data
     }
 
     async function reload() {
-        status.textContent = 'Daten werden geladen …'
+        status.textContent = translate('flz_kapazitaet', 'Daten werden geladen …')
         state = await api('/api/state')
         if (!state.assistants.some(a => a.uid === state.uid)) state.assistants.unshift({uid: state.uid, name: assistantName(state.uid) + ' (ich)'})
-        state.assistants.sort((a, b) => a.name.localeCompare(b.name, 'de'))
+        state.assistants.sort((a, b) => a.name.localeCompare(b.name, locale.split('-')[0]))
         if (!monthInput.value) monthInput.value = todayMonth()
         if (!bulkInitialized) { bulkInitialized = true; renderBulkRows(3) }
-        if (uidInput && !uidInput.value && !state.office) uidInput.value = state.uid
+        if (uidInput && !uidInput.value && !state.office) { uidInput.value = state.uid; uidPreset = true }
         renderMonth()
         renderList()
-        status.textContent = state.office ? 'Büro-Ansicht: alle Kapazitäten sichtbar.' : 'Nur eigene Kapazitäten sichtbar.'
+        status.textContent = state.office ? translate('flz_kapazitaet', 'Büro-Ansicht: alle Kapazitäten sichtbar.') : translate('flz_kapazitaet', 'Nur eigene Kapazitäten sichtbar.')
     }
 
     function badgeButton(c, day) {
@@ -82,7 +84,7 @@
         for (const cap of state.capacities) { (byUidDay[cap.uid + '|' + cap.day] = byUidDay[cap.uid + '|' + cap.day] || []).push(cap) }
         if (monthLabel) monthLabel.textContent = monthTitle(ym)
         if (viewToggle) {
-            viewToggle.textContent = daysAsRows ? 'Tage als Zeilen' : 'Tage als Spalten'
+            viewToggle.textContent = daysAsRows ? translate('flz_kapazitaet', 'Tage als Zeilen') : translate('flz_kapazitaet', 'Tage als Spalten')
             viewToggle.setAttribute('aria-pressed', daysAsRows ? 'true' : 'false')
         }
         if (daysAsRows) renderMonthRows(days, byUidDay)
@@ -91,7 +93,7 @@
 
     // Default: eine Zeile pro Tag, eine Kapazitäten-Spalte mit Name in der Zelle
     function renderMonthRows(days, byUidDay) {
-        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Tag</th><th scope="col">Kapazitäten</th></tr>'
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">' + translate('flz_kapazitaet', 'Tag') + '</th><th scope="col">' + translate('flz_kapazitaet', 'Kapazitäten') + '</th></tr>'
         monthTable.querySelector('tbody').innerHTML = days.map(d => '<tr><th scope="row"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>'
             + '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayEntries(d, byUidDay) + '</td>'
             + '</tr>').join('')
@@ -99,8 +101,8 @@
 
     // Umschaltbar: eine Zeile (alle Assistenzen), eine Spalte pro Tag (Darstellung wie flzcalendar)
     function renderMonthColumns(days, byUidDay) {
-        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">Kapazitäten</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
-        monthTable.querySelector('tbody').innerHTML = '<tr><th scope="row">Alle Assistenzen</th>'
+        monthTable.querySelector('thead').innerHTML = '<tr><th scope="col">' + translate('flz_kapazitaet', 'Kapazitäten') + '</th>' + days.map(d => '<th scope="col"' + (isWeekend(d) ? ' class="flz-kap-weekend"' : '') + ' title="' + esc(fmtDayTitle(d)) + '">' + esc(fmtDayHeader(d)) + '</th>').join('') + '</tr>'
+        monthTable.querySelector('tbody').innerHTML = '<tr><th scope="row">' + translate('flz_kapazitaet', 'Alle Assistenzen') + '</th>'
             + days.map(d => '<td class="flz-kap-day' + (isWeekend(d) ? ' flz-kap-weekend' : '') + '">' + dayEntries(d, byUidDay) + '</td>').join('')
             + '</tr>'
     }
@@ -109,10 +111,10 @@
         // Einschränkung als Checkboxen: keine Auswahl = alle Schichten des Tages; Mehrfachauswahl (z. B. Nacht + Früh) wird als Komma-Liste gesendet
         const restrictionBoxes = RESTRICTIONS.slice(1).map(r => '<label class="flz-kap-restrict"><input type="checkbox" name="restriction" value="' + r[0] + '"> ' + esc(r[1]) + '</label>').join('')
         // Zeilen ohne Assistenz-Feld: die Assistenz wird einmalig oben im Formular (flz-kap-bulk-uid) gewählt und gilt für alle Zeilen
-        return '<tr><td><input name="day" type="date" required aria-label="Tag Zeile ' + (index + 1) + '"></td>'
+        return '<tr><td><input name="day" type="date" required aria-label="' + translate('flz_kapazitaet', 'Tag Zeile {index}', {index: index + 1}) + '"></td>'
             + '<td class="flz-kap-restriction-cell"><fieldset class="flz-kap-restriction-boxes"><legend class="hidden-visually">Einschränkung Zeile ' + (index + 1) + ' (keine Auswahl = alle Schichten)</legend>' + restrictionBoxes + '</fieldset></td>'
-            + '<td><input name="note" maxlength="500" aria-label="Notiz Zeile ' + (index + 1) + '"></td>'
-            + '<td><button type="button" data-row-remove aria-label="Zeile ' + (index + 1) + ' entfernen">Entfernen</button></td></tr>'
+            + '<td><input name="note" maxlength="500" aria-label="' + translate('flz_kapazitaet', 'Notiz Zeile {index}', {index: index + 1}) + '"></td>'
+            + '<td><button type="button" data-row-remove aria-label="' + translate('flz_kapazitaet', 'Zeile {index} entfernen', {index: index + 1}) + '">' + translate('flz_kapazitaet', 'Entfernen') + '</button></td></tr>'
     }
 
     function renderBulkRows(count) {
@@ -123,7 +125,7 @@
     async function saveBulk() {
         // eine Assistenz für alle Zeilen, gewählt über das Suchfeld oben im Overlay
         const uid = uidInput ? uidInput.value.trim() : ''
-        if (!uid) { status.textContent = 'Bitte zuerst eine Assistenz über das Suchfeld auswählen.'; return }
+        if (!uid) { status.textContent = translate('flz_kapazitaet', 'Bitte zuerst eine Assistenz über das Suchfeld auswählen.'); return }
         const entries = []
         for (const row of bulkRows.querySelectorAll('tr')) {
             const day = row.querySelector('[name=day]').value
@@ -131,8 +133,8 @@
             const restriction = [...row.querySelectorAll('input[name=restriction]:checked')].map(input => input.value).join(',')
             entries.push({uid, day, restriction, note: row.querySelector('[name=note]').value})
         }
-        if (entries.length === 0) { status.textContent = 'Keine vollständigen Zeilen zum Speichern.'; return }
-        status.textContent = 'Kapazitäten werden gespeichert …'
+        if (entries.length === 0) { status.textContent = translate('flz_kapazitaet', 'Keine vollständigen Zeilen zum Speichern.'); return }
+        status.textContent = translate('flz_kapazitaet', 'Kapazitäten werden gespeichert …')
         await api('/api/capacities/bulk', {method: 'POST', body: JSON.stringify({capacitiesJson: JSON.stringify(entries)})})
         bulkRows.innerHTML = ''
         renderBulkRows(3)
@@ -158,12 +160,14 @@
     document.getElementById('flz-kap-add-row').addEventListener('click', () => renderBulkRows(bulkRows.querySelectorAll('tr').length + 1))
     // Assistenz-Suchfeld (einmalig im Overlay): Eingabe -> debounced GET /api/users -> eine Vorschlagliste
     let userSearchTimer = null
+    let uidPreset = false
     const closeSuggestions = () => {
         if (uidSuggestions) { uidSuggestions.innerHTML = ''; uidSuggestions.hidden = true }
         if (uidInput) uidInput.setAttribute('aria-expanded', 'false')
     }
     if (uidInput && uidSuggestions) {
         uidInput.addEventListener('input', () => {
+            uidPreset = false
             clearTimeout(userSearchTimer)
             userSearchTimer = setTimeout(async () => {
                 const q = uidInput.value.trim()
@@ -176,17 +180,17 @@
                     const hintHtml = h => {
                         if (!h) return ''
                         const parts = []
-                        if (h.entryDate) parts.push('neu seit ' + fmtDay(h.entryDate))
-                        if (h.team) parts.push('Team ' + h.team)
+                        if (h.entryDate) parts.push(translate('flz_kapazitaet', 'neu seit {date}', {date: fmtDay(h.entryDate)}))
+                        if (h.team) parts.push(translate('flz_kapazitaet', 'Team {team}', {team: h.team}))
                         if (h.dpa) parts.push('DPA')
                         return parts.length ? ' <span class="flz-kap-hint">' + parts.map(esc).join(' · ') + '</span>' : ''
                     }
                     // Sortierung: Neu-Einsteiger (neuestes Einstiegsdatum) vorn, dann Team im Büro, dann Name
                     const rank = u => { const h = hintOf(u.uid); return h && h.entryDate ? 0 : (h && h.team ? 1 : 2) }
                     const entryOf = u => (hintOf(u.uid) || {}).entryDate || ''
-                    const sorted = [...users].sort((a, b) => rank(a) - rank(b) || (entryOf(b) < entryOf(a) ? -1 : entryOf(b) > entryOf(a) ? 1 : 0) || a.name.localeCompare(b.name, 'de'))
+                    const sorted = [...users].sort((a, b) => rank(a) - rank(b) || (entryOf(b) < entryOf(a) ? -1 : entryOf(b) > entryOf(a) ? 1 : 0) || a.name.localeCompare(b.name, locale.split('-')[0]))
                     uidSuggestions.innerHTML = sorted.map(u => '<li role="option" data-uid="' + esc(u.uid) + '">' + esc(u.name + ' (' + u.uid + ')') + hintHtml(hintOf(u.uid)) + '</li>').join('')
-                    if (data.truncated) uidSuggestions.innerHTML += '<li class="flz-kap-truncated" aria-disabled="true">… weitere Treffer — bitte Suche eingrenzen</li>'
+                    if (data.truncated) uidSuggestions.innerHTML += '<li class="flz-kap-truncated" aria-disabled="true">' + translate('flz_kapazitaet', '… weitere Treffer — bitte Suche eingrenzen') + '</li>'
                     uidSuggestions.hidden = users.length === 0
                     uidInput.setAttribute('aria-expanded', users.length > 0 ? 'true' : 'false')
                 } catch (error) { status.textContent = error.message }
@@ -196,8 +200,13 @@
             const option = event.target.closest ? event.target.closest('[role=option]') : null
             if (!option) return
             uidInput.value = option.dataset.uid || ''
+            uidPreset = false
             closeSuggestions()
         })
+        // Automatische Vorgabe (eigene UID ohne Büro-Recht) verschwindet beim Klick/Fokus, damit die Suche nutzbar ist; bewusst gewählte Werte bleiben erhalten
+        const clearUidPreset = () => { if (uidPreset) { uidPreset = false; uidInput.value = '' } }
+        uidInput.addEventListener('focus', clearUidPreset)
+        uidInput.addEventListener('click', clearUidPreset)
         uidInput.addEventListener('keydown', event => {
             if (uidSuggestions.hidden) return
             const options = [...uidSuggestions.querySelectorAll('[role=option]')]
@@ -211,6 +220,7 @@
             } else if (event.key === 'Enter' && active >= 0) {
                 event.preventDefault()
                 uidInput.value = options[active].dataset.uid || ''
+                uidPreset = false
                 closeSuggestions()
             } else if (event.key === 'Escape') {
                 closeSuggestions()

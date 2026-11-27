@@ -11,6 +11,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -20,6 +21,7 @@ final class AdminSettingsController extends Controller {
         private AccessService $access,
         private RetentionSettingsService $retention,
         private LoggerInterface $logger,
+        private IL10N $l10n,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -39,7 +41,7 @@ final class AdminSettingsController extends Controller {
     }
 
     private function assertAdmin(): void {
-        if (!$this->access->isAdmin()) throw new \DomainException('Nur Nextcloud-Admins dürfen diese Einstellungen sehen oder ändern.');
+        if (!$this->access->isAdmin()) throw new \DomainException($this->l10n->t('Nur Nextcloud-Admins dürfen diese Einstellungen sehen oder ändern.'));
     }
 
     private function respond(callable $callback): DataResponse {
@@ -51,7 +53,7 @@ final class AdminSettingsController extends Controller {
             return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
         } catch (\Throwable $e) {
             $this->logger->error('flz_kapazitaet settings request failed: ' . $e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
-            return new DataResponse(['ok' => false, 'error' => 'Einstellungen sind vorübergehend nicht verfügbar.'], 503);
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t('Einstellungen sind vorübergehend nicht verfügbar.')], 503);
         }
     }
 }

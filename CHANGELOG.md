@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
+- Assistenz-Suchfeld: Die automatische Vorgabe (eigene UID ohne Büro-Recht) verschwindet beim Klick/Fokus ins Suchfeld, damit die Freitextsuche nutzbar ist; eine bewusst per Klick/Enter übernommene oder eingetippte UID wird durch Klick nicht geleert (`uidPreset` in `js/app.js`).
+
+- Keine Dubletten mehr: `(assistant_uid, day, restriction)` ist fachlicher Schlüssel; `CapacityWorkflow::create` lehnt eine exakt gleiche Kombination (nach Normalisierung der Einschränkung, unabhängig von der Notiz) per `findExisting` mit 400 ab — auch innerhalb eines Bulk-Aufrufs. Gleicher Tag mit anderer Einschränkung bleibt zulässig. DB-Backstop gegen Race-Conditions: Migration `Version000003Date202611260001` legt UNIQUE-Index `flz_kap_as_day_restr_uq` auf `(assistant_uid, day, restriction)`; ein trotzdem kollidierender Insert wird in `DbCapacityStore` als derselben 400-Fehler geworfen. App-Version 0.1.0-dev.3.
 - Truncation-Hinweis in der AS-Vorschlagliste: `UserSearchService` holt LIMIT+1 und liefert `truncated` in `GET /api/users`; bei `truncated=true` erscheint ein nicht wählbarer Eintrag „… weitere Treffer — bitte Suche eingrenzen“.
 - Kontext-Hinweise (Effektivität) in der Vorschlagliste: neuer öffentlicher V1-Vertrag `AssistantContextQueryEvent` + `AssistantContext` (`entryDate`/`dpa`/`team`), konsumiert fail-closed über `AssistantContextService` in `GET /api/users` (`hints`-Map); UI zeigt Badges („neu seit …“, „Team …“, „DPA“) und sortiert Neu-Einsteiger vorn, dann Team im Büro. Provider (z. B. flzrecruitment plannedStartDate, Team aus der Organisation, geplantes DPA-Modul) sind eigene Folgeaufgaben.
 - Erfassungs-Overlay umgebaut: Assistenz wird einmalig oben über das Suchfeld gewählt (`flz-kap-bulk-uid`), darunter nur noch Zeilen mit Tag/Einschränkung/Notiz + „+ Zeile hinzufügen“; alle Zeilen bekommen dieselbe UID, ohne Assistenz wird nichts gesendet (Status-Hinweis).
@@ -19,7 +23,7 @@
 - Browser-Smoke assertet Quermenü-Eintrag, deckenden Hintergrund und erfolgreichen API-Status.
 - DDEV-Browser-Smoke `tests/browser-ddev-smoke.sh` + `tests/js/browser-ddev-smoke.mjs`: Login, Menü-Verankerung (Standalone-Eintrag bzw. FLZ-Suite-Bereich unter OrgSuite) und rendernde App-Seite gegen laufendes DDEV (google-chrome via CDP).
 - Menü-Verankerung zur Org-Suite (FLZ, nicht BR): OCP-only `StandaloneNavigationListener` (kein LocalBase — Umstellung auf flz_shared/flz_organization) für den Standalone-Eintrag „Kapazität“ (Order 87), plus explizites FLZ-Ziel in orgsuite `SuiteTargetCatalog::FLZ_EXTRA_TARGETS`; statische `<navigations>` aus `info.xml` entfernt.
-- Default-Büro-Gruppen: ohne gespeicherte Konfiguration gilt `office_groups = Büromitarbeiterinnen,Einsatzbegleitungen` (`AccessService::DEFAULT_OFFICE_GROUPS`); explizites Leeren in den Admin-Einstellungen schaltet Büro-Rechte ab.
+- Default-Büro-Gruppen: ohne gespeicherte Konfiguration gilt `office_groups = Buero,EB` (`AccessService::DEFAULT_OFFICE_GROUPS`) — orientiert an den Rollen „office“ (Gruppe `Buero`) und „eb“ (Gruppe `EB`) der flz_organization-Organisationsdefinition; explizites Leeren in den Admin-Einstellungen schaltet Büro-Rechte ab.
 
 - Admin-Einstellungen (Settings-Section „Kapazitätsmeldungen“): Büro-Gruppen und Retention-Frist per UI pflegen (`GET /api/admin/settings`, `PUT /api/admin/office-groups` nur NC-Admin, `PUT /api/admin/retention` nur DSB); `AccessService::saveOfficeGroups` validiert Gruppen gegen `IGroupManager` und normalisiert.
 

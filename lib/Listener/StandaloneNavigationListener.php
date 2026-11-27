@@ -8,6 +8,7 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\INavigationManager;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
@@ -29,6 +30,7 @@ final class StandaloneNavigationListener implements IEventListener {
         private IAppManager $appManager,
         private INavigationManager $navigation,
         private IURLGenerator $url,
+        private IL10N $l10n,
     ) {}
 
     public function handle(Event $event): void {
@@ -47,7 +49,7 @@ final class StandaloneNavigationListener implements IEventListener {
             'app' => 'flz_kapazitaet',
             'href' => $this->url->linkToRoute('flz_kapazitaet.page.index'),
             'icon' => $this->url->imagePath('flz_kapazitaet', 'app.svg'),
-            'name' => 'Kapazität',
+            'name' => $this->l10n->t('Kapazität'),
             'order' => self::ORDER,
         ]);
     }

@@ -19,7 +19,7 @@ final class KapazitaetPersonalDataProvider implements PersonalDataProvider {
 
     public function collect(PersonalDataRequest $request): PersonalDataPage {
         if ($request->subject()->subjectType() !== 'nextcloud-user') return new PersonalDataPage('not_applicable');
-        if ($request->cursor() !== null) throw new \InvalidArgumentException('Cursor paging is not supported.');
+        if ($request->cursor() !== null) throw new \InvalidArgumentException('Cursor-Paging wird nicht unterstützt.');
         $rows = $this->source->forSubject($request->subject()->subjectId(), $request->pageLimit() + 1);
         $partial = count($rows) > $request->pageLimit();
         if ($partial) $rows = array_slice($rows, 0, $request->pageLimit());

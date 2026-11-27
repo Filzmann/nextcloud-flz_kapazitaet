@@ -18,6 +18,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 
@@ -33,6 +34,7 @@ final class CapacityController extends Controller {
         private AssistantContextService $context,
         private RetentionSettingsService $retention,
         private LoggerInterface $logger,
+        private IL10N $l10n,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     #[NoAdminRequired, NoCSRFRequired]
@@ -140,12 +142,12 @@ final class CapacityController extends Controller {
         try {
             return new DataResponse(['ok' => true] + $callback());
         } catch (\InvalidArgumentException $e) {
-            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 400);
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t($e->getMessage())], 400);
         } catch (\DomainException $e) {
-            return new DataResponse(['ok' => false, 'error' => $e->getMessage()], 403);
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t($e->getMessage())], 403);
         } catch (\Throwable $e) {
             $this->logger->error('flz_kapazitaet request failed: ' . $e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
-            return new DataResponse(['ok' => false, 'error' => 'Kapazitätsmeldungen sind vorübergehend nicht verfügbar.'], 503);
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t('Kapazitätsmeldungen sind vorübergehend nicht verfügbar.')], 503);
         }
     }
 }
