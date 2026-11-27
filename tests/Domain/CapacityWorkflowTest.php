@@ -43,6 +43,28 @@ if (count($created) !== 2) $fail('Bulk muss alle Einträge anlegen.');
 try { $workflow->createBulk([['uid' => 'alice', 'day' => '2026-12-01'], ['uid' => 'alice', 'day' => 'bad']], 'office1'); $fail('Bulk mit ungültigem Eintrag muss ablehnen.'); }
 catch (InvalidArgumentException) {}
 
+// Dubletten-Schlüssel ist (Assistenz, Tag, Einschränkung): exakt gleiche Kombination darf nicht doppelt angelegt werden
+$workflow->create('carol', '2026-12-05', 'frueh', 'erste', 'carol');
+try { $workflow->create('carol', '2026-12-05', 'frueh', 'zweite', 'carol'); $fail('Dublette (gleiche UID, gleicher Tag, gleiche Einschränkung) wurde nicht abgelehnt.'); }
+catch (InvalidArgumentException) {}
+$rowsDup = array_filter($store->listForUids(['carol'], '2026-12-05', '2026-12-05'), static fn(array $r): bool => $r['restriction'] === 'frueh');
+if (count($rowsDup) !== 1) $fail('Dublette wurde gespeichert: ' . count($rowsDup) . ' Zeilen.');
+// Normalisierung greift vor der Dublettenprüfung: ' FRUEH ' ist kanonisch dasselbe wie 'frueh'
+try { $workflow->create('carol', '2026-12-05', ' FRUEH ', '', 'office1'); $fail('Dublette nach Normalisierung wurde nicht abgelehnt.'); }
+catch (InvalidArgumentException) {}
+// Eine andere Notiz macht keinen neuen Datensatz
+try { $workflow->create('carol', '2026-12-05', 'frueh', 'andere Notiz', 'office1'); $fail('Dublette mit anderer Notiz wurde nicht abgelehnt.'); }
+catch (InvalidArgumentException) {}
+// Gleicher Tag mit anderer Einschränkung, anderer Tag, andere Assistenz sind keine Dubletten
+$workflow->create('carol', '2026-12-05', 'nacht', '', 'carol');
+$workflow->create('carol', '2026-12-06', 'frueh', '', 'carol');
+$workflow->create('dave', '2026-12-05', 'frueh', '', 'dave');
+// Bulk mit interner Dublette: der zweite identische Eintrag muss abgelehnt werden, der erste bleibt genau einmalig
+try { $workflow->createBulk([['uid' => 'erin', 'day' => '2026-12-07', 'restriction' => 'tag'], ['uid' => 'erin', 'day' => '2026-12-07', 'restriction' => 'tag']], 'office1'); $fail('Bulk mit interner Dublette wurde nicht abgelehnt.'); }
+catch (InvalidArgumentException) {}
+$rowsErin = array_filter($store->listForUids(['erin'], '2026-12-07', '2026-12-07'), static fn(array $r): bool => $r['restriction'] === 'tag');
+if (count($rowsErin) !== 1) $fail('Bulk-Dublette wurde gespeichert: ' . count($rowsErin) . ' Zeilen.');
+
 // Löschen: eigene, fremde ohne Büro, fremde mit Büro, fehlende
 $workflow->delete($row2['id'], 'alice', false);
 if ($store->get($row2['id']) !== null) $fail('Eigene Kapazität muss löschbar sein.');

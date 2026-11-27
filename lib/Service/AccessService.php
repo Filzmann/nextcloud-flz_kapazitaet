@@ -18,7 +18,12 @@ use OCP\IUserSession;
 final class AccessService {
     public const APP_ID = 'flz_kapazitaet';
     public const KEY_OFFICE_GROUPS = 'office_groups';
-    public const DEFAULT_OFFICE_GROUPS = 'Büromitarbeiterinnen,Einsatzbegleitungen';
+    /**
+     * Default ohne gespeicherte Konfiguration, orientiert an der Organisationsdefinition
+     * (flz_organization): Rolle „office“ = Gruppe `Buero`, Rolle „eb“ = Gruppe `EB`.
+     * Admin-seitig über `office_groups` überschreibbar; explizites Leeren schaltet Büro-Rechte ab.
+     */
+    public const DEFAULT_OFFICE_GROUPS = 'Buero,EB';
 
     public function __construct(private IUserSession $session, private IGroupManager $groups, private IAppConfig $config) {}
 

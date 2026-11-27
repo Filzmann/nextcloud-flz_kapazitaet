@@ -65,7 +65,7 @@ namespace {
         }
     };
 
-    $listener = new StandaloneNavigationListener($session, $apps, $navigation, $url);
+    $listener = new StandaloneNavigationListener($session, $apps, $navigation, $url, new \OCA\FlzKapazitaet\Tests\Support\FakeL10N());
     $listener->handle(new Event());
     if ($navigation->entries !== []) {
         throw new RuntimeException('Ein fremdes Event registriert Kapazitaet-Navigation.');

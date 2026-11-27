@@ -85,7 +85,8 @@ const fetch = async (url, options = {}) => {
 }
 const storage = {}
 const localStorage = {getItem: key => (key in storage ? storage[key] : null), setItem: (key, value) => { storage[key] = String(value) }, removeItem: key => { delete storage[key] }}
-const context = {document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
+const window = {OC: {requestToken: 'synthetic-token', generateUrl: path => path}}
+const context = {window, document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
 const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
 vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
 await tick(); await tick(); await tick()
@@ -267,10 +268,33 @@ assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv'
     assert.equal(sugg.hidden, true, 'Vorschlagliste bleibt zu.')
 }
 
+// Vorgabe im Assistenz-Suchfeld (eigene UID ohne Büro-Recht) verschwindet beim Klick, damit die Suche nutzbar ist
+{
+    state.office = false
+    const input = elements['flz-kap-bulk-uid']
+    const sugg = elements['flz-kap-bulk-suggestions']
+    input.value = ''
+    const ctx3 = {window, document, OC: context.OC, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
+    vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx3, {filename: path})
+    await tick(); await tick(); await new Promise(resolve => setTimeout(resolve, 10))
+    assert.equal(input.value, 'office1', 'Ohne Büro-Recht wird die eigene UID als Vorgabe ins Suchfeld eingetragen.')
+    input.dispatch('click', {target: input})
+    assert.equal(input.value, '', 'Vorgabe verschwindet beim Klick ins Suchfeld.')
+    // Bewusst per Vorschlag übernommene UID wird durch erneuten Klick nicht geleert
+    input.value = 'ali'
+    input.dispatch('input', {target: input})
+    await new Promise(resolve => setTimeout(resolve, 300))
+    sugg.dispatch('click', {target: {closest: sel => sel === '[role=option]' ? {dataset: {uid: 'alice'}} : null}})
+    assert.equal(input.value, 'alice', 'Per Klick übernommene UID steht im Feld.')
+    input.dispatch('click', {target: input})
+    assert.equal(input.value, 'alice', 'Bewusst gewählte UID wird durch Klick nicht geleert.')
+    state.office = true
+}
+
 // Fehler vom Server landet im Statusfeld
 {
     const failingFetch = async (url, options = {}) => ({ok: false, json: async () => ({ok: false, error: 'Kapazität nicht gefunden.'})})
-    const ctx2 = {document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
+    const ctx2 = {window, document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
     vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx2, {filename: path})
     await tick(); await tick()
     assert.match(elements['flz-kapazitaet-status'].textContent, /Kapazität nicht gefunden\./, 'Serverfehler wird im Statusfeld angezeigt.')

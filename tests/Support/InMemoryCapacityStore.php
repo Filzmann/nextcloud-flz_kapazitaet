@@ -21,6 +21,14 @@ final class InMemoryCapacityStore implements CapacityStore {
 
     public function get(int $id): ?array { return $this->rows[$id] ?? null; }
 
+    public function findExisting(string $assistantUid, string $day, string $restriction): ?array {
+        foreach ($this->rows as $row) {
+            $rowDay = $row['day'] instanceof \DateTimeInterface ? $row['day']->format('Y-m-d') : (string)$row['day'];
+            if ((string)$row['assistant_uid'] === $assistantUid && $rowDay === $day && (string)$row['restriction'] === $restriction) return $row;
+        }
+        return null;
+    }
+
     public function listForUids(array $uids, ?string $fromDay = null, ?string $toDay = null): array {
         return $this->filter(static fn(array $row): bool => in_array((string)$row['assistant_uid'], $uids, true), $fromDay, $toDay);
     }

@@ -29,6 +29,8 @@ final class CapacityWorkflow {
         $restriction = $this->validateRestriction($restriction);
         $note = trim($note);
         if (strlen($note) > 500) throw new \InvalidArgumentException('Die Notiz darf höchstens 500 Zeichen lang sein.');
+        // Dubletten-Schlüssel (Assistenz, Tag, Einschränkung): exakt gleiche Kombination wird nicht erneut angelegt
+        if ($this->store->findExisting($assistantUid, $day, $restriction) !== null) throw new \InvalidArgumentException('Es existiert bereits eine Kapazität für diese Assistenz an diesem Tag mit dieser Einschränkung.');
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
         return $this->store->insert([
             'assistant_uid' => $assistantUid,

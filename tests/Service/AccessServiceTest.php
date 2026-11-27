@@ -62,7 +62,7 @@ if ((new AccessService($sessionFor('x'), $groupsFor(['other']), $config))->isOff
 $config->strings['office_groups'] = '';
 if ((new AccessService($sessionFor('o'), $groupsFor(['buero']), $config))->isOffice()) $fail('Ohne konfigurierte Gruppe darf niemand Büro sein (deny by default).');
 
-// Default-Büro-Gruppen: ohne gespeicherte Konfiguration greifen Büromitarbeiterinnen + Einsatzbegleitungen
+// Default-Büro-Gruppen: ohne gespeicherte Konfiguration greifen die Organisations-Rollen office (Buero) + eb (EB) aus der flz_organization-Definition
 $freshConfig = new class implements OCP\IAppConfig {
     public array $strings = [];
     public array $ints = [];
@@ -71,10 +71,11 @@ $freshConfig = new class implements OCP\IAppConfig {
     public function getValueInt(string $app, string $key, int $default = 0): int { return $this->ints[$key] ?? $default; }
     public function setValueInt(string $app, string $key, int $value): void { $this->ints[$key] = $value; }
 };
-$defaultAccess = new AccessService($sessionFor('o'), $groupsFor(['Einsatzbegleitungen']), $freshConfig);
-if ($defaultAccess->officeGroups() !== ['Büromitarbeiterinnen', 'Einsatzbegleitungen']) $fail('Default office_groups falsch: ' . json_encode($defaultAccess->officeGroups()));
-if ($defaultAccess->defaultOfficeGroups() !== ['Büromitarbeiterinnen', 'Einsatzbegleitungen']) $fail('defaultOfficeGroups falsch.');
-if (!$defaultAccess->isOffice()) $fail('Mitglied der Default-Gruppe Einsatzbegleitungen muss per default isOffice=true.');
+$defaultAccess = new AccessService($sessionFor('o'), $groupsFor(['EB']), $freshConfig);
+if ($defaultAccess->officeGroups() !== ['Buero', 'EB']) $fail('Default office_groups falsch: ' . json_encode($defaultAccess->officeGroups()));
+if ($defaultAccess->defaultOfficeGroups() !== ['Buero', 'EB']) $fail('defaultOfficeGroups falsch.');
+if (!$defaultAccess->isOffice()) $fail('Mitglied der Default-Gruppe EB muss per default isOffice=true.');
+if (!(new AccessService($sessionFor('o'), $groupsFor(['Buero']), $freshConfig))->isOffice()) $fail('Mitglied der Default-Gruppe Buero muss per default isOffice=true.');
 if ((new AccessService($sessionFor('x'), $groupsFor(['other']), $freshConfig))->isOffice()) $fail('Fremdes Mitglied darf auch mit Default nicht isOffice sein.');
 // Explizites Leeren schaltet die Default-Gruppen ab (deny by default bleibt erhalten)
 $defaultAccess->saveOfficeGroups('');

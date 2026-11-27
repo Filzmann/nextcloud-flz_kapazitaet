@@ -14,7 +14,12 @@ final class DbCapacityStore implements CapacityStore {
         $qb = $this->db->getQueryBuilder();
         $values = [];
         foreach ($capacity as $key => $value) $values[$key] = $qb->createNamedParameter($value, match (true) { $key === 'id' => IQueryBuilder::PARAM_INT, in_array($key, ['day', 'created_at', 'updated_at'], true) => IQueryBuilder::PARAM_DATE_IMMUTABLE, default => null });
-        $qb->insert('flz_kapazitaet_cap')->values($values)->executeStatement();
+        try {
+            $qb->insert('flz_kapazitaet_cap')->values($values)->executeStatement();
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
+            // Unique-Index (assistant_uid, day, restriction): Race zwischen findExisting und insert -> fachlicher 400 statt 503
+            throw new \InvalidArgumentException('Es existiert bereits eine Kapazität für diese Assistenz an diesem Tag mit dieser Einschränkung.', 0, $e);
+        }
         // Rückgabe normalisieren (day/created_at/updated_at als String), damit die Response serialisierbar ist
         return $this->normalize(['id' => (int)$this->db->lastInsertId('flz_kapazitaet_cap')] + $capacity);
     }
@@ -27,6 +32,17 @@ final class DbCapacityStore implements CapacityStore {
     public function get(int $id): ?array {
         $qb = $this->db->getQueryBuilder();
         $row = $qb->select('*')->from('flz_kapazitaet_cap')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchAssociative();
+        return $row === false ? null : $this->normalize($row);
+    }
+
+    public function findExisting(string $assistantUid, string $day, string $restriction): ?array {
+        $qb = $this->db->getQueryBuilder();
+        $row = $qb->select('*')->from('flz_kapazitaet_cap')
+            ->where($qb->expr()->eq('assistant_uid', $qb->createNamedParameter($assistantUid)))
+            ->andWhere($qb->expr()->eq('day', $qb->createNamedParameter(new \DateTimeImmutable($day), IQueryBuilder::PARAM_DATE_IMMUTABLE)))
+            ->andWhere($qb->expr()->eq('restriction', $qb->createNamedParameter($restriction)))
+            ->setMaxResults(1)
+            ->executeQuery()->fetchAssociative();
         return $row === false ? null : $this->normalize($row);
     }
 

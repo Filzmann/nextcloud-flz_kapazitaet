@@ -36,4 +36,4 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-17 | flz_data_protection zeigt Policy `capacity_report_retention` und abgelaufene Kapazitäten als REVIEW; Art.-15-Auskunft nennt die Retention-Frist | [ ] | |
 | KAP-18 | Admin-Settings: Büro-Gruppen speichern validiert gegen existierende Gruppen (unbekannt → 400); nur NC-Admin darf speichern/lesen (sonst 403); Frist-Formular nur als DSB sichtbar/änderbar | [ ] | |
 | KAP-19 | Menü: OrgSuite inaktiv → Eintrag „Kapazität“ (Order 87) im App-Menü; OrgSuite aktiv → Eintrag im FLZ-Suite-Bereich, nicht doppelt im App-Menü; App muss für den Nutzer aktiviert sein (ggf. einmal neu einloggen) | [ ] | |
-| KAP-20 | Default-Zugriff: frische Instanz ohne gespeicherte `office_groups` — Mitglied „Büromitarbeiterinnen“ oder „Einsatzbegleitungen“ sieht alle Kapazitäten; Admin-Leerwert schaltet Büro-Rechte ab | [ ] | |
+| KAP-20 | Default-Zugriff: frische Instanz ohne gespeicherte `office_groups` — Mitglied „Buero“ oder „EB“ (Rollen office/eb der Organisationsdefinition) sieht alle Kapazitäten; Admin-Leerwert schaltet Büro-Rechte ab | [ ] | |

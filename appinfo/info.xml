@@ -4,7 +4,7 @@
     <name>Kapazitätsmeldungen</name>
     <summary>Monatliche Kapazitätsmeldungen der Assistenzen an die Büros.</summary>
     <description>Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.</description>
-    <version>0.1.0-dev.2</version>
+    <version>0.1.0-dev.3</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>
     <namespace>FlzKapazitaet</namespace>

@@ -25,7 +25,8 @@ const fetch = async (url, options = {}) => {
     if (url.endsWith('/api/admin/retention')) return {ok: true, json: async () => ({ok: true, days: JSON.parse(options.body).days})}
     return {ok: true, json: async () => ({ok: true})}
 }
-const context = {document: {getElementById: id => nodes[id] ?? null}, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, console, Number, JSON}
+const window = {OC: {requestToken: 'synthetic-token', generateUrl: path => path}}
+const context = {window, document: {getElementById: id => nodes[id] ?? null}, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, console, Number, JSON}
 vm.runInNewContext(fs.readFileSync(fileURLToPath(new URL('../js/admin-settings.js', import.meta.url)), 'utf8'), context, {filename: fileURLToPath(new URL('../js/admin-settings.js', import.meta.url))})
 await tick(); await tick()
 assert.equal(groupsInput.value, 'buero, buero2', 'Büro-Gruppen vorbefüllt.')
