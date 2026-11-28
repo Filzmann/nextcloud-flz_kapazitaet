@@ -9,10 +9,9 @@ spl_autoload_register(static function (string $class) use ($appRoot, $workspaceR
     $prefixes = [
         'OCA\\FlzKapazitaet\\Tests\\' => $appRoot . '/tests/',
         'OCA\\FlzKapazitaet\\' => $appRoot . '/lib/',
-        'OCA\\LocalBase\\Tests\\' => $workspaceRoot . '/localbase/tests/',
+        'OCA\\LocalBase\\Tests\\' => $workspaceRoot . '/test-harness/',
         'OCA\\FlzDataProtection\\' => $workspaceRoot . '/flz_data_protection/lib/',
         'OCA\\FlzPermissionMatrix\\' => $workspaceRoot . '/flz_permission_matrix/lib/',
-        'OCA\\LocalBase\\' => $workspaceRoot . '/localbase/lib/',
         'OCA\\FlzPlaner\\PublicApi\\V1\\' => $workspaceRoot . '/flzplaner/lib/PublicApi/V1/',
     ];
     foreach ($prefixes as $prefix => $directory) {
