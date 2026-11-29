@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- CSV-Export auf Wunsch entfernt (Route, UI, Formatter und Export-Test).
+- Privacy-Projektion trennt eigene Kapazitäten von Erfassungsreferenzen; fremde Kennungen und Kapazitätsangaben fehlen, ungeprüfte eigene Notizinhalte bleiben sichtbar partial.
+- PermissionProvider bildet bestehende Fach- und Einstellungsrechte aus den aktuellen Gruppenquellen ab; Attributvertrag prüft aufgelöste PHP-Attribute.
+- Doppelte manuelle Fall-IDs eindeutig gemacht (Prüfvorschrift 1.1).
+
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
 - Assistenz-Suchfeld: Die automatische Vorgabe (eigene UID ohne Büro-Recht) verschwindet beim Klick/Fokus ins Suchfeld, damit die Freitextsuche nutzbar ist; eine bewusst per Klick/Enter übernommene oder eingetippte UID wird durch Klick nicht geleert (`uidPreset` in `js/app.js`).
 

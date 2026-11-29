@@ -34,8 +34,6 @@ OC.L10N.register(
     "Kapazitäten speichern" : "Save capacities",
     "Schließen" : "Close",
     "Erfasste Kapazitäten" : "Recorded capacities",
-    "CSV exportieren" : "Export CSV",
-    "Export enthält genau die hier sichtbaren Kapazitäten (eigene bzw. als Büro alle)." : "Export contains exactly the capacities visible here (own, or all for the office).",
     "Aktionen" : "Actions",
     "Einstellungen werden geladen …" : "Loading settings …",
     "Büro-Gruppen" : "Office groups",

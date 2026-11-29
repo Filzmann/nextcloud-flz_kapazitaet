@@ -1,13 +1,13 @@
 # Manuelle Abnahme – Kapazitätsmeldungen (flz_kapazitaet)
 
-Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen Freigabestatus.
+Version 1.1 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen Freigabestatus.
 
 ## Kopfdaten
 
 | Feld | Eintrag |
 | --- | --- |
 | App | flz_kapazitaet |
-| Version | 1.0 |
+| Version | 1.1 |
 | Umgebung | lokales DDEV (nextcloud-dev) |
 | Zeitzone | Instanz-Zeitzone aus den Nextcloud-Systemeinstellungen |
 
@@ -27,13 +27,18 @@ Version 1.0 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-10 | Kapazität mit Einschränkung `nacht` erscheint in flz_akut-Suchbogen nur an Nachtschichten (> Hälfte 00:00–06:00 Uhr), `tag` nur an Tagschichten, `frueh`/`spaet` nach Beginn vor/ab 12:00 Uhr Instanz-Zeit; Kombination `frueh,nacht` erscheint an Früh- UND Nachtschichten (ODER, Badge F+N), nicht an reinen Spätschichten | [ ] | |
 | KAP-11 | Ohne installierte flz_kapazitaet liefert der flz_akut-Suchbogen keine Kapazitäts-Badges (fail-closed, kein Fehler) | [ ] | |
 | KAP-12 | Art.-15-Auskunft (flz_data_protection) enthält die Kapazitäten der betroffenen Person | [ ] | |
-| KAP-13 | `GET /api/export.csv` liefert genau die sichtbaren Kapazitäten als CSV (Header + RFC4180-Quoting); ohne Büro nur eigene | [ ] | |
 | KAP-15 | `GET /api/users?q=…` liefert `users` (max. 20), `truncated` und `hints`; bei >20 Treffern zeigt die Vorschlagliste „… bitte Suche eingrenzen“ (nicht wählbar); mit Provider-Listener erscheinen Badges „neu seit …“/„Team …“/„DPA“, Sortierung: Neu-Einsteiger vorn, dann Team im Büro; ohne Listener keine Hints, kein Fehler | [ ] | |
 | KAP-14 | Erfassungs-Overlay: Plus-Button „+ Neue Kapazität“ oberhalb der Monatsmatrix öffnet das Dialog (showModal), Schließen/Backdrop schließt, Speichern schließt mit; Assistenz-Feld ist genau einmal oben Combobox-Suchfeld (Eingabe -> Vorschlagliste, Klick/Enter übernimmt UID, Escape schließt) und gilt für alle Zeilen; Zeilen-Spalten nur Tag/Einschränkung/Notiz; ohne Assistenz kein POST (Status-Hinweis); Mehrfachauswahl (z. B. Nacht + Früh anhaken) wird als `frueh,nacht` (kanonisch sortiert) gespeichert und in Liste/Matrix als „Früh + Nacht“ bzw. Badge F+N mit Name in der Zelle angezeigt; POST-Antwort ist JSON-serialisierbar (kein 503) | [ ] | |
-| KAP-14 | `GET /api/users?q=` liefert als Büro Treffer nach UID/Anzeigename (max. 20), ohne Büro nur den eigenen Datensatz | [ ] | |
-| KAP-15 | `PUT /api/admin/retention` ohne DSB-Gruppe → 403 und keine Änderung; als DSB 1–365 → 200, Werte außerhalb → 400 | [ ] | |
+| KAP-21 | `GET /api/users?q=` liefert als Büro Treffer nach UID/Anzeigename (max. 20), ohne Büro nur den eigenen Datensatz | [ ] | |
+| KAP-22 | `PUT /api/admin/retention` ohne DSB-Gruppe → 403 und keine Änderung; als DSB 1–365 → 200, Werte außerhalb → 400 | [ ] | |
 | KAP-16 | RetentionJob löscht nur Kapazitäten, deren Tag + Frist (Default 30) abgelaufen ist (Stichtag in Instanz-Zeitzone); Kapazität vom Vortag bleibt bei Frist 30 erhalten | [ ] | |
 | KAP-17 | flz_data_protection zeigt Policy `capacity_report_retention` und abgelaufene Kapazitäten als REVIEW; Art.-15-Auskunft nennt die Retention-Frist | [ ] | |
 | KAP-18 | Admin-Settings: Büro-Gruppen speichern validiert gegen existierende Gruppen (unbekannt → 400); nur NC-Admin darf speichern/lesen (sonst 403); Frist-Formular nur als DSB sichtbar/änderbar | [ ] | |
 | KAP-19 | Menü: OrgSuite inaktiv → Eintrag „Kapazität“ (Order 87) im App-Menü; OrgSuite aktiv → Eintrag im FLZ-Suite-Bereich, nicht doppelt im App-Menü; App muss für den Nutzer aktiviert sein (ggf. einmal neu einloggen) | [ ] | |
 | KAP-20 | Default-Zugriff: frische Instanz ohne gespeicherte `office_groups` — Mitglied „Buero“ oder „EB“ (Rollen office/eb der Organisationsdefinition) sieht alle Kapazitäten; Admin-Leerwert schaltet Büro-Rechte ab | [ ] | |
+
+| KAP-23 | Ersteller einer fremden Kapazität erhält in der Art.-15-Auskunft nur den eigenen Erfassungsbezug; fremde UID, Tag, Einschränkung und Notiz fehlen. Eigene Kapazitäten enthalten keine fremde Erstellerkennung; zurückgehaltene eigene Notizinhalte erscheinen als partial mit Prüfhinweis | [ ] | |
+| KAP-24 | Oberfläche bietet keinen CSV-Export an; alter Exportpfad ist nicht mehr registriert | [ ] | |
+| KAP-25 | Berechtigungsmatrix zeigt eigene Kapazitätsrechte, konfigurierte Bürorechte, DSB-Retention und technische Admin-Einstellungen; bei leeren Bürogruppen keine Fremdzugriffsregel und kein fachlicher Admin-Vollzugriff | [ ] | |
+
+Änderung 1.1: CSV-Fall KAP-13 entfällt; die jeweils zweite Vergabe von KAP-14/KAP-15 wurde zu KAP-21/KAP-22 korrigiert.

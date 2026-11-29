@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+namespace OCP\AppFramework {
+    class Controller {}
+}
+
 namespace {
 
 $root = dirname(__DIR__, 2);
@@ -26,13 +30,12 @@ foreach ($routes as $route) {
     $controllerName = str_replace(' ', '', ucwords(str_replace('_', ' ', $controllerName))) . 'Controller'; // Nextcloud-Mapping: admin_settings -> AdminSettingsController
     $method = lcfirst(str_replace('_', '', ucwords($method, '_'))); // create_bulk -> createBulk
     if (!isset($controllers[$controllerName])) $fail("Controller fehlt für Route $name.");
-    $source = $controllers[$controllerName]['source'];
-    // Methoden-Block mit Attributen extrahieren
-    if (!preg_match('/((?:\s*#\[[^\]]*\])*)\s*public function ' . preg_quote($method, '/') . '\s*\(/s', $source, $m)) $fail("Methode $name nicht gefunden.");
-    $attributes = $m[1];
-    if (!str_contains($attributes, 'NoAdminRequired')) $fail("$name ($verb) braucht NoAdminRequired.");
-    if ($verb !== 'GET' && str_contains($attributes, 'NoCSRFRequired')) $fail("Schreibende Route $name ($verb) darf nicht NoCSRFRequired haben.");
-    if ($verb === 'GET' && !str_contains($attributes, 'NoCSRFRequired')) $fail("GET-Route $name braucht NoCSRFRequired (lesend, kein CSRF-Schutz nötig).");
+    $reflection = new ReflectionMethod($controllers[$controllerName]['class'], $method);
+    $attributes = array_map(static fn(ReflectionAttribute $attribute): string => $attribute->getName(), $reflection->getAttributes());
+    if (!in_array(OCP\AppFramework\Http\Attribute\NoAdminRequired::class, $attributes, true)) $fail("$name ($verb) braucht aufgelöstes NoAdminRequired.");
+    $hasCsrfExemption = in_array(OCP\AppFramework\Http\Attribute\NoCSRFRequired::class, $attributes, true);
+    if ($verb !== 'GET' && $hasCsrfExemption) $fail("Schreibende Route $name ($verb) darf nicht NoCSRFRequired haben.");
+    if ($verb === 'GET' && !$hasCsrfExemption) $fail("GET-Route $name braucht aufgelöstes NoCSRFRequired.");
 }
 
 // Info.xml-Vertrag
