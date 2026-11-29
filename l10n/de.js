@@ -1,6 +1,8 @@
 OC.L10N.register(
     "flz_kapazitaet",
     {
+  "CSV exportieren": "CSV exportieren",
+  "Export enthält genau die hier sichtbaren Kapazitäten (eigene bzw. als Büro alle).": "Export enthält genau die hier sichtbaren Kapazitäten (eigene bzw. als Büro alle).",
   "(früh oder Nacht). Der Name der Assistenz steht direkt in der Zelle, eine Spalte genügt für alle Assistenzen. Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).": "(früh oder Nacht). Der Name der Assistenz steht direkt in der Zelle, eine Spalte genügt für alle Assistenzen. Klick auf ein Badge löscht die jeweilige Kapazität (nur eigene oder als Büro).",
   "Aktionen": "Aktionen",
   "Alle Assistenzen": "Alle Assistenzen",
