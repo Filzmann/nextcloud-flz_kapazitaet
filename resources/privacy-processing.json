@@ -100,16 +100,15 @@
         }
       },
       "exports_and_reports": {
-        "article_15_relevance": "App-eigener PersonalDataProvider projiziert explizite UID-Bezüge.",
+        "article_15_relevance": "App-eigener PersonalDataProvider projiziert eigene Kapazitäten und eigene Erfassungsreferenzen. Fremde Kennungen und fremde Kapazitätsangaben fehlen. Freitextnotizen werden bis zur gesonderten Drittpersonenprüfung zurückgehalten; betroffene Ausgaben bleiben sichtbar partial.",
         "other_outputs": [
           "Monatsmatrix in der App-Oberfläche",
-          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)",
-          "CSV-Export der sichtbaren Kapazitäten (gleiche Scoping-Regel wie die Oberfläche; Notiz-Feld included, Zweckbindung bleibt)"
+          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)"
         ],
         "minimization": "Keine Telefonnummern, Diagnosen, Scores oder Rankings."
       },
       "data_subject_rights": {
-        "article_15": "App-eigener PersonalDataProvider.",
+        "article_15": "App-eigener PersonalDataProvider projiziert eigene Kapazitäten und eigene Erfassungsreferenzen. Fremde Kennungen und fremde Kapazitätsangaben fehlen. Freitextnotizen werden bis zur gesonderten Drittpersonenprüfung zurückgehalten; betroffene Ausgaben bleiben sichtbar partial.",
         "rectification": "Eigene Kapazitäten können berichtigt/gelöscht werden; Büros für alle.",
         "restriction": {
           "status": "PRIVACY-DECISION-REQUIRED",

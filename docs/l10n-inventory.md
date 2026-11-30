@@ -10,7 +10,7 @@ Fallback `de-DE`.
 ## Unveränderte Maschinenverträge
 
 - App-ID, Routen, DOM-IDs, CSS-Klassen, Badge-Buchstaben (•/F/S/T/N), Schicht-IDs
-  (`frueh`/`spaet`/`tag`/`nacht`), CSV-Header und interne Schlüssel bleiben
+  (`frueh`/`spaet`/`tag`/`nacht`), interne Schlüssel bleiben
   sprachunabhängig. Gruppen-IDs und Default-Gruppennamen sind Konfiguration.
 - Datumsformatierung clientseitig über die erkannte Nextcloud-Locale
   (`OC.getLocale()`), Zeitzone bleibt die Instanz-Zeitzone.

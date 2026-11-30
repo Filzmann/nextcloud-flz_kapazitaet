@@ -6,7 +6,6 @@ namespace OCA\FlzKapazitaet\Controller;
 
 use OCA\FlzKapazitaet\AppInfo\Application;
 use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
-use OCA\FlzKapazitaet\Domain\CsvExport;
 use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Service\AccessService;
 use OCA\FlzKapazitaet\Service\AssistantContextService;
@@ -14,15 +13,16 @@ use OCA\FlzKapazitaet\Service\RetentionSettingsService;
 use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
-use OCP\AppFramework\Http\Response;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 
-final class CapacityController extends Controller {
+final class CapacityController extends Controller
+{
     public function __construct(
         IRequest $request,
         private AccessService $access,
@@ -35,10 +35,14 @@ final class CapacityController extends Controller {
         private RetentionSettingsService $retention,
         private LoggerInterface $logger,
         private IL10N $l10n,
-    ) { parent::__construct(Application::APP_ID, $request); }
+    )
+    {
+        parent::__construct(Application::APP_ID, $request);
+    }
 
     #[NoAdminRequired, NoCSRFRequired]
-    public function state(): DataResponse {
+    public function state(): DataResponse
+    {
         return $this->respond(function (): array {
             $uid = $this->access->currentUid();
             $office = $this->access->isOffice();
@@ -62,7 +66,8 @@ final class CapacityController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function create(string $assistantUid, string $day, string $restriction = '', string $note = ''): DataResponse {
+    public function create(string $assistantUid, string $day, string $restriction = '', string $note = ''): DataResponse
+    {
         return $this->respond(function () use ($assistantUid, $day, $restriction, $note): array {
             $this->access->assertCanWrite($assistantUid);
             $this->assertUserExists($assistantUid);
@@ -71,7 +76,8 @@ final class CapacityController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function createBulk(string $capacitiesJson): DataResponse {
+    public function createBulk(string $capacitiesJson): DataResponse
+    {
         return $this->respond(function () use ($capacitiesJson): array {
             $entries = json_decode($capacitiesJson, true);
             if (!is_array($entries) || !array_is_list($entries)) throw new \InvalidArgumentException('Die Kapazitäten müssen als Liste übermittelt werden.');
@@ -86,7 +92,8 @@ final class CapacityController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function setRetention(int $days): DataResponse {
+    public function setRetention(int $days): DataResponse
+    {
         return $this->respond(function () use ($days): array {
             // Nur Datenschutzbeauftragte (native Gruppe), serverseitig geprüft
             return ['days' => $this->retention->save($days)];
@@ -94,7 +101,8 @@ final class CapacityController extends Controller {
     }
 
     #[NoAdminRequired, NoCSRFRequired]
-    public function users(string $q = ''): DataResponse {
+    public function users(string $q = ''): DataResponse
+    {
         return $this->respond(function () use ($q): array {
             // Deny by default: nur Büros dürfen beliebige Nutzer suchen (UserSearchService)
             $result = $this->userSearch->search($q);
@@ -107,38 +115,28 @@ final class CapacityController extends Controller {
         });
     }
 
-    #[NoAdminRequired, NoCSRFRequired]
-    public function exportCsv(): Response {
-        $uid = $this->access->currentUid();
-        // Gleiche Sichtbarkeit wie /api/state: eigene Kapazitäten bzw. als Büro alle
-        $rows = $this->access->isOffice() ? $this->store->listAll() : $this->store->listForUids([$uid]);
-        $response = new Response();
-        $response->setHeaders([
-            'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="kapazitaeten.csv"',
-        ]);
-        $response->setBody(CsvExport::capacities($rows));
-        return $response;
-    }
-
     #[NoAdminRequired]
-    public function delete(int $id): DataResponse {
+    public function delete(int $id): DataResponse
+    {
         return $this->respond(function () use ($id): array {
             $this->workflow->delete($id, $this->access->currentUid(), $this->access->isOffice());
             return ['deleted' => $id];
         });
     }
 
-    private function assertUserExists(string $assistantUid): void {
+    private function assertUserExists(string $assistantUid): void
+    {
         if (!$this->userManager->userExists($assistantUid)) throw new \InvalidArgumentException('Unbekannte Assistenz-UID.');
     }
 
-    private function timezone(): string {
+    private function timezone(): string
+    {
         $tz = $this->systemConfig->getSystemValueString('timezone', 'UTC');
         return $tz === '' ? 'UTC' : $tz;
     }
 
-    private function respond(callable $callback): DataResponse {
+    private function respond(callable $callback): DataResponse
+    {
         try {
             return new DataResponse(['ok' => true] + $callback());
         } catch (\InvalidArgumentException $e) {

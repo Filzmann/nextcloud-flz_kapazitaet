@@ -227,8 +227,6 @@
             }
         })
     }
-    const csvLink = document.getElementById('flz-kap-csv')
-    if (csvLink) csvLink.href = url('/api/export.csv')
     document.getElementById('flz-kap-save').addEventListener('click', () => { saveBulk().catch(error => { status.textContent = error.message }) })
     // Erfassungs-Overlay: Plus-Button oberhalb der Tabelle öffnet es, Schließen/Backdrop-Klick schließen es
     const openBulkButton = document.getElementById('flz-kap-open-bulk')

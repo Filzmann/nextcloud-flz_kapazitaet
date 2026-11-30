@@ -218,8 +218,8 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.equal(calls.filter(c => c.options.method === 'DELETE').length, 0, 'Deaktivierter Badge löst kein DELETE aus.')
 }
 
-// CSV-Export-Link zeigt auf den Export-Endpunkt
-assert.equal(elements['flz-kap-csv'].href, '/apps/flz_kapazitaet/api/export.csv', 'CSV-Link gesetzt.')
+// Ein ehemaliges Exportelement erhält keinen Download-Link.
+assert.equal(elements['flz-kap-csv'].href, undefined, 'Kein CSV-Export wird angeboten.')
 // Assistenz-Suchfeld (Combobox, einmalig im Overlay): input -> debounced GET /api/users -> eine Vorschlagliste
 {
     calls.length = 0
