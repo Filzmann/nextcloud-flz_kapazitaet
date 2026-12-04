@@ -35,4 +35,5 @@ Nextcloud-App `flz_kapazitaet`: Assistentinnen melden ihre freien Kapazitäten (
 - `docs/architecture.md`: fachliche und technische Architektur, Daten- und Integrationsgrenzen.
 - [Lokalisierungsinventar](docs/l10n-inventory.md)
 - `docs/manual-acceptance.md`: manuelle Prüfvorschrift.
+- `docs/manual/HANDBUCH.md`: Handbuch für Anwenderinnen/Anwender und Administratorinnen/Administratoren (PDF beim Release).
 - `resources/privacy-processing.json`: kanonischer Processing-Katalog (technischer Vertrag).

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Runtime-Test `tests/runtime-behavior.mjs` datumunabhaengig gemacht: Die Monatsansicht wird deterministisch auf den Fixtur-Monat (November 2026) gestellt, statt implizit den aktuellen Monat zu erwarten (schlug ab 2026-12-01 fehl).
 - CSV-Export auf Wunsch entfernt (Route, UI, Formatter und Export-Test).
 - Privacy-Projektion trennt eigene Kapazitäten von Erfassungsreferenzen; fremde Kennungen und Kapazitätsangaben fehlen, ungeprüfte eigene Notizinhalte bleiben sichtbar partial.
 - PermissionProvider bildet bestehende Fach- und Einstellungsrechte aus den aktuellen Gruppenquellen ab; Attributvertrag prüft aufgelöste PHP-Attribute.
