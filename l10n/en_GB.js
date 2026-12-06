@@ -2,8 +2,9 @@ OC.L10N.register(
     "flz_kapazitaet",
     {
     "Kapazitätsmeldungen" : "Capacity reports",
-    "Monatliche Kapazitätsmeldungen der Assistenzen an die Büros." : "Monthly capacity reports from assistants to the offices.",
-    "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit." : "Records on which days assistants could still work in the current or coming month (all shifts or restricted to early/late/day/night) and provides matching capacities to the acute shift mediation.",
+    "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL)." : "Records on which days assistants could still work in the current or coming month (all shifts or restricted to early/late/day/night) and provides matching capacities to the acute shift mediation.\n\nAll data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL).",
+    "Filzmann Kapazitätsmeldungen" : "Filzmann Capacity reports",
+    "Kapazitätsmeldungen: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server" : "Capacity reports: GDPR-compliant, self-hosted on your own Nextcloud server",
     "Daten werden geladen …" : "Loading data …",
     "Monatsübersicht" : "Monthly overview",
     "Monats-Navigation" : "Month navigation",
