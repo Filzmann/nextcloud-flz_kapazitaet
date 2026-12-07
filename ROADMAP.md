@@ -13,8 +13,8 @@
 
 - Aufgabe: Re-Evaluierung des früher entfernten CSV-/maschinenlesbaren Exports (Commit `ad5eefc`); Art. 20 DSGVO / EU Data Act ab 12.09.2027 erhöhen den Portabilitätsdruck — die Entscheidung (Wiedereinbau oder bewusster Verzicht) dokumentieren.
 - Begründung: `docs/market-analysis/produkte/flz_kapazitaet.md` stuft Portabilität/Export aktuell als „nein" ein (CSV-Export in `ad5eefc` entfernt) und empfiehlt, Export/Portabilität angesichts Art. 20 DSGVO / Data Act Art. 25 zu klären (`docs/market-analysis/recherche/marktgroessen-de-eu.md` Q54).
-- Status: offen
-- Gate: Freigabe Simon
+- Status: entschieden 2026-12-07 (Simon): **Wiedereinbau** — maschinenlesbarer Eigenexport per `GET /api/export/{json|csv}` (alle eigenen Kapazitätsmeldungen, serverseitig auf die angemeldete UID begrenzt) ist umgesetzt (additiv, TDD `tests/Domain/CapacityWorkflowExportTest.php`, l10n, privacy-processing.json, HANDBUCH). Art. 20 DSGVO / Data Act sind damit abgedeckt.
+- Gate: Freigabe Simon (erteilt 2026-12-07)
 
 ### MKT-KAP-02 – Produkt-Bundles `flz-product-flz_kapazitaet-*` aktivieren
 

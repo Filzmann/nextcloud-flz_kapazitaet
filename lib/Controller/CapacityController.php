@@ -14,6 +14,7 @@ use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
@@ -133,6 +134,32 @@ final class CapacityController extends Controller
     {
         $tz = $this->systemConfig->getSystemValueString('timezone', 'UTC');
         return $tz === '' ? 'UTC' : $tz;
+    }
+
+    /**
+     * Export „Meine Kapazitätsmeldungen" (Art. 20 DSGVO / EU Data Act): nur eigene
+     * Einträge der angemeldeten UID als JSON- oder CSV-Download.
+     */
+    #[NoAdminRequired, NoCSRFRequired]
+    public function export(string $format): DataDownloadResponse|DataResponse
+    {
+        try {
+            $uid = $this->access->currentUid();
+        } catch (\DomainException) {
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t('Nicht angemeldet.')], 403);
+        }
+
+        try {
+            $export = $this->workflow->export($uid, $format);
+
+            return new DataDownloadResponse($export['content'], $export['filename'], $export['content_type']);
+        } catch (\InvalidArgumentException $e) {
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t($e->getMessage())], 400);
+        } catch (\Throwable $e) {
+            $this->logger->error('flz_kapazitaet export failed: ' . $e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
+
+            return new DataResponse(['ok' => false, 'error' => $this->l10n->t('Der Export konnte nicht erstellt werden.')], 503);
+        }
     }
 
     private function respond(callable $callback): DataResponse

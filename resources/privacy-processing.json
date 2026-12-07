@@ -103,7 +103,8 @@
         "article_15_relevance": "App-eigener PersonalDataProvider projiziert eigene Kapazitäten und eigene Erfassungsreferenzen. Fremde Kennungen und fremde Kapazitätsangaben fehlen. Freitextnotizen werden bis zur gesonderten Drittpersonenprüfung zurückgehalten; betroffene Ausgaben bleiben sichtbar partial.",
         "other_outputs": [
           "Monatsmatrix in der App-Oberfläche",
-          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)"
+          "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)",
+          "Maschinenlesbarer Eigenexport aller eigenen Kapazitätsmeldungen als JSON/CSV über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
         ],
         "minimization": "Keine Telefonnummern, Diagnosen, Scores oder Rankings."
       },
