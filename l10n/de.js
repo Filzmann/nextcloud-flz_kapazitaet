@@ -31,7 +31,9 @@ OC.L10N.register(
   "Einstellungen sind vorübergehend nicht verfügbar.": "Einstellungen sind vorübergehend nicht verfügbar.",
   "Einstellungen werden geladen …": "Einstellungen werden geladen …",
   "Entfernen": "Entfernen",
-  "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.": "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.",
+  "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).": "Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).",
+  "Filzmann Kapazitätsmeldungen": "Filzmann Kapazitätsmeldungen",
+  "Kapazitätsmeldungen: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server": "Kapazitätsmeldungen: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server",
   "Erfasste Kapazitäten": "Erfasste Kapazitäten",
   "Erfasste Kapazitäten pro Tag (Name der Assistenz in der Zelle)": "Erfasste Kapazitäten pro Tag (Name der Assistenz in der Zelle)",
   "Es existiert bereits eine Kapazität für diese Assistenz an diesem Tag mit dieser Einschränkung.": "Es existiert bereits eine Kapazität für diese Assistenz an diesem Tag mit dieser Einschränkung.",
@@ -56,7 +58,6 @@ OC.L10N.register(
   "Leer = niemand hat Büro-Rechte (deny by default); dann darf jede Person nur ihre eigenen Kapazitäten pflegen.": "Leer = niemand hat Büro-Rechte (deny by default); dann darf jede Person nur ihre eigenen Kapazitäten pflegen.",
   "Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen: Assistenz einmal oben über das Suchfeld wählen, darunter beliebig viele Zeilen (Tag, Einschränkung, Notiz) mit „+ Zeile hinzufügen“. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).": "Mehrere Kapazitäten für eine Assistenz gleichzeitig anlegen: Assistenz einmal oben über das Suchfeld wählen, darunter beliebig viele Zeilen (Tag, Einschränkung, Notiz) mit „+ Zeile hinzufügen“. Keine Einschränkung angehakt bedeutet: alle Schichten an dem Tag sind anfragbar. Mehrfachauswahl (z. B. Nacht + Früh) ist möglich — die Kapazität gilt dann für alle angehakten Arten (ODER).",
   "Monat": "Monat",
-  "Monatliche Kapazitätsmeldungen der Assistenzen an die Büros.": "Monatliche Kapazitätsmeldungen der Assistenzen an die Büros.",
   "Monats-Navigation": "Monats-Navigation",
   "Monatsübersicht": "Monatsübersicht",
   "Nacht": "Nacht",
@@ -96,6 +97,6 @@ OC.L10N.register(
   "früh,": "früh,",
   "neu seit {date}": "neu seit {date}",
   "spät,": "spät,",
-  "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen",
+  "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen"
 }
 );
