@@ -87,17 +87,7 @@
           "responsible_party": "kundenlokaler IT-Betrieb",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Wiederhergestellte Kapazitätsmeldungen",
-          "planned_processing": "Erneute Fristprüfung",
-          "missing_decision": "Getesteter Wiederanlauf nach Restore",
-          "reason": "Restorezustand ist für die App nicht zuverlässig erkennbar.",
-          "technical_impact": "Keine automatische Löschung in v1.",
-          "privacy_preserving_alternative": "Manuelle Prüfung nach Restore.",
-          "responsible_party": "Datenschutzbeauftragte und IT-Betrieb",
-          "blocking": false
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "App-eigener PersonalDataProvider projiziert eigene Kapazitäten und eigene Erfassungsreferenzen. Fremde Kennungen und fremde Kapazitätsangaben fehlen. Freitextnotizen werden bis zur gesonderten Drittpersonenprüfung zurückgehalten; betroffene Ausgaben bleiben sichtbar partial.",
