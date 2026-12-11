@@ -101,17 +101,7 @@
       "data_subject_rights": {
         "article_15": "App-eigener PersonalDataProvider projiziert eigene Kapazitäten und eigene Erfassungsreferenzen. Fremde Kennungen und fremde Kapazitätsangaben fehlen. Freitextnotizen werden bis zur gesonderten Drittpersonenprüfung zurückgehalten; betroffene Ausgaben bleiben sichtbar partial.",
         "rectification": "Eigene Kapazitäten können berichtigt/gelöscht werden; Büros für alle.",
-        "restriction": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Strittige Kapazitätsmeldungen",
-          "planned_processing": "Nutzungseinschränkung",
-          "missing_decision": "Kein Sperrgrund vorgesehen.",
-          "reason": "Keine automatische Löschung in v1.",
-          "technical_impact": "Kein Hold-Mechanismus.",
-          "privacy_preserving_alternative": "Löschung auf Antrag.",
-          "responsible_party": "kundenlokal",
-          "blocking": false
-        },
+        "restriction": "Nicht einschlägig: Für die Auswertung ist kein Sperrgrund vorgesehen.",
         "erasure_or_anonymization": "Vollständige Löschung des Eintrags auf Antrag."
       },
       "international_transfers": "Die App übermittelt selbst keine Daten an Drittländer.",
