@@ -62,7 +62,6 @@
     "Monatsübersicht": "Monatsübersicht",
     "Nacht": "Nacht",
     "Nacht,": "Nacht,",
-    "Native Nextcloud-Gruppen (kommagetrennt), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud-Gruppen (kommagetrennt), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:",
     "Neue Kapazität": "Neue Kapazität",
     "Nicht angemeldet.": "Nicht angemeldet.",
     "Notiz": "Notiz",
@@ -98,6 +97,9 @@
     "früh,": "früh,",
     "neu seit {date}": "neu seit {date}",
     "spät,": "spät,",
-    "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen"
+    "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen",
+    "Büro-Gruppen auswählen": "Büro-Gruppen auswählen",
+    "Gruppe fehlt in Nextcloud": "Gruppe fehlt in Nextcloud",
+    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:"
   }
 }

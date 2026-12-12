@@ -60,7 +60,6 @@
     "Monatsübersicht": "Monthly overview",
     "Nacht": "Night",
     "Nacht,": "night,",
-    "Native Nextcloud-Gruppen (kommagetrennt), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud groups (comma-separated) whose members may see and edit all capacities. Default without saved configuration:",
     "Neue Kapazität": "New capacity",
     "Nicht angemeldet.": "Not logged in.",
     "Notiz": "Note",
@@ -96,6 +95,9 @@
     "früh,": "early,",
     "neu seit {date}": "new since {date}",
     "spät,": "late,",
-    "… weitere Treffer — bitte Suche eingrenzen": "… more results — please narrow your search"
+    "… weitere Treffer — bitte Suche eingrenzen": "… more results — please narrow your search",
+    "Büro-Gruppen auswählen": "Select office groups",
+    "Gruppe fehlt in Nextcloud": "Group missing in Nextcloud",
+    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud groups (multiple selection) whose members may see and edit all capacities. Default without saved configuration:"
   }
 }
