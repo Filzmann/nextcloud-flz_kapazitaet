@@ -41,6 +41,7 @@ final class Application extends App implements IBootstrap
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerCapability(\OCA\FlzKapazitaet\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, KapazitaetPermissionProviderListener::class);
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);
         $context->registerServiceAlias(KapazitaetPrivacySource::class, NextcloudKapazitaetPrivacySource::class);
