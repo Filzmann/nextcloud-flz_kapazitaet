@@ -7,9 +7,13 @@ style('flz_kapazitaet', 'app');
   <p id="flz-kapazitaet-admin-status" role="status"><?php p($l->t('Einstellungen werden geladen …')); ?></p>
   <form id="flz-kap-office-groups-form">
     <h3><?php p($l->t('Büro-Gruppen')); ?></h3>
-    <p><?php p($l->t('Native Nextcloud-Gruppen (kommagetrennt), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:')); ?> <strong>Buero, EB</strong>. <?php p($l->t('Leer = niemand hat Büro-Rechte (deny by default); dann darf jede Person nur ihre eigenen Kapazitäten pflegen.')); ?></p>
-    <label for="flz-kap-office-groups"><?php p($l->t('Gruppen-IDs')); ?></label>
-    <input type="text" id="flz-kap-office-groups" name="officeGroups" placeholder="Buero, EB" autocomplete="off">
+    <p><?php p($l->t('Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:')); ?> <strong>Buero, EB</strong>. <?php p($l->t('Leer = niemand hat Büro-Rechte (deny by default); dann darf jede Person nur ihre eigenen Kapazitäten pflegen.')); ?></p>
+    <label for="flz-kap-office-groups"><?php p($l->t('Büro-Gruppen auswählen')); ?></label>
+    <select id="flz-kap-office-groups" name="officeGroups" multiple size="8">
+      <?php foreach (($groupOptions ?? []) as $option): ?>
+        <option value="<?php p((string)$option['groupId']); ?>"<?php if (empty($option['exists'])): ?> disabled<?php endif; ?>><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud')); ?>)<?php endif; ?></option>
+      <?php endforeach; ?>
+    </select>
     <div class="button-row"><button type="submit"><?php p($l->t('Büro-Gruppen speichern')); ?></button></div>
   </form>
   <form id="flz-kap-retention-form">

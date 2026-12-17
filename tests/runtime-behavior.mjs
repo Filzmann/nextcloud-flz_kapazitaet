@@ -91,6 +91,12 @@ const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
 vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
 await tick(); await tick(); await tick()
 
+// Fixtur-Eintraege liegen im November 2026, die App startet aber im aktuellen Monat;
+// Monatsansicht deterministisch auf den Fixtur-Monat stellen, damit der Test datumunabhaengig bleibt
+elements['flz-kap-month'].value = '2026-11'
+elements['flz-kap-month'].dispatch('change', {target: elements['flz-kap-month']})
+await tick()
+
 // Initiales Rendern
 assert.equal(elements['flz-kap-bulk-rows'].rows.length, 3, 'Bulk-Formular startet mit 3 Zeilen.')
 assert.match(elements['flz-kapazitaet-status'].textContent, /Büro-Ansicht/, 'Statustext nach Laden.')

@@ -9,7 +9,7 @@ diese Datei, `.agents/skills/work-in-nextcloud-app/SKILL.md`, bei
 Verhaltensänderungen zusätzlich `.agents/skills/test-driven-change/SKILL.md`,
 und `git status --short` vollständig zu lesen.
 
-Die App ist Kategorie A ohne gemeinsame Laufzeitabhängigkeit (ADR 0001): kein LocalBase, keine flz_organization-Abhängigkeit — neue Apps dürfen LocalBase nicht nutzen (Umstellung auf flz_shared/flz_organization). Menü-Verankerung daher bewusst lokal und OCP-only: `StandaloneNavigationListener` (LoadAdditionalEntriesEvent) trägt den Eintrag „Kapazität“ ein, solange OrgSuite nicht aktiv ist; mit aktiver OrgSuite erscheint die App im FLZ-Suite-Bereich (Eintrag in orgsuite `SuiteTargetCatalog::FLZ_EXTRA_TARGETS`). Die App gehört zur Org-Suite (FLZ), nicht zu BR. Keine statische `<navigations>`-Deklaration in `info.xml`. Fachliche Cross-App-Verträge sind ausschließlich die öffentlichen, versionierten Event-Verträge in `PublicApi\V1`: `CapacityQueryEvent` (read-only, Konsument z. B. flz_akut, fail-closed per `class_exists`) und `AssistantContextQueryEvent` (Konsument ist flz_kapazitaet selbst für Kontext-Hinweise in der Vorschlagsanzeige — Einstiegsdatum/DPA/Team; Provider z. B. flzrecruitment oder ein geplantes DPA-Modul liefern fail-closed, ohne Listener bleiben die Hints leer). Ohne installierte App bzw. ohne Listener bleibt das jeweilige Ergebnis leer und erteilt keine Rechte. Direkte Fremdtabellen-, private AppConfig-, interne Klassen-, Controller-, Asset- oder Dateipfadzugriffe anderer Apps sind verboten.
+Die App ist Kategorie A ohne gemeinsame Laufzeitabhängigkeit (ADR 0001): kein LocalBase, keine flz_organization-Abhängigkeit — neue Apps dürfen LocalBase nicht nutzen (Umstellung auf flz_shared/flz_organization). Menü-Verankerung daher bewusst lokal und OCP-only: `StandaloneNavigationListener` (LoadAdditionalEntriesEvent) trägt den Eintrag „Kapazität“ ein, solange OrgSuite nicht aktiv ist; mit aktiver OrgSuite erscheint die App im FLZ-Suite-Bereich über die app-lokale ProductFamily-V1-Deklaration (`lib/ProductFamily/ProductFamily.php` + `ProductFamilyCapability`). Die App gehört zur Org-Suite (FLZ), nicht zu BR. Keine statische `<navigations>`-Deklaration in `info.xml`. Fachliche Cross-App-Verträge sind ausschließlich die öffentlichen, versionierten Event-Verträge in `PublicApi\V1`: `CapacityQueryEvent` (read-only, Konsument z. B. flz_akut, fail-closed per `class_exists`) und `AssistantContextQueryEvent` (Konsument ist flz_kapazitaet selbst für Kontext-Hinweise in der Vorschlagsanzeige — Einstiegsdatum/DPA/Team; Provider z. B. flzrecruitment oder ein geplantes DPA-Modul liefern fail-closed, ohne Listener bleiben die Hints leer). Ohne installierte App bzw. ohne Listener bleibt das jeweilige Ergebnis leer und erteilt keine Rechte. Direkte Fremdtabellen-, private AppConfig-, interne Klassen-, Controller-, Asset- oder Dateipfadzugriffe anderer Apps sind verboten.
 
 ## Fach- und Sicherheitsvertrag
 
@@ -36,6 +36,19 @@ Schnelle PHP-Suite: `php tests/run.php`. JavaScript-Suite: `node tests/run-js.mj
 - `AGENTS.md`: verbindliche Arbeits-, Sicherheits-, Architektur- und Prüfregeln.
 
 <!-- APP-AGENTS-GOVERNANCE:START -->
+## Bedienungsbeständigkeit
+
+„Was funktioniert, darf bleiben“ (verbindlich ab 2026-12-04): Bewährte
+Navigation, Bezeichnungen, Position und Reihenfolge häufig benutzter
+Bedienelemente, Symbole, semantische Farben, Standardwerte und Interaktionen
+bleiben erhalten; sichtbare Änderungen brauchen einen konkreten Nutzen und
+erfolgen als kleinste wirksame Änderung. Die vollständige Regel steht im
+lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and accessibility
+contract“). Das Release-Gate „Bedienungsregression“ ist in
+`docs/manual-acceptance.md` verankert; wesentliche geplante Änderungen am
+erlernten Bedienablauf benötigen vor regulärer Umsetzung bzw. Veröffentlichung
+die explizite Freigabe durch Simon.
+
 ## Parent-Governance-Vertrag: 2
 
 - Die für dieses Subrepository anwendbaren Regeln des Parent-Workspaces sind

@@ -18,10 +18,16 @@
         return data
     }
 
+    function applyGroupsSelection(groups) {
+        if (!groupsInput || !groupsInput.options) return
+        const selected = new Set(groups || [])
+        for (const option of groupsInput.options) option.selected = selected.has(option.value)
+    }
+
     async function load() {
         try {
             const data = await api('/api/admin/settings')
-            if (groupsInput) groupsInput.value = (data.officeGroups || []).join(', ')
+            applyGroupsSelection(data.officeGroups)
             if (retentionInput) retentionInput.value = String(data.retentionDays ?? 30)
             if (retentionForm) retentionForm.classList.toggle('hidden-visually', !data.isDpo)
             if (status) status.textContent = data.isDpo ? translate('flz_kapazitaet', 'Einstellungen geladen.') : translate('flz_kapazitaet', 'Einstellungen geladen (Frist änderbar nur als Datenschutzbeauftragte).')
@@ -31,8 +37,9 @@
     if (groupsForm) groupsForm.addEventListener('submit', async event => {
         event.preventDefault()
         try {
-            const data = await api('/api/admin/office-groups', {method: 'PUT', body: JSON.stringify({groups: groupsInput ? groupsInput.value : ''})})
-            if (groupsInput) groupsInput.value = (data.officeGroups || []).join(', ')
+            const selected = groupsInput ? Array.from(groupsInput.selectedOptions || []).map(option => option.value) : []
+            const data = await api('/api/admin/office-groups', {method: 'PUT', body: JSON.stringify({groups: selected.join(',')})})
+            applyGroupsSelection(data.officeGroups)
             if (status) status.textContent = translate('flz_kapazitaet', 'Büro-Gruppen gespeichert.')
         } catch (error) { if (status) status.textContent = error.message }
     })
