@@ -13,6 +13,8 @@ use InvalidArgumentException;
  * der Organisation, DPA-Mitgliedschaft aus dem geplanten DPA-Modul).
  */
 final class AssistantContext {
+    public const CONTRACT_VERSION = Contract::VERSION;
+
     public function __construct(
         private string $employeeUid,
         private ?string $entryDate = null,
@@ -24,6 +26,7 @@ final class AssistantContext {
         $this->team = $team === null ? null : trim($team);
     }
 
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
     public function employeeUid(): string { return $this->employeeUid; }
     public function entryDate(): ?string { return $this->entryDate; }
     public function dpa(): bool { return $this->dpa; }

@@ -10,6 +10,21 @@ then dispatch the event. A missing, disabled, or incompatible provider must be
 handled as an empty result without a fatal error and without any fallback to
 private app state, foreign tables, or internal classes.
 
+## Versionshandshake (FR-02)
+
+`OCA\FlzKapazitaet\PublicApi\V1\Contract` is the central handshake class of
+this public V1 boundary: `Contract::APP_ID === 'flz_kapazitaet'`,
+`Contract::VERSION === '1.0'`, and `Contract::supports($requestedVersion)`
+returns `true` only for exactly `1.0`. Consumers check activation, then
+`class_exists(Contract::class)`, then `Contract::supports('1.0')` and treat
+any other outcome fail-closed (empty result — never rights, never fallback
+data). The public value objects (`CapacityInterval`, `AssistantContext`)
+expose `CONTRACT_VERSION = Contract::VERSION` and `contractVersion()`, so the
+per-object version always matches the app-level handshake. Contract test:
+`tests/Contract/PublicApiV1ContractTest.php` (handshake, fail-closed event
+semantics without listener, filtering of unrequested UIDs/days, and
+`InvalidArgumentException` on manipulated values).
+
 ## Capacity query
 
 `CapacityQueryEvent` asks activated providers synchronously for capacity
