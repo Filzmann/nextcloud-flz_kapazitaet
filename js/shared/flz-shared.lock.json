@@ -1,0 +1,14 @@
+{
+    "schema": 1,
+    "component": "browser",
+    "app_id": "flz_kapazitaet",
+    "app_namespace": "FlzKapazitaet",
+    "browser_global": "window.OCA.FlzKapazitaet.Shared",
+    "packages": {
+        "browser": {
+            "name": "@filzmann/shared-browser",
+            "version": "0.5.0",
+            "sha256": "602fcaf9d3977ac2b969834d651d851b095e69abf25c50cd8b36986eb68e2cb6"
+        }
+    }
+}

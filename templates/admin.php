@@ -1,4 +1,6 @@
 <?php
+script('flz_kapazitaet', 'shared/api-client');
+script('flz_kapazitaet', 'shared/l10n');
 script('flz_kapazitaet', 'admin-settings');
 style('flz_kapazitaet', 'app');
 ?>

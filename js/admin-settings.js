@@ -1,7 +1,7 @@
 (function () {
     'use strict'
     const locale = (window.OC && typeof OC.getLocale === 'function') ? OC.getLocale() : 'de-DE'
-    const translate = typeof window.t === 'function' ? window.t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
+    const l10n = window.OCA.FlzKapazitaet.Shared.l10n
     const root = document.getElementById('flz-kapazitaet-admin')
     if (!root) return
     const status = document.getElementById('flz-kapazitaet-admin-status')
@@ -9,12 +9,11 @@
     const retentionForm = document.getElementById('flz-kap-retention-form')
     const groupsInput = document.getElementById('flz-kap-office-groups')
     const retentionInput = document.getElementById('flz-kap-retention-days')
-    const url = path => OC.generateUrl('/apps/flz_kapazitaet' + path)
 
+    const apiClient = new window.OCA.FlzKapazitaet.Shared.api.ApiClient({appId: 'flz_kapazitaet', errorMessage: data => (data && data.error) || l10n.t('Fehler bei der Anfrage.')})
     async function api(path, options = {}) {
-        const response = await fetch(url(path), {credentials: 'same-origin', headers: {'Content-Type': 'application/json', requesttoken: OC.requestToken}, ...options})
-        const data = await response.json()
-        if (!response.ok || !data.ok) throw new Error(data.error || translate('flz_kapazitaet', 'Fehler bei der Anfrage.'))
+        const data = await apiClient.request(path, options)
+        if (!data || !data.ok) throw new Error((data && data.error) || l10n.t('Fehler bei der Anfrage.'))
         return data
     }
 
@@ -30,7 +29,7 @@
             applyGroupsSelection(data.officeGroups)
             if (retentionInput) retentionInput.value = String(data.retentionDays ?? 30)
             if (retentionForm) retentionForm.classList.toggle('hidden-visually', !data.isDpo)
-            if (status) status.textContent = data.isDpo ? translate('flz_kapazitaet', 'Einstellungen geladen.') : translate('flz_kapazitaet', 'Einstellungen geladen (Frist änderbar nur als Datenschutzbeauftragte).')
+            if (status) status.textContent = data.isDpo ? l10n.t('Einstellungen geladen.') : l10n.t('Einstellungen geladen (Frist änderbar nur als Datenschutzbeauftragte).')
         } catch (error) { if (status) status.textContent = error.message }
     }
 
@@ -40,7 +39,7 @@
             const selected = groupsInput ? Array.from(groupsInput.selectedOptions || []).map(option => option.value) : []
             const data = await api('/api/admin/office-groups', {method: 'PUT', body: JSON.stringify({groups: selected.join(',')})})
             applyGroupsSelection(data.officeGroups)
-            if (status) status.textContent = translate('flz_kapazitaet', 'Büro-Gruppen gespeichert.')
+            if (status) status.textContent = l10n.t('Büro-Gruppen gespeichert.')
         } catch (error) { if (status) status.textContent = error.message }
     })
     if (retentionForm) retentionForm.addEventListener('submit', async event => {
@@ -48,7 +47,7 @@
         try {
             const data = await api('/api/admin/retention', {method: 'PUT', body: JSON.stringify({days: retentionInput ? Number(retentionInput.value) : 30})})
             if (retentionInput) retentionInput.value = String(data.days)
-            if (status) status.textContent = translate('flz_kapazitaet', 'Aufbewahrungsfrist gespeichert.')
+            if (status) status.textContent = l10n.t('Aufbewahrungsfrist gespeichert.')
         } catch (error) { if (status) status.textContent = error.message }
     })
 

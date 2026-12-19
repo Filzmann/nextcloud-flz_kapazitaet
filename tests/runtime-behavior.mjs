@@ -4,6 +4,18 @@ import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
+// Lädt die echten Shared-Module (api-client, l10n) in den vm-Kontext und verdrahtet window.fetch.
+function loadShared(context) {
+    const base = new URL('../js/shared/', import.meta.url)
+    context.document.documentElement = context.document.documentElement || {}
+    context.window.fetch = context.fetch
+    for (const f of ['api-client.js', 'l10n.js']) {
+        const sharedPath = fileURLToPath(new URL(f, base))
+        vm.runInNewContext(fs.readFileSync(sharedPath, 'utf8'), context, {filename: sharedPath})
+    }
+}
+// Response-Helfer: ApiClient liest response.text(), Alt-Mocks nutzten json()
+const resp = (data, ok = true) => ({ok, status: ok ? 200 : 500, async text() { return JSON.stringify(data) }, async json() { return data }})
 
 // --- Minimaler DOM-Mock, ausreichend für js/app.js ---
 class El {
@@ -73,22 +85,22 @@ const calls = []
 let bulkPayload = null
 const fetch = async (url, options = {}) => {
     calls.push({url, options})
-    if (url.endsWith('/api/state')) return {ok: true, json: async () => JSON.parse(JSON.stringify(state))}
+    if (url.endsWith('/api/state')) return resp(JSON.parse(JSON.stringify(state)))
     if (url.includes('/api/users')) {
         const q = (url.split('?q=')[1] || '').split('&')[0]
-        if (q === 'all') return {ok: true, json: async () => ({ok: true, users: Array.from({length: 20}, (_, i) => ({uid: 'user' + i, name: 'User ' + i})), truncated: true, hints: {}})}
-        return {ok: true, json: async () => ({ok: true, users: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}], truncated: false, hints: {alice: {entryDate: '2026-10-01', dpa: false, team: null}, bob: {entryDate: null, dpa: true, team: 'West'}}})}
+        if (q === 'all') return resp({ok: true, users: Array.from({length: 20}, (_, i) => ({uid: 'user' + i, name: 'User ' + i})), truncated: true, hints: {}})
+        return resp({ok: true, users: [{uid: 'alice', name: 'Alice A'}, {uid: 'bob', name: 'Bob B'}], truncated: false, hints: {alice: {entryDate: '2026-10-01', dpa: false, team: null}, bob: {entryDate: null, dpa: true, team: 'West'}}})
     }
-    if (url.endsWith('/api/capacities/bulk')) { bulkPayload = JSON.parse(options.body).capacitiesJson; return {ok: true, json: async () => ({ok: true, capacities: []})} }
-    if (options.method === 'DELETE') return {ok: true, json: async () => ({ok: true, deleted: Number(url.split('/').pop())})}
-    return {ok: true, json: async () => ({ok: true})}
+    if (url.endsWith('/api/capacities/bulk')) { bulkPayload = JSON.parse(options.body).capacitiesJson; return resp({ok: true, capacities: []}) }
+    if (options.method === 'DELETE') return resp({ok: true, deleted: Number(url.split('/').pop())})
+    return resp({ok: true})
 }
 const storage = {}
 const localStorage = {getItem: key => (key in storage ? storage[key] : null), setItem: (key, value) => { storage[key] = String(value) }, removeItem: key => { delete storage[key] }}
 const window = {OC: {requestToken: 'synthetic-token', generateUrl: path => path}}
 const context = {window, document, OC: {requestToken: 'synthetic-token', generateUrl: path => path}, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
 const path = fileURLToPath(new URL('../js/app.js', import.meta.url))
-vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
+loadShared(context); vm.runInNewContext(fs.readFileSync(path, 'utf8'), context, {filename: path})
 await tick(); await tick(); await tick()
 
 // Fixtur-Eintraege liegen im November 2026, die App startet aber im aktuellen Monat;
@@ -281,7 +293,7 @@ assert.equal(elements['flz-kap-csv'].href, undefined, 'Kein CSV-Export wird ange
     const sugg = elements['flz-kap-bulk-suggestions']
     input.value = ''
     const ctx3 = {window, document, OC: context.OC, fetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout, localStorage}
-    vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx3, {filename: path})
+    loadShared(ctx3); vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx3, {filename: path})
     await tick(); await tick(); await new Promise(resolve => setTimeout(resolve, 10))
     assert.equal(input.value, 'office1', 'Ohne Büro-Recht wird die eigene UID als Vorgabe ins Suchfeld eingetragen.')
     input.dispatch('click', {target: input})
@@ -299,9 +311,9 @@ assert.equal(elements['flz-kap-csv'].href, undefined, 'Kein CSV-Export wird ange
 
 // Fehler vom Server landet im Statusfeld
 {
-    const failingFetch = async (url, options = {}) => ({ok: false, json: async () => ({ok: false, error: 'Kapazität nicht gefunden.'})})
+    const failingFetch = async (url, options = {}) => resp({ok: false, error: 'Kapazität nicht gefunden.'}, false)
     const ctx2 = {window, document, OC: context.OC, fetch: failingFetch, Intl, Date, JSON, encodeURIComponent, console, setTimeout, clearTimeout}
-    vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx2, {filename: path})
+    loadShared(ctx2); vm.runInNewContext(fs.readFileSync(path, 'utf8'), ctx2, {filename: path})
     await tick(); await tick()
     assert.match(elements['flz-kapazitaet-status'].textContent, /Kapazität nicht gefunden\./, 'Serverfehler wird im Statusfeld angezeigt.')
 }

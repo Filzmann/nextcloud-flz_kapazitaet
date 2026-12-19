@@ -17,10 +17,13 @@ return array(
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessService.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => $baseDir . '/src/Controller/ApiResponder.php',
+    'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => $baseDir . '/src/Html/AllowlistHtmlSanitizer.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => $baseDir . '/src/Model/ModelApiTrait.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => $baseDir . '/src/Service/AppLogger.php',
+    'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Service\\BrRoleGroupDetector' => $baseDir . '/src/Service/BrRoleGroupDetector.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => $baseDir . '/src/Service/DemoAccountProvisioningService.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => $baseDir . '/src/Service/GroupProvisioningService.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => $baseDir . '/src/SuiteNavigation/StandaloneNavigationListener.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => $baseDir . '/src/SuiteNavigation/SuiteMenuReader.php',
+    'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Ui\\AdminAccessOverlay' => $baseDir . '/src/Ui/AdminAccessOverlay.php',
 );
