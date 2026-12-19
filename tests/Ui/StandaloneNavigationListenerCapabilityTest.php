@@ -99,10 +99,10 @@ if (!is_file($jsLockFile)) {
 }
 $jsLock = json_decode((string)file_get_contents($jsLockFile), true, 512, JSON_THROW_ON_ERROR);
 $browserVersion = $lock['packages']['browser']['version'] ?? null;
-if ($browserVersion !== '0.5.0'
+if ($browserVersion !== '0.6.0'
     || ($jsLock['packages']['browser']['version'] ?? null) !== $browserVersion
     || ($jsLock['packages']['browser']['sha256'] ?? null) !== ($lock['packages']['browser']['sha256'] ?? null)) {
-    throw new \RuntimeException('JS-Bundle js/shared und Vendor-Bundle müssen dieselbe Browser-Version 0.5.0 mit identischem sha256 locken.');
+    throw new \RuntimeException('JS-Bundle js/shared und Vendor-Bundle müssen dieselbe Browser-Version 0.6.0 mit identischem sha256 locken.');
 }
 if (($lock['app_id'] ?? null) !== 'flz_kapazitaet'
     || ($lock['app_namespace'] ?? null) !== 'FlzKapazitaet'
