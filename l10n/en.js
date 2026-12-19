@@ -97,6 +97,17 @@ OC.L10N.register(
     "Cursor-Paging wird nicht unterstützt." : "Cursor paging is not supported.",
     "Unbekannte Retention-Richtlinie." : "Unknown retention policy.",
     "Die Aufbewahrung muss zwischen " : "Retention must be between ",
-    "Unbekannte Nextcloud-Gruppe: " : "Unknown Nextcloud group: "
+    "Unbekannte Nextcloud-Gruppe: " : "Unknown Nextcloud group: ",
+    "Keine Berechtigung." : "No permission.",
+    "Die Installation muss ausdrücklich bestätigt werden." : "The installation must be confirmed explicitly.",
+    "Die Bereinigung muss ausdrücklich bestätigt werden." : "The cleanup must be confirmed explicitly.",
+    "Demo-Daten konnten nicht installiert werden." : "Demo data could not be installed.",
+    "Demo-Daten konnten nicht entfernt werden." : "Demo data could not be removed.",
+    "Erzeugt synthetische Demo-Kapazitäten samt Demokonto flz-demo-kapazitaet-1." : "Creates synthetic demo capacities along with the demo account flz-demo-kapazitaet-1.",
+    "synthetische Demo-Kapazitäten wurden angelegt." : "synthetic demo capacities were created.",
+    "Entfernt die synthetischen Demo-Kapazitäten samt Demokonto vollständig wieder." : "Completely removes the synthetic demo capacities along with the demo account.",
+    "Demo-Kapazitäten wurden entfernt." : "Demo capacities were removed.",
+    "Demokonten und" : "demo accounts and",
+    "Demogruppen entfernt." : "demo groups removed."
 },
 "nplurals=2; plural=(n != 1);");

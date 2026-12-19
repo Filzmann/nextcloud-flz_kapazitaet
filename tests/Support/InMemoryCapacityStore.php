@@ -46,6 +46,14 @@ final class InMemoryCapacityStore implements CapacityStore {
         return $deleted;
     }
 
+    public function deleteForAssistant(string $assistantUid): int {
+        $deleted = 0;
+        foreach ($this->rows as $id => $row) {
+            if ((string)$row['assistant_uid'] === $assistantUid) { unset($this->rows[$id]); $deleted++; }
+        }
+        return $deleted;
+    }
+
     /** @return list<array> */
     private function filter(callable $uidMatch, ?string $fromDay, ?string $toDay): array {
         $rows = array_values(array_filter($this->rows, static function (array $row) use ($uidMatch, $fromDay, $toDay): bool {

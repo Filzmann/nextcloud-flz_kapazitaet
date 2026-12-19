@@ -3,7 +3,10 @@ script('flz_kapazitaet', 'shared/api-client');
 script('flz_kapazitaet', 'shared/l10n');
 script('flz_kapazitaet', 'shared/components');
 script('flz_kapazitaet', 'admin-settings');
+script('flz_kapazitaet', 'admin-demo');
 style('flz_kapazitaet', 'app');
+
+$demoActive = (bool)($_['demoActive'] ?? false);
 ?>
 <section id="flz-kapazitaet-admin" class="section" aria-labelledby="flz-kapazitaet-admin-heading">
   <h2 id="flz-kapazitaet-admin-heading"><?php p($l->t('Kapazitätsmeldungen')); ?></h2>
@@ -26,4 +29,5 @@ style('flz_kapazitaet', 'app');
     <input type="number" id="flz-kap-retention-days" name="retentionDays" min="1" max="365" step="1">
     <div class="button-row flz-buttonset"><button type="submit"><?php p($l->t('Frist speichern')); ?></button></div>
   </form>
+  <?php require __DIR__ . '/partials/backend/panel-demo.php'; ?>
 </section>

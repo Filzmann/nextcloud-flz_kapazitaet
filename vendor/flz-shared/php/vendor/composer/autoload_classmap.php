@@ -17,6 +17,8 @@ return array(
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessService.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => $baseDir . '/src/Controller/ApiResponder.php',
+    'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\DemoContent\\DemoContentPackInterface' => $baseDir . '/src/DemoContent/DemoContentPackInterface.php',
+    'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Event\\DemoContentStateChangedEvent' => $baseDir . '/src/Event/DemoContentStateChangedEvent.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => $baseDir . '/src/Html/AllowlistHtmlSanitizer.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => $baseDir . '/src/Model/ModelApiTrait.php',
     'OCA\\FlzKapazitaet\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => $baseDir . '/src/Service/AppLogger.php',

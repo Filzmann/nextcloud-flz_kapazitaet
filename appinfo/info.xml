@@ -17,6 +17,10 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
     <bugs>https://github.com/Filzmann/nextcloud-flz-kapazitaet/issues</bugs>
     <dependencies><php min-version="8.3"/><nextcloud min-version="33" max-version="35"/></dependencies>
     <background-jobs><job>OCA\FlzKapazitaet\BackgroundJob\RetentionJob</job></background-jobs>
+    <commands>
+        <command>OCA\FlzKapazitaet\Command\SeedDemoCommand</command>
+        <command>OCA\FlzKapazitaet\Command\CleanupDemoCommand</command>
+    </commands>
     <settings>
         <admin>OCA\FlzKapazitaet\Settings\Admin</admin>
         <admin-section>OCA\FlzKapazitaet\Settings\AdminSection</admin-section>

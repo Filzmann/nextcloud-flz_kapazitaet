@@ -16,4 +16,6 @@ interface CapacityStore {
     public function listAll(?string $fromDay = null, ?string $toDay = null): array;
     /** Löscht alle Kapazitäten mit day < $cutoffDay (Y-m-d). @return int Anzahl gelöschter Zeilen */
     public function deleteOlderThan(string $cutoffDay): int;
+    /** Löscht alle Kapazitäten einer Assistenz (z. B. Demo-Cleanup). @return int Anzahl gelöschter Zeilen */
+    public function deleteForAssistant(string $assistantUid): int;
 }

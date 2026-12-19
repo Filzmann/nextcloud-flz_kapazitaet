@@ -62,6 +62,13 @@ final class DbCapacityStore implements CapacityStore {
             ->executeStatement();
     }
 
+    public function deleteForAssistant(string $assistantUid): int {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->delete('flz_kapazitaet_cap')
+            ->where($qb->expr()->eq('assistant_uid', $qb->createNamedParameter($assistantUid)))
+            ->executeStatement();
+    }
+
     private function listWhere(mixed $unused, ?\Closure $uidFilter, ?string $fromDay, ?string $toDay): array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')->from('flz_kapazitaet_cap');

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace OCA\FlzKapazitaet\AppInfo;
 
 use OCA\FlzKapazitaet\Listener\CapacityQueryListener;
+use OCA\FlzKapazitaet\Listener\DemoContentStateChangedListener;
 use OCA\FlzKapazitaet\Listener\StandaloneNavigationListener;
+use OCA\FlzKapazitaet\Service\KapazitaetDemoPackService;
+use OCA\FlzKapazitaet\Vendor\Filzmann\Shared\DemoContent\DemoContentPackInterface;
+use OCA\FlzKapazitaet\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
 use OCA\FlzKapazitaet\Privacy\KapazitaetPrivacySource;
 use OCA\FlzKapazitaet\Privacy\KapazitaetProviderListener;
@@ -46,6 +50,9 @@ final class Application extends App implements IBootstrap
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);
         $context->registerServiceAlias(KapazitaetPrivacySource::class, NextcloudKapazitaetPrivacySource::class);
         $context->registerEventListener(CapacityQueryEvent::class, CapacityQueryListener::class);
+        // Demo-Content-Vertrag V1 (DC-01): eigenes Pack + Listener für das gemeinsame State-Event
+        $context->registerServiceAlias(DemoContentPackInterface::class, KapazitaetDemoPackService::class);
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
         // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
         // wird ausschliesslich ueber die oeffentliche OCP-Capabilities-API gelesen.
