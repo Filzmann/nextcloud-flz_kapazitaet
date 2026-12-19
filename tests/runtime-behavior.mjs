@@ -70,7 +70,7 @@ function parseBulkRows(html) {
 
 const ids = ['flz-kapazitaet-app', 'flz-kapazitaet-status', 'flz-kap-month', 'flz-kap-month-label', 'flz-kap-month-table', 'flz-kap-toggle-view', 'flz-kap-open-bulk', 'flz-kap-bulk-dialog', 'flz-kap-bulk-close', 'flz-kap-bulk-uid', 'flz-kap-bulk-suggestions', 'flz-kap-bulk-rows', 'flz-kap-list', 'flz-kap-prev-month', 'flz-kap-next-month', 'flz-kap-add-row', 'flz-kap-save', 'flz-kap-csv']
 const elements = Object.fromEntries(ids.map(id => [id, new El(id)]))
-const document = {getElementById: id => elements[id] ?? null}
+const document = {getElementById: id => elements[id] ?? null, querySelectorAll: sel => sel === 'dialog[open]' ? Object.values(elements).filter(e => e && e.open) : []}
 
 const state = {
     ok: true, uid: 'office1', office: true, timezone: 'Europe/Berlin',
@@ -177,8 +177,15 @@ assert.match(elements['flz-kap-month'].value, /^\d{4}-\d{2}$/, 'Monatsfeld ist v
     assert.equal(dialog.open, false, 'Erfassungs-Overlay startet geschlossen.')
     elements['flz-kap-open-bulk'].dispatch('click', {target: elements['flz-kap-open-bulk']})
     assert.equal(dialog.open, true, 'Plus-Button öffnet das Overlay (showModal).')
+    // Erneuter Klick bei offenem Overlay: bleibt offen, kein Fehler
+    elements['flz-kap-open-bulk'].dispatch('click', {target: elements['flz-kap-open-bulk']})
+    assert.equal(dialog.open, true, 'Erneuter Klick auf + bei offenem Overlay lässt es offen.')
     elements['flz-kap-bulk-close'].dispatch('click', {target: elements['flz-kap-bulk-close']})
     assert.equal(dialog.open, false, 'Schließen-Button schließt das Overlay wieder.')
+    // Nach dem Schließen muss + erneut öffnen
+    elements['flz-kap-open-bulk'].dispatch('click', {target: elements['flz-kap-open-bulk']})
+    assert.equal(dialog.open, true, 'Nach dem Schließen öffnet + erneut.')
+    elements['flz-kap-bulk-close'].dispatch('click', {target: elements['flz-kap-bulk-close']})
 }
 
 // Bulk speichern: nur vollständige Zeilen werden gesendet

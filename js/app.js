@@ -227,9 +227,17 @@
         })
     }
     document.getElementById('flz-kap-save').addEventListener('click', () => { saveBulk().catch(error => { status.textContent = error.message }) })
+    // Öffnet ein <dialog> zuverlässig: andere offene Dialoge werden geschlossen und ein
+    // bereits offener Dialog wird nicht erneut per showModal() geöffnet (wirft sonst z. B. in
+    // Safari/Firefox InvalidStateError und der Klick reagiert nicht).
+    const openDialog = target => {
+        if (!target) return
+        document.querySelectorAll('dialog[open]').forEach(open => { if (open !== target && typeof open.close === 'function') open.close() })
+        if (!target.open && typeof target.showModal === 'function') target.showModal()
+    }
     // Erfassungs-Overlay: Plus-Button oberhalb der Tabelle öffnet es, Schließen/Backdrop-Klick schließen es
     const openBulkButton = document.getElementById('flz-kap-open-bulk')
-    if (openBulkButton && bulkDialog) openBulkButton.addEventListener('click', () => bulkDialog.showModal())
+    if (openBulkButton && bulkDialog) openBulkButton.addEventListener('click', () => openDialog(bulkDialog))
     const bulkCloseButton = document.getElementById('flz-kap-bulk-close')
     if (bulkCloseButton && bulkDialog) bulkCloseButton.addEventListener('click', () => bulkDialog.close())
     if (bulkDialog) bulkDialog.addEventListener('click', event => { if (event.target === bulkDialog) bulkDialog.close() })
