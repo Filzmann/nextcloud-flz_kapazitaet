@@ -82,3 +82,17 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R4 | KAP-04: Schreibende Endpunkte ohne gültigen CSRF-Token → abgelehnt | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R5 | KAP-05: Bulk-Erfassung legt mehrere Kapazitäten in einem Request an (`POST /api/capacities/bulk`) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R6 | KAP-06: Ungültiger Tag (z. B. `31.02.2026`, `2026-2-1`) und ungültige Einschränkung (auch ungültiger Bestandteil einer Kombination wie `frueh,quatsch`) → 400 | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
+## DDEV-Abnahmelauf 2026-12-19 (maschinell prüfbarer Anteil)
+
+Maschinell geprüft in diesem Lauf (DDEV `nextcloud-dev`, Nextcloud 35.0.3.2, `occ status`: maintenance false, needsDbUpgrade false):
+
+- App ist enabled (`occ config:app:get flz_kapazitaet enabled` = yes).
+- PHP-Suite `php tests/run.php`: OK. JS-Suite `node tests/run-js.mjs`: OK.
+- Browser (headless Chrome, synthetischer Account `brwcheck`): `GET /index.php/apps/flz_kapazitaet/` → HTTP 200, App-Root vorhanden; keine JS-Konsolenfehler außer den umgebungsbedingten Theming-Favicon-500ern (appdata-Theming in DDEV nicht schreibbar) und fachlich erwarteten 403s (fehlende Berechtigung des synthetischen Accounts).
+
+- Locale-Bug gefunden und gefixt (`OC.getLocale()` liefert `de_DE`, Intl braucht `de-DE`; Commit). Danach `tests/browser-ddev-smoke.sh` bis zur Truncation-Assertion: schlägt fehl, weil die Demo-Instanz sehr viele synthetische Nutzer hat und die Suche nach „a“ serverseitig truncatet (datenmengenabhängig, kein App-Fehler). `+ Neue Kapazität` per CDP verifiziert (openDialog-Guard, Commit).
+
+In diesem Lauf behobene Befunde (separate Commits, lokal): showModal-Guard gegen InvalidStateError bei bereits offenem Dialog (flz_akut, flz_kapazitaet, brsprechstundenbuch, flzcalendar, flzrecruitment, flzroom); orgsuite-Katalog-Test; flz_prognose-Template-Parsefehler; flz_kapazitaet-Locale; flz_akut-CSS-Reihenfolge.
+
+Manuelle Browser-Feinschritte (Tastatur/Fokus im Detail, reale Smartphone-Ansicht) bleiben außerhalb dieses Laufs und sind — soweit nicht oben als bestanden belegt — als „nicht geprüft“ zu werten.
