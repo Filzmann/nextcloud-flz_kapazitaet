@@ -94,7 +94,7 @@
         "other_outputs": [
           "Monatsmatrix in der App-Oberfläche",
           "Passende Kapazitäten im Suchbogen von flz_akut (nur für Team-AS des sichtbaren Zeitraums)",
-          "Maschinenlesbarer Eigenexport aller eigenen Kapazitätsmeldungen als JSON/CSV über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
+          "Maschinenlesbarer Eigenexport aller eigenen Kapazitätsmeldungen als JSON über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
         ],
         "minimization": "Keine Telefonnummern, Diagnosen, Scores oder Rankings."
       },

@@ -38,7 +38,7 @@ Version 1.1 – unausgefüllte Prüfvorschrift. Lokale Einträge besitzen keinen
 | KAP-20 | Default-Zugriff: frische Instanz ohne gespeicherte `office_groups` — Mitglied „Buero“ oder „EB“ (Rollen office/eb der Organisationsdefinition) sieht alle Kapazitäten; Admin-Leerwert schaltet Büro-Rechte ab | [ ] | |
 
 | KAP-23 | Ersteller einer fremden Kapazität erhält in der Art.-15-Auskunft nur den eigenen Erfassungsbezug; fremde UID, Tag, Einschränkung und Notiz fehlen. Eigene Kapazitäten enthalten keine fremde Erstellerkennung; zurückgehaltene eigene Notizinhalte erscheinen als partial mit Prüfhinweis | [ ] | |
-| KAP-24 | Oberfläche bietet keinen CSV-Export an; alter Exportpfad ist nicht mehr registriert | [ ] | |
+| KAP-24 | Oberfläche bietet keinen CSV-Export an; Export-Route ist auf JSON beschränkt (kein CSV registriert) | [ ] | |
 | KAP-25 | Berechtigungsmatrix zeigt eigene Kapazitätsrechte, konfigurierte Bürorechte, DSB-Retention und technische Admin-Einstellungen; bei leeren Bürogruppen keine Fremdzugriffsregel und kein fachlicher Admin-Vollzugriff | [ ] | |
 
 Änderung 1.1: CSV-Fall KAP-13 entfällt; die jeweils zweite Vergabe von KAP-14/KAP-15 wurde zu KAP-21/KAP-22 korrigiert.

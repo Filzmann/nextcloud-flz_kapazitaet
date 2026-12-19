@@ -10,13 +10,13 @@ use OCP\IUserSession;
 
 /**
  * Retention der Kapazitätsmeldungen: Löschung X Tage nach Ablauf des Kapazitätstags.
- * Default 30 Tage, konfigurierbar 1–365 Tage — ausschließlich durch die native
+ * Default 180 Tage (vereinheitlicht 2026-12-19), konfigurierbar 1–365 Tage — ausschließlich durch die native
  * Nextcloud-Gruppe „Datenschutzbeauftragte“ (serverseitig geprüft).
  */
 final class RetentionSettingsService {
     public const APP_ID = 'flz_kapazitaet';
     public const KEY = 'retention_days';
-    public const DEFAULT_DAYS = 30;
+    public const DEFAULT_DAYS = 180;
     public const MIN_DAYS = 1;
     public const MAX_DAYS = 365;
     public const DPO_GROUP = 'Datenschutzbeauftragte';
