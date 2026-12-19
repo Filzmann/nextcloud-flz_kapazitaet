@@ -1,6 +1,6 @@
 (function () {
     'use strict'
-    const locale = (window.OC && typeof OC.getLocale === 'function') ? OC.getLocale() : 'de-DE'
+    const locale = ((window.OC && typeof OC.getLocale === 'function') ? OC.getLocale() : 'de-DE').replace('_', '-') // OC.getLocale() liefert z. B. de_DE; Intl braucht BCP-47 (de-DE)
     const l10n = window.OCA.FlzKapazitaet.Shared.l10n
     const root = document.getElementById('flz-kapazitaet-admin')
     if (!root) return
