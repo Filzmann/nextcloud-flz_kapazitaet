@@ -2,7 +2,13 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>flz_kapazitaet</id>
     <name>Filzmann Kapazitätsmeldungen</name>
-    <summary>Kapazitätsmeldungen: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>
+    <summary>Kapazitätsmeldungen: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>    <description lang="de">Assistentinnen melden freie Kapazitäten an das Büro; zentrale Monatsübersicht ersetzt die Excel-Erfassung.
+
+**Funktionen**
+- Massenerfassung per Overlay mit Assistenz-Suche (deny by default, Limit 20)
+- Badges je Schichtart, Kontext-Hinweise über AssistantContextQueryEvent (V1)
+- Provider von CapacityQueryEvent (V1) für Akut/Prognose</description>
+
     <description>Erfasst, an welchen Tagen Assistentinnen im laufenden oder kommenden Monat noch arbeiten könnten (alle Schichten oder eingeschränkt auf früh/spät/Tag/Nacht) und stellt passende Kapazitäten der Akutschichtvermittlung bereit.
 
 Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
