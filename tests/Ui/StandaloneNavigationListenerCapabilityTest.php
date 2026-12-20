@@ -88,8 +88,21 @@ if (!is_file($lockFile)) {
     throw new \RuntimeException('Vendor-Bundle vendor/flz-shared fehlt.');
 }
 $lock = json_decode((string)file_get_contents($lockFile), true, 512, JSON_THROW_ON_ERROR);
-if (($lock['packages']['php']['version'] ?? null) !== '0.5.0') {
-    throw new \RuntimeException('Vendor-Bundle muss flz_shared PHP-Runtime 0.5.0 sein.');
+$phpVersion = $lock['packages']['php']['version'] ?? null;
+if (!is_string($phpVersion) || preg_match('/^\d+\.\d+\.\d+$/', $phpVersion) !== 1) {
+    throw new \RuntimeException('Vendor-Bundle muss eine flz_shared PHP-Runtime mit Semver tragen.');
+}
+// Browser-Komponente: js/shared-Lock gegen den Vendor-Lock vergleichen statt hart zu pinnen
+$jsLockFile = $root . '/js/shared/flz-shared.lock.json';
+if (!is_file($jsLockFile)) {
+    throw new \RuntimeException('JS-Bundle js/shared/flz-shared.lock.json fehlt.');
+}
+$jsLock = json_decode((string)file_get_contents($jsLockFile), true, 512, JSON_THROW_ON_ERROR);
+$browserVersion = $lock['packages']['browser']['version'] ?? null;
+if (!is_string($browserVersion) || !preg_match('/^\d+\.\d+\.\d+$/', $browserVersion)
+    || ($jsLock['packages']['browser']['version'] ?? null) !== $browserVersion
+    || ($jsLock['packages']['browser']['sha256'] ?? null) !== ($lock['packages']['browser']['sha256'] ?? null)) {
+    throw new \RuntimeException('JS-Bundle js/shared und Vendor-Bundle müssen dieselbe Browser-Version mit identischem sha256 locken.');
 }
 if (($lock['app_id'] ?? null) !== 'flz_kapazitaet'
     || ($lock['app_namespace'] ?? null) !== 'FlzKapazitaet'

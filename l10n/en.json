@@ -98,6 +98,17 @@
     "… weitere Treffer — bitte Suche eingrenzen": "… more results — please narrow your search",
     "Büro-Gruppen auswählen": "Select office groups",
     "Gruppe fehlt in Nextcloud": "Group missing in Nextcloud",
-    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud groups (multiple selection) whose members may see and edit all capacities. Default without saved configuration:"
+    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder alle Kapazitäten sehen und bearbeiten dürfen. Default ohne gespeicherte Konfiguration:": "Native Nextcloud groups (multiple selection) whose members may see and edit all capacities. Default without saved configuration:",
+    "Keine Berechtigung.": "No permission.",
+    "Die Installation muss ausdrücklich bestätigt werden.": "The installation must be confirmed explicitly.",
+    "Die Bereinigung muss ausdrücklich bestätigt werden.": "The cleanup must be confirmed explicitly.",
+    "Demo-Daten konnten nicht installiert werden.": "Demo data could not be installed.",
+    "Demo-Daten konnten nicht entfernt werden.": "Demo data could not be removed.",
+    "Erzeugt synthetische Demo-Kapazitäten samt Demokonto flz-demo-kapazitaet-1.": "Creates synthetic demo capacities along with the demo account flz-demo-kapazitaet-1.",
+    "synthetische Demo-Kapazitäten wurden angelegt.": "synthetic demo capacities were created.",
+    "Entfernt die synthetischen Demo-Kapazitäten samt Demokonto vollständig wieder.": "Completely removes the synthetic demo capacities along with the demo account.",
+    "Demo-Kapazitäten wurden entfernt.": "Demo capacities were removed.",
+    "Demokonten und": "demo accounts and",
+    "Demogruppen entfernt.": "demo groups removed."
   }
 }

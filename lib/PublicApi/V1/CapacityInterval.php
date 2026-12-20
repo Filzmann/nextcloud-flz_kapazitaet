@@ -13,6 +13,8 @@ use OCA\FlzKapazitaet\Domain\CapacityMatching;
  * in OCA\FlzKapazitaet\Domain\CapacityMatching.
  */
 final class CapacityInterval {
+    public const CONTRACT_VERSION = Contract::VERSION;
+
     public function __construct(
         private string $employeeUid,
         private string $day,
@@ -25,6 +27,7 @@ final class CapacityInterval {
         $this->restriction = $r;
     }
 
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
     public function employeeUid(): string { return $this->employeeUid; }
     public function day(): string { return $this->day; }
     public function restriction(): string { return $this->restriction; }

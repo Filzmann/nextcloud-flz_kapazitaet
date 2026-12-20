@@ -97,6 +97,17 @@ OC.L10N.register(
   "früh,": "früh,",
   "neu seit {date}": "neu seit {date}",
   "spät,": "spät,",
-  "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen"
+  "… weitere Treffer — bitte Suche eingrenzen": "… weitere Treffer — bitte Suche eingrenzen",
+  "Keine Berechtigung.": "Keine Berechtigung.",
+  "Die Installation muss ausdrücklich bestätigt werden.": "Die Installation muss ausdrücklich bestätigt werden.",
+  "Die Bereinigung muss ausdrücklich bestätigt werden.": "Die Bereinigung muss ausdrücklich bestätigt werden.",
+  "Demo-Daten konnten nicht installiert werden.": "Demo-Daten konnten nicht installiert werden.",
+  "Demo-Daten konnten nicht entfernt werden.": "Demo-Daten konnten nicht entfernt werden.",
+  "Erzeugt synthetische Demo-Kapazitäten samt Demokonto flz-demo-kapazitaet-1.": "Erzeugt synthetische Demo-Kapazitäten samt Demokonto flz-demo-kapazitaet-1.",
+  "synthetische Demo-Kapazitäten wurden angelegt.": "synthetische Demo-Kapazitäten wurden angelegt.",
+  "Entfernt die synthetischen Demo-Kapazitäten samt Demokonto vollständig wieder.": "Entfernt die synthetischen Demo-Kapazitäten samt Demokonto vollständig wieder.",
+  "Demo-Kapazitäten wurden entfernt.": "Demo-Kapazitäten wurden entfernt.",
+  "Demokonten und": "Demokonten und",
+  "Demogruppen entfernt.": "Demogruppen entfernt."
 }
 );

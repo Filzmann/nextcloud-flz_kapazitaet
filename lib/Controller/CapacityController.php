@@ -138,7 +138,7 @@ final class CapacityController extends Controller
 
     /**
      * Export „Meine Kapazitätsmeldungen" (Art. 20 DSGVO / EU Data Act): nur eigene
-     * Einträge der angemeldeten UID als JSON- oder CSV-Download.
+     * Einträge der angemeldeten UID als JSON-Download (CSV entfernt, KAP-24).
      */
     #[NoAdminRequired, NoCSRFRequired]
     public function export(string $format): DataDownloadResponse|DataResponse

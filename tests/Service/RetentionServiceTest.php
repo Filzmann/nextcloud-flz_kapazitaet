@@ -41,9 +41,10 @@ $store->insert($mkRow('2026-10-01'));
 $store->insert($mkRow('2026-10-26'));
 $store->insert($mkRow('2026-10-27'));
 $store->insert($mkRow('2026-11-26'));
+$config->ints['retention_days'] = 30; // Szenario konfiguriert 30 Tage (nicht Default) explizit
 $service = new RetentionService($settings, $store, $systemConfig);
 
-// Stichtag 26.11.2026, Default 30 Tage -> cutoff 27.10.2026: day < cutoff wird gelöscht
+// Stichtag 26.11.2026, konfigurierte Frist 30 Tage -> cutoff 27.10.2026: day < cutoff wird gelöscht
 $deleted = $service->deleteExpired(new DateTimeImmutable('2026-11-26 12:00:00', new DateTimeZone('Europe/Berlin')));
 if ($deleted !== 2) $fail('Es müssen genau 2 Kapazitäten (01.10. und 26.10.) gelöscht werden, got ' . $deleted);
 $remaining = array_map(static fn(array $r): string => $r['day']->format('Y-m-d'), $store->listAll());

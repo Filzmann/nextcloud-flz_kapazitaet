@@ -62,12 +62,12 @@ final class CapacityWorkflow {
 
     /**
      * Maschinenlesbarer Export aller eigenen Kapazitätsmeldungen (Art. 20 DSGVO / EU Data Act).
-     * Nur Einträge der aufrufenden UID; Format json oder csv.
+     * Nur Einträge der aufrufenden UID; ausschließlich JSON (CSV entfernt, KAP-24).
      *
      * @return array{content: string, filename: string, content_type: string}
      */
     public function export(string $assistantUid, string $format): array {
-        if (!in_array($format, ['json', 'csv'], true)) {
+        if ($format !== 'json') {
             throw new \InvalidArgumentException('Ungültiges Exportformat.');
         }
 
@@ -85,23 +85,6 @@ final class CapacityWorkflow {
         );
 
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        if ($format === 'csv') {
-            $handle = fopen('php://temp', 'r+');
-            fputcsv($handle, ['id', 'assistant_uid', 'day', 'restriction', 'note', 'created_at', 'updated_at'], ',', '"', '\\');
-            foreach ($rows as $row) {
-                fputcsv($handle, $row, ',', '"', '\\');
-            }
-            rewind($handle);
-            $content = (string)stream_get_contents($handle);
-            fclose($handle);
-
-            return [
-                'content' => $content,
-                'filename' => sprintf('flz_kapazitaet-export-%s-%s.csv', $assistantUid, $now->format('Y-m-d')),
-                'content_type' => 'text/csv; charset=utf-8',
-            ];
-        }
-
         $payload = [
             'app' => 'flz_kapazitaet',
             'format' => 'json',

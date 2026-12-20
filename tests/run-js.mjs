@@ -5,4 +5,5 @@ for(const file of files){const check=spawnSync(process.execPath,['--check',new U
 await import('./js-smoke.mjs')
 await import('./runtime-behavior.mjs')
 await import('./admin-settings-smoke.mjs')
+await import('./admin-demo-smoke.mjs')
 console.log('flz_kapazitaet JavaScript tests passed')

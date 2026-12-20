@@ -41,9 +41,9 @@ $groupsFor = static fn(array $g) => new class($g) implements OCP\IGroupManager {
     public function getUserGroupIds(OCP\IUser $user): array { return $this->g; }
 };
 
-// Default 30 Tage, wenn nichts konfiguriert
+// Default 180 Tage, wenn nichts konfiguriert (vereinheitlicht 2026-12-19)
 $service = new RetentionSettingsService($config, $groupsFor(['Datenschutzbeauftragte']), $sessionFor('dpo1'));
-if ($service->days() !== 30) $fail('Default muss 30 Tage sein, got ' . $service->days());
+if ($service->days() !== 180) $fail('Default muss 180 Tage sein, got ' . $service->days());
 
 // DSB darf speichern, Range 1..365
 $service = new RetentionSettingsService($config, $groupsFor(['Datenschutzbeauftragte']), $sessionFor('dpo1'));

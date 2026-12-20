@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/bootstrap.php';
 
 $fail = static function (string $message): void { throw new RuntimeException($message); };
 
-// Routen-Vertrag: Export-Endpunkt ist GET und auf json|csv beschränkt.
+// Routen-Vertrag: Export-Endpunkt ist GET und ausschließlich auf json beschränkt (kein CSV, KAP-24).
 $routes = require dirname(__DIR__, 2) . '/appinfo/routes.php';
 $exportRoute = null;
 foreach ($routes['routes'] as $route) {
@@ -19,8 +19,8 @@ foreach ($routes['routes'] as $route) {
         $exportRoute = $route;
     }
 }
-if ($exportRoute === null || $exportRoute['verb'] !== 'GET' || ($exportRoute['requirements']['format'] ?? '') !== 'json|csv') {
-    $fail('capacity#export muss GET mit Format-Anforderung json|csv sein.');
+if ($exportRoute === null || $exportRoute['verb'] !== 'GET' || ($exportRoute['requirements']['format'] ?? '') !== 'json') {
+    $fail('capacity#export muss GET mit Format-Anforderung json sein (CSV entfernt, KAP-24).');
 }
 
 $store = new InMemoryCapacityStore();
@@ -46,20 +46,12 @@ if (str_contains($export['content'], 'fremder Eintrag')) {
     $fail('Export darf keine Fremddaten enthalten.');
 }
 
-// 2) CSV-Export: Header + escaping (Anführungszeichen, Komma, Umbruch).
-$export = $workflow->export('alice', 'csv');
-if (($export['content_type'] ?? '') !== 'text/csv; charset=utf-8' || !str_ends_with($export['filename'], '.csv')) {
-    $fail('CSV-Content-Type/Dateiname falsch.');
-}
-$lines = explode("\n", $export['content']);
-if (trim($lines[0]) !== 'id,assistant_uid,day,restriction,note,created_at,updated_at') {
-    $fail('CSV-Header falsch: ' . $lines[0]);
-}
-if (!str_contains($export['content'], '"Notiz mit ""Anführungszeichen"", Komma') || !str_contains($export['content'], "und Umbruch\"")) {
-    $fail('CSV-Escaping von Anführungszeichen/Komma/Umbruch fehlt.');
-}
-if (str_contains($export['content'], 'fremder Eintrag')) {
-    $fail('CSV-Export darf keine Fremddaten enthalten.');
+// 2) CSV ist kein gültiges Format mehr (KAP-24): InvalidArgumentException, keine CSV-Ausgabe.
+try {
+    $workflow->export('alice', 'csv');
+    $fail('CSV-Format muss nach KAP-24 InvalidArgumentException werfen.');
+} catch (InvalidArgumentException $e) {
+    if ($e->getMessage() !== 'Ungültiges Exportformat.') $fail('Falsche Fehlermeldung: ' . $e->getMessage());
 }
 
 // 3) Ungültiges Format: InvalidArgumentException, Store wird nicht gelesen.

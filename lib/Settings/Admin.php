@@ -6,6 +6,7 @@ namespace OCA\FlzKapazitaet\Settings;
 
 use OCA\FlzKapazitaet\AppInfo\Application;
 use OCA\FlzKapazitaet\Service\AccessService;
+use OCA\FlzKapazitaet\Vendor\Filzmann\Shared\DemoContent\DemoContentPackInterface;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
 use OCP\Settings\ISettings;
@@ -14,11 +15,13 @@ final class Admin implements ISettings {
     public function __construct(
         private IGroupManager $groupManager,
         private AccessService $access,
+        private ?DemoContentPackInterface $demoPack = null,
     ) {}
 
     public function getForm(): TemplateResponse {
         return new TemplateResponse(Application::APP_ID, 'admin', [
             'groupOptions' => $this->groupOptions($this->access->officeGroups()),
+            'demoActive' => $this->demoPack?->isActive() ?? false,
         ], 'blank');
     }
 
