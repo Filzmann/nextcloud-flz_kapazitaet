@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url'
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
 
 // Statische Vertragsprüfung: Admin-Demo-JS, Template-Partial und Routen greifen zusammen
-const js = fs.readFileSync(new URL('../js/admin-demo.js', import.meta.url), 'utf8')
+const jsPath = fileURLToPath(new URL('../js/admin-demo.js', import.meta.url))
+const js = fs.readFileSync(jsPath, 'utf8')
 const partial = fs.readFileSync(new URL('../templates/partials/backend/panel-demo.php', import.meta.url), 'utf8')
 const template = fs.readFileSync(new URL('../templates/admin.php', import.meta.url), 'utf8')
 const routes = fs.readFileSync(new URL('../appinfo/routes.php', import.meta.url), 'utf8')
@@ -38,7 +39,7 @@ const fetch = async (url, options = {}) => {
 }
 const window = {OC: {requestToken: 'synthetic-token', generateUrl: path => '/apps/flz_kapazitaet' + path}, OCA: {FlzKapazitaet: {Shared: {l10n: {t: text => text}}}}}
 const context = {window, document: {addEventListener(type, fn) { if (type === 'DOMContentLoaded') fn() }, getElementById: id => nodes[id] ?? null}, OC: window.OC, fetch, console, JSON, t: (_app, text) => text}
-vm.runInNewContext(js, context, {filename: 'admin-demo.js'})
+vm.runInNewContext(js, context, {filename: jsPath})
 await tick(); await tick(); await tick()
 
 // Ohne Bestaetigung bleiben die Buttons deaktiviert; Klick ohne Checkbox tut nichts
