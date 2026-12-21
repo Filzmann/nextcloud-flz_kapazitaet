@@ -48,8 +48,11 @@ final class Application extends App implements IBootstrap
         $context->registerCapability(\OCA\FlzKapazitaet\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, KapazitaetPermissionProviderListener::class);
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);
+        $context->registerService(\OCA\FlzKapazitaet\Service\PlannedLoadService::class, static function ($c): \OCA\FlzKapazitaet\Service\PlannedLoadService {
+            return new \OCA\FlzKapazitaet\Service\PlannedLoadService($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class));
+        });
         $context->registerService(\OCA\FlzKapazitaet\Service\DpaCapacityService::class, static function ($c): \OCA\FlzKapazitaet\Service\DpaCapacityService {
-            return new \OCA\FlzKapazitaet\Service\DpaCapacityService($c->get(IAppManager::class), $c->get(\OCP\IServerContainer::class));
+            return new \OCA\FlzKapazitaet\Service\DpaCapacityService($c->get(IAppManager::class), $c->get(\OCP\IServerContainer::class), $c->get(\OCA\FlzKapazitaet\Service\PlannedLoadService::class));
         });
         $context->registerServiceAlias(KapazitaetPrivacySource::class, NextcloudKapazitaetPrivacySource::class);
         $context->registerEventListener(CapacityQueryEvent::class, CapacityQueryListener::class);
