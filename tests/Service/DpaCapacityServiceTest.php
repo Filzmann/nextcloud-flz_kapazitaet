@@ -82,7 +82,7 @@ namespace {
     $records = $service->recordsForUid('alice');
     $assertSame(2, count($records), 'Nur eigene DPA-Datensätze dürfen geliefert werden.');
     $assertSame(
-        ['case_id' => 7, 'employee_group' => 'assistenten-demo', 'status' => 'active', 'security' => $hoursSecurity, 'capacity_hundredths' => 12345],
+        ['case_id' => 7, 'employee_group' => 'assistenten-demo', 'status' => 'active', 'security' => $hoursSecurity, 'capacity_hundredths' => 12345, 'vacation_day_hundredths' => null],
         $records[0],
         'Der Datensatz muss dem Vertragsformat entsprechen.',
     );
@@ -90,20 +90,39 @@ namespace {
     $assertSame(20345, $highlight['capacity_hundredths_total'] ?? null, 'Die Gesamtkapazität muss aufsummiert werden.');
     $assertSame(2, count($highlight['cases'] ?? []), 'Die Hervorhebung muss alle eigenen Fälle enthalten.');
     $assertSame(0, $highlight['planned_hundredths'] ?? null, 'Ohne planned-load-Provider muss die geplante Belastung 0 sein (fail-closed).');
+    $assertSame((int)round(20345 / 30), $highlight['vacation_day_hundredths'] ?? null, 'Ohne Fall-Override muss der Urlaubstagswert Absicherung ÷ 30 sein.');
     $assertSame(20345, $highlight['remaining_hundredths'] ?? null, 'Ohne geplante Belastung bleibt die Restkapazität gleich der Absicherung.');
     $assertSame(null, $service->highlightForUid('nobody'), 'Ohne eigene Fälle muss die Hervorhebung null sein.');
 
-    // Additiv: Abzug bereits geplanter Stunden/Urlaube (planned-load V1) von der Absicherung.
+    // Additiv: Abzug bereits geplanter Stunden und Urlaubstage (planned-load V1) von der Absicherung.
     // Referenzzeitraum ist der laufende Monat — die Meldungen liegen daher dynamisch im selben Monat.
+    // Default-Urlaubstagswert: 20345 ÷ 30 = 678 (gerundet).
     $monthStart = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('first day of this month');
     $loadShift = new PlannedLoadInterval('alice', 'flzplaner', $monthStart->modify('+10 days')->setTime(8, 0, 0), $monthStart->modify('+10 days')->setTime(14, 0, 0), 600);
-    $loadVacation = new PlannedLoadInterval('alice', 'flzurlaub', $monthStart->modify('+20 days')->setTime(0, 0, 0), $monthStart->modify('+21 days')->setTime(0, 0, 0), 800);
+    $loadVacation = new PlannedLoadInterval('alice', 'flzurlaub', $monthStart->modify('+20 days')->setTime(0, 0, 0), $monthStart->modify('+23 days')->setTime(0, 0, 0), 0, 3);
     $serviceLoad = new DpaCapacityService($appManager(true), $container(new DpaCapacityProvider($payload([$caseA, $caseB]))), $plannedLoad([$loadShift, $loadVacation]));
     $highlightLoad = $serviceLoad->highlightForUid('alice');
-    $assertSame(1400, $highlightLoad['planned_hundredths'], 'Geplante Stunden und Urlaub müssen aufsummiert werden.');
+    $dayValue = (int)round(20345 / 30);
+    $assertSame(600 + 3 * $dayValue, $highlightLoad['planned_hundredths'], 'Geplante Stunden plus Urlaubstage × Urlaubstagswert müssen aufsummiert werden.');
+    $assertSame($dayValue, $highlightLoad['vacation_day_hundredths'], 'Der angewendete Urlaubstagswert muss ausgegeben werden.');
     $assertSame(['flzplaner', 'flzurlaub'], $highlightLoad['planned_sources'], 'Die meldenden Quellen müssen sortiert und eindeutig sein.');
-    $assertSame(20345 - 1400, $highlightLoad['remaining_hundredths'], 'Die Restkapazität muss Absicherung minus geplant sein.');
+    $assertSame(20345 - (600 + 3 * $dayValue), $highlightLoad['remaining_hundredths'], 'Die Restkapazität muss Absicherung minus geplant sein.');
     $assertSame(['start', 'end'], array_keys($highlightLoad['period']), 'Der Referenzzeitraum muss ausgegeben werden.');
+
+    // Fall-Override: gesetzter vacation_day_hundredths gewinnt vor dem Default.
+    $hoursSecurityOverride = $hoursSecurity + ['vacation_day_hundredths' => 900];
+    $caseOverride = array_merge($caseA, ['security' => $hoursSecurityOverride]);
+    $serviceOverride = new DpaCapacityService($appManager(true), $container(new DpaCapacityProvider($payload([$caseOverride]))), $plannedLoad([$loadVacation]));
+    $highlightOverride = $serviceOverride->highlightForUid('alice');
+    $assertSame(900, $highlightOverride['vacation_day_hundredths'], 'Ein gesetzter Fall-Override muss Vorrang vor dem Default haben.');
+    $assertSame(900, $highlightOverride['cases'][0]['vacation_day_hundredths'], 'Der Override muss im Datensatz geführt werden.');
+    $assertSame(3 * 900, $highlightOverride['planned_hundredths'], 'Urlaubstage müssen mit dem Override bewertet werden.');
+    $assertSame(12345 - 3 * 900, $highlightOverride['remaining_hundredths'], 'Die Restkapazität muss den Override abziehen.');
+    // Ungültiger Override (<= 0) wird ignoriert, Default greift.
+    $caseBadOverride = array_merge($caseA, ['security' => $hoursSecurity + ['vacation_day_hundredths' => 0]]);
+    $serviceBad = new DpaCapacityService($appManager(true), $container(new DpaCapacityProvider($payload([$caseBadOverride]))), $plannedLoad());
+    $assertSame(null, $serviceBad->recordsForUid('alice')[0]['vacation_day_hundredths'], 'Ein ungültiger Override muss als null normalisiert werden.');
+    $assertSame((int)round(12345 / 30), $serviceBad->highlightForUid('alice')['vacation_day_hundredths'], 'Bei ungültigem Override muss der Default greifen.');
     // mallory hat zwar einen Fall im Payload, aber recordsForUid filtert auf die eigene UID.
     $assertSame([$caseForeign['case_id']], array_map(static fn(array $r): int => $r['case_id'], $service->recordsForUid('mallory')), 'Fremde UIDs dürfen nur deren eigene Datensätze erhalten.');
 

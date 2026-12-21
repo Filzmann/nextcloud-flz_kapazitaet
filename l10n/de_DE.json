@@ -116,6 +116,8 @@
     "Fall": "Fall",
     "Gesamtkapazität aus DPA-Absicherung:": "Gesamtkapazität aus DPA-Absicherung:",
     "Geplante Stunden müssen positiv sein.": "Geplante Stunden müssen positiv sein.",
+    "Geplante Stunden dürfen nicht negativ sein.": "Geplante Stunden dürfen nicht negativ sein.",
+    "Urlaubstage müssen positiv sein.": "Urlaubstage müssen positiv sein.",
     "Ungültiger Zeitraum.": "Ungültiger Zeitraum.",
     "Ungültige Quelle.": "Ungültige Quelle.",
     "Ungültige Mitarbeiter-UID.": "Ungültige Mitarbeiter-UID.",

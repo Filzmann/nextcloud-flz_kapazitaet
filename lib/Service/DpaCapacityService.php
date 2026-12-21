@@ -30,7 +30,7 @@ final class DpaCapacityService {
     ) {}
 
     /**
-     * @return list<array{case_id:int,employee_group:string,status:string,security:array{type:string,hours_hundredths:?int,gross_cents:?int,capacity_hundredths:int},capacity_hundredths:int}>
+     * @return list<array{case_id:int,employee_group:string,status:string,security:array{type:string,hours_hundredths:?int,gross_cents:?int,capacity_hundredths:int,vacation_day_hundredths:?int},capacity_hundredths:int,vacation_day_hundredths:?int}>
      */
     public function recordsForUid(string $uid): array {
         if (trim($uid) === '' || !$this->appManager->isEnabledForUser(self::DPA_APP_ID)) return [];
@@ -58,6 +58,7 @@ final class DpaCapacityService {
                 'status' => (string)$case['status'],
                 'security' => $case['security'],
                 'capacity_hundredths' => $case['capacity_hundredths'],
+                'vacation_day_hundredths' => $this->validDayValue($case['security']['vacation_day_hundredths'] ?? null),
             ];
         }
         return $records;
@@ -65,11 +66,15 @@ final class DpaCapacityService {
 
     /**
      * Hervorhebungsdaten für die eigene Ansicht; null ohne D-Fälle.
-     * Additiv: geplante_hundredths (bereits geplante Stunden/Urlaube im laufenden
-     * Kalendermonat über den planned-load-V1-Vertrag, fail-closed 0) und
-     * remaining_hundredths (Absicherung abzüglich geplant, darf negativ sein).
+     * Additiv: geplante_hundredths (bereits geplante Stunden im laufenden
+     * Kalendermonat über den planned-load-V1-Vertrag, fail-closed 0) zuzüglich
+     * der Urlaubstage × Urlaubstagswert; remaining_hundredths (Absicherung
+     * abzüglich geplant, darf negativ sein).
      *
-     * @return array{cases:list<array{case_id:int,employee_group:string,status:string,security:array,capacity_hundredths:int}>,capacity_hundredths_total:int,planned_hundredths:int,planned_sources:list<string>,remaining_hundredths:int,period:array{start:string,end:string}}|null
+     * Urlaubstagswert: erster gesetzter Fall-Override (vacation_day_hundredths),
+     * sonst Default Absicherung ÷ 30 (gerundet, mindestens 1 Hundertstel).
+     *
+     * @return array{cases:list<array{case_id:int,employee_group:string,status:string,security:array,capacity_hundredths:int,vacation_day_hundredths:?int}>,capacity_hundredths_total:int,planned_hundredths:int,vacation_day_hundredths:int,planned_sources:list<string>,remaining_hundredths:int,period:array{start:string,end:string}}|null
      */
     public function highlightForUid(string $uid): ?array {
         $records = $this->recordsForUid($uid);
@@ -77,13 +82,31 @@ final class DpaCapacityService {
         [$start, $end] = $this->plannedLoad->currentMonth();
         $load = $this->plannedLoad->plannedLoadFor($uid, $start, $end);
         $total = array_sum(array_map(static fn(array $r): int => $r['capacity_hundredths'], $records));
+        $dayValue = $this->vacationDayValue($records, $total);
+        $planned = $load['planned_hundredths'] + $load['vacation_days'] * $dayValue;
         return [
             'cases' => $records,
             'capacity_hundredths_total' => $total,
-            'planned_hundredths' => $load['planned_hundredths'],
+            'planned_hundredths' => $planned,
+            'vacation_day_hundredths' => $dayValue,
             'planned_sources' => $load['sources'],
-            'remaining_hundredths' => $total - $load['planned_hundredths'],
+            'remaining_hundredths' => $total - $planned,
             'period' => ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)],
         ];
+    }
+
+    /** Erster gesetzter Fall-Override, sonst Default: Absicherung ÷ 30, gerundet, ≥ 1. */
+    private function vacationDayValue(array $records, int $total): int {
+        foreach ($records as $record) {
+            if ($record['vacation_day_hundredths'] !== null) {
+                return $record['vacation_day_hundredths'];
+            }
+        }
+        return max(1, (int)round($total / 30));
+    }
+
+    /** @param mixed $value */
+    private function validDayValue($value): ?int {
+        return is_int($value) && $value >= 1 ? $value : null;
     }
 }

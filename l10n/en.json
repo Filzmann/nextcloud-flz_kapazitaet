@@ -114,6 +114,8 @@
     "Fall": "Case",
     "Gesamtkapazität aus DPA-Absicherung:": "Total capacity from DPA security:",
     "Geplante Stunden müssen positiv sein.": "Planned hours must be positive.",
+    "Geplante Stunden dürfen nicht negativ sein.": "Planned hours must not be negative.",
+    "Urlaubstage müssen positiv sein.": "Vacation days must be positive.",
     "Ungültiger Zeitraum.": "Invalid time range.",
     "Ungültige Quelle.": "Invalid source.",
     "Ungültige Mitarbeiter-UID.": "Invalid employee UID.",

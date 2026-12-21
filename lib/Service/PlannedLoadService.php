@@ -25,30 +25,38 @@ final class PlannedLoadService {
     ) {}
 
     /**
-     * @return array{planned_hundredths:int, sources:list<string>}
+     * @return array{planned_hundredths:int, vacation_days:int, sources:list<string>}
+     *         planned_hundredths summiert nur die gemeldeten Stunden; Urlaubstage
+     *         werden getrennt als vacation_days geführt (Umrechnung in Stunden
+     *         erfolgt im Aufrufer, der den Urlaubstagswert pro DPA-AS kennt).
      */
     public function plannedLoadFor(string $uid, DateTimeImmutable $start, DateTimeImmutable $end): array {
         $uid = trim($uid);
+        $empty = ['planned_hundredths' => 0, 'vacation_days' => 0, 'sources' => []];
         if ($uid === '' || $end <= $start || !class_exists(PlannedLoadQueryEvent::class)) {
-            return ['planned_hundredths' => 0, 'sources' => []];
+            return $empty;
         }
         try {
             $event = new PlannedLoadQueryEvent($start, $end, [$uid]);
             $this->events->dispatchTyped($event);
             $loads = $event->loads();
         } catch (Throwable) {
-            return ['planned_hundredths' => 0, 'sources' => []];
+            return $empty;
         }
         $planned = 0;
+        $vacationDays = 0;
         $sources = [];
         foreach ($loads as $load) {
             if ($load->employeeUid() !== $uid) continue;
             $planned += $load->hoursHundredths();
+            if ($load->days() !== null) {
+                $vacationDays += $load->days();
+            }
             $sources[] = $load->source();
         }
         $sources = array_values(array_unique($sources));
         sort($sources, SORT_STRING);
-        return ['planned_hundredths' => $planned, 'sources' => $sources];
+        return ['planned_hundredths' => $planned, 'vacation_days' => $vacationDays, 'sources' => $sources];
     }
 
     /**
