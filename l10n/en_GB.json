@@ -109,6 +109,10 @@
     "Entfernt die synthetischen Demo-Kapazitäten samt Demokonto vollständig wieder.": "Completely removes the synthetic demo capacities along with the demo account.",
     "Demo-Kapazitäten wurden entfernt.": "Demo capacities were removed.",
     "Demokonten und": "demo accounts and",
-    "Demogruppen entfernt.": "demo groups removed."
+    "Demogruppen entfernt.": "demo groups removed.",
+    "Bruttolohn-Absicherung": "Gross salary security",
+    "Fall": "Case",
+    "Gesamtkapazität aus DPA-Absicherung:": "Total capacity from DPA security:",
+    "Stunden-Absicherung": "Hours-based security"
   }
 }

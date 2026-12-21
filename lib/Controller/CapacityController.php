@@ -9,6 +9,7 @@ use OCA\FlzKapazitaet\Domain\CapacityWorkflow;
 use OCA\FlzKapazitaet\Repository\CapacityStore;
 use OCA\FlzKapazitaet\Service\AccessService;
 use OCA\FlzKapazitaet\Service\AssistantContextService;
+use OCA\FlzKapazitaet\Service\DpaCapacityService;
 use OCA\FlzKapazitaet\Service\RetentionSettingsService;
 use OCA\FlzKapazitaet\Service\UserSearchService;
 use OCP\AppFramework\Controller;
@@ -33,6 +34,7 @@ final class CapacityController extends Controller
         private IUserManager $userManager,
         private UserSearchService $userSearch,
         private AssistantContextService $context,
+        private DpaCapacityService $dpaCapacity,
         private RetentionSettingsService $retention,
         private LoggerInterface $logger,
         private IL10N $l10n,
@@ -62,7 +64,7 @@ final class CapacityController extends Controller
                 'uid' => $assistantUid,
                 'name' => $this->userManager->get($assistantUid)?->getDisplayName() ?? $assistantUid,
             ], $uids);
-            return ['uid' => $uid, 'office' => $office, 'timezone' => $this->timezone(), 'assistants' => $assistants, 'capacities' => $capacities];
+            return ['uid' => $uid, 'office' => $office, 'timezone' => $this->timezone(), 'assistants' => $assistants, 'capacities' => $capacities, 'dpa' => $this->dpaCapacity->highlightForUid($uid)];
         });
     }
 
