@@ -109,5 +109,16 @@ OC.L10N.register(
     "Demo-Kapazitäten wurden entfernt." : "Demo capacities were removed.",
     "Demokonten und" : "demo accounts and",
     "Demogruppen entfernt." : "demo groups removed."
+,
+    "Bruttolohn-Absicherung" : "Gross salary security",
+    "Fall" : "Case",
+    "Gesamtkapazität aus DPA-Absicherung:" : "Total capacity from DPA security:",
+  "Geplante Stunden müssen positiv sein." : "Planned hours must be positive.",
+  "Ungültiger Zeitraum." : "Invalid time range.",
+  "Ungültige Quelle." : "Invalid source.",
+  "Ungültige Mitarbeiter-UID." : "Invalid employee UID.",
+  "Verbleibende Kapazität:" : "Remaining capacity:",
+  "Bereits geplant (laufender Monat):" : "Already planned (current month):",
+    "Stunden-Absicherung" : "Hours-based security"
 },
 "nplurals=2; plural=(n != 1);");

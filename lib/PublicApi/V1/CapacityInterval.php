@@ -41,6 +41,21 @@ final class CapacityInterval {
         return $start < $dayEnd && $end > $dayStart;
     }
 
+    /**
+     * Additiv V1: Prüft gemäß der öffentlichen Abgleichregel (siehe
+     * OCA\FlzKapazitaet\Domain\CapacityMatching), ob eine Schicht (Start/Ende,
+     * Instanz-Zeitzone $timezone) in dieses Kapazitätsintervall fällt:
+     * Kalendertag überlappt in lokaler Zeit UND Einschränkung matcht die Schicht.
+     */
+    public function coversShift(\DateTimeImmutable $start, \DateTimeImmutable $end, string $timezone): bool {
+        if ($end <= $start) return false;
+        $z = new \DateTimeZone($timezone);
+        $dayStart = new \DateTimeImmutable($this->day . ' 00:00:00', $z);
+        $dayEnd = $dayStart->modify('+1 day');
+        if (!($start < $dayEnd && $end > $dayStart)) return false;
+        return CapacityMatching::restrictionMatches($this->restriction, $start, $end, $timezone);
+    }
+
     /** @return array{uid:string,day:string,restriction:string,note:?string} */
     public function toArray(): array {
         return ['uid' => $this->employeeUid, 'day' => $this->day, 'restriction' => $this->restriction, 'note' => $this->note];

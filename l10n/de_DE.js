@@ -109,5 +109,16 @@ OC.L10N.register(
   "Demo-Kapazitäten wurden entfernt.": "Demo-Kapazitäten wurden entfernt.",
   "Demokonten und": "Demokonten und",
   "Demogruppen entfernt.": "Demogruppen entfernt."
+,
+  "Bruttolohn-Absicherung": "Bruttolohn-Absicherung",
+  "Fall": "Fall",
+  "Gesamtkapazität aus DPA-Absicherung:": "Gesamtkapazität aus DPA-Absicherung:",
+  "Geplante Stunden müssen positiv sein." : "Geplante Stunden müssen positiv sein.",
+  "Ungültiger Zeitraum." : "Ungültiger Zeitraum.",
+  "Ungültige Quelle." : "Ungültige Quelle.",
+  "Ungültige Mitarbeiter-UID." : "Ungültige Mitarbeiter-UID.",
+  "Verbleibende Kapazität:" : "Verbleibende Kapazität:",
+  "Bereits geplant (laufender Monat):" : "Bereits geplant (laufender Monat):",
+  "Stunden-Absicherung": "Stunden-Absicherung"
 }
 );
