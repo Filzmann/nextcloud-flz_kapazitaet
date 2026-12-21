@@ -117,6 +117,91 @@
         "Kapazitätsmeldungen",
         "flz_akut (Konsument, optional)"
       ]
+    },
+    {
+      "processing_id": "dpa_case_capacity",
+      "name": "DPA-Fallkapazitäten als Highlight in der eigenen Kapazitätsansicht (Consumer des öffentlichen Vertrags dpa-case-capacity V1)",
+      "controller": {
+        "component": "DPA-Fallverwaltung flz_dpa (Anbieter); flz_kapazitaet konsumiert read-only",
+        "business_owner": "Datenschutzbeauftragter (Anbieter-App); in flz_kapazitaet nur lesende Hervorhebung"
+      },
+      "data_categories": [
+        "Fall-ID, Nextcloud-UID der Assistenz, Gruppenname, Fallstatus",
+        "Merkmal „D“ (d_marked)",
+        "Absicherung (Stunden oder Bruttolohn) und daraus abgeleitete Kapazität in Stunden (capacity_hundredths)"
+      ],
+      "data_subjects": [
+        "Assistenzpersonen mit DPA-Fall (Merkmal „D“)"
+      ],
+      "purposes": [
+        "Hervorhebung der durch DPA-Absicherung gebundenen Kapazität in der eigenen Kapazitätsübersicht von flz_kapazitaet"
+      ],
+      "access_roles": [
+        "Nur die betroffene Person für eigene Fälle (Filter employee_uid serverseitig im Consumer)"
+      ],
+      "recipients": [
+        {
+          "category": "flz_dpa (Anbieter)",
+          "allowed_disclosures": [
+            "Read-only über öffentlichen versionierten Vertrag OCA\\FlzDpa\\PublicApi\\V1\\DpaCapacityProvider (dpa-case-capacity V1.0)"
+          ],
+          "conditions": [
+            "Nur wenn flz_dpa für die anfragende Person aktiviert ist",
+            "Nur Datensätze mit employee_uid der anfragenden Person",
+            "Fail-closed: ohne ladbare Vertragsklassen, ohne unterstützte Version oder bei Provider-Fehler wird nichts geliefert (Standalone)"
+          ]
+        }
+      ],
+      "data_sources": [
+        "Öffentlicher V1-Vertrag dpa-case-capacity aus flz_dpa (DpaCapacityProvider::capacityRecords)"
+      ],
+      "legal_basis": [
+        "Art. 6 Abs. 1 lit. b DSGVO (dienstvertragliche Absicherung der Assistenz) bzw. lit. f DSGVO; die Daten verbleiben im Systemverbund, es findet keine Weitergabe an Dritte statt."
+      ],
+      "retention": {
+        "policy_id": "dpa_case_capacity_display",
+        "trigger": "Keine eigene Speicherung: die Daten werden bei jedem Aufruf von GET /api/state frisch vom Anbieter gelesen und nicht persistiert; es gibt keinen eigenen Löschbedarf",
+        "duration_or_deadline": "Keine eigene Aufbewahrung in flz_kapazitaet; maßgeblich ist die Retention der Anbieter-App flz_dpa",
+        "action": "review",
+        "conditions_or_holds": [
+          "Bei Deaktivierung von flz_dpa entfällt die Hervorhebung vollständig (fail-closed)"
+        ]
+      },
+      "logging": {
+        "audit_requirements": [
+          "Keine Protokollierung der DPA-Falldaten in flz_kapazitaet"
+        ],
+        "personal_data_policy": "Keine DPA-Fallinhalte in technische Logs übernehmen."
+      },
+      "backup": {
+        "relevance": "not_applicable",
+        "restore_handling": "Nicht einschlägig, da keine eigene Speicherung."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Die DPA-Fallkapazitäten erscheinen in der eigenen Art.-15-Auskunft der Anbieter-App flz_dpa; flz_kapazitaet selbst exportiert diese Daten nicht.",
+        "other_outputs": [
+          "Hervorhebungsbereich in der eigenen Kapazitätsansicht (GET /api/state, Abschnitt „dpa“)"
+        ],
+        "minimization": "Nur eigene Fälle; keine Fall-Notizen, keine EB-Stellungnahmen, keine Bruttolohnbeträge über die reine Absicherungsart hinaus."
+      },
+      "data_subject_rights": {
+        "article_15": "Über die Anbieter-App flz_dpa; flz_kapazitaet liefert keine eigenen DPA-Daten aus.",
+        "rectification": "In der Anbieter-App flz_dpa.",
+        "restriction": "Nicht einschlägig in flz_kapazitaet.",
+        "erasure_or_anonymization": "In der Anbieter-App flz_dpa; flz_kapazitaet löscht keine DPA-Daten, da keine gespeichert werden."
+      },
+      "international_transfers": "Keine Übermittlung an Drittländer.",
+      "automated_decisions": "Keine: reine read-only Anzeige zur Transparenz der gebundenen Kapazität.",
+      "special_safeguards": [
+        "Deny by default: ohne aktivierte flz_dpa-App keine Daten",
+        "Serverseitiger UID-Filter auf eigene Datensätze",
+        "Fail-closed über class_exists + Contract::supports + Payload-Prüfung",
+        "Keine Persistenz der Vertragsdaten in flz_kapazitaet"
+      ],
+      "systems": [
+        "Nextcloud",
+        "flz_dpa (Anbieter, optional)"
+      ]
     }
   ]
 }

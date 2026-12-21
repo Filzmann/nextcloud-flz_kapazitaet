@@ -4,6 +4,7 @@
 ## Vormerkungen (noch nicht beauftragt)
 
 - **Kontext-Hinweis DPA**: Provider für `AssistantContextQueryEvent` (`dpa=true`), sobald das DPA-Modul existiert. Auslöser: DPA-Modul produktiv.
+- **DPA-Kapazitäts-Highlight (Consumer)**: Umgesetzt — `DpaCapacityService` konsumiert fail-closed den öffentlichen flz_dpa-V1-Vertrag `dpa-case-capacity` (`DpaCapacityProvider`), `GET /api/state` liefert Abschnitt `dpa` (nur eigene Fälle), UI hebt die gebundene Gesamtkapazität über der Liste hervor. Verbleibend: Schichtangebots-Logging in flzplaner/flzcalendar/flz_akut (je eigenes Repo, eigener Auftrag).
 - **Kontext-Hinweis Einstiegsdatum**: Provider aus flzrecruitment (`plannedStartDate` einer `hired`-Bewerbung als `entryDate`), erst wenn entschieden ist, Bewerber*innen auf Nextcloud-User zu mappen. Auslöser: diese Entscheidung.
 - Team-Hinweis ist umgesetzt: flz_organization hört auf `AssistantContextQueryEvent` und liefert das ASN-Team im Büro des eingeloggten Nutzers über den öffentlichen flzplaner-V1-Katalog.
 - Zertifikats-PR nextcloud/app-certificate-requests#1572 gestellt 2026-12-08 (Branch `cert-flz_kapazitaet`, DCO grün, AI-Section vollständig) — wartet auf Review/Merge (Vorsorge für künftiges Store-Ziel; aktuell nur Bundle-Komponente).

@@ -109,5 +109,10 @@ OC.L10N.register(
   "Demo-Kapazitäten wurden entfernt.": "Demo-Kapazitäten wurden entfernt.",
   "Demokonten und": "Demokonten und",
   "Demogruppen entfernt.": "Demogruppen entfernt."
+,
+  "Bruttolohn-Absicherung": "Bruttolohn-Absicherung",
+  "Fall": "Fall",
+  "Gesamtkapazität aus DPA-Absicherung:": "Gesamtkapazität aus DPA-Absicherung:",
+  "Stunden-Absicherung": "Stunden-Absicherung"
 }
 );
