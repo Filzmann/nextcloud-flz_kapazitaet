@@ -38,6 +38,31 @@ $groupsFor = static fn(array $g, array $existing = ['buero', 'buero2', 'admin'])
     public function groupExists(string $gid): bool { return in_array($gid, $this->existing, true); }
 };
 
+$previewL10n = new \OCA\FlzKapazitaet\Tests\Support\FakeL10N();
+$previewGroups = new class implements \OCP\IGroupManager
+{
+    public function getUserGroupIds(\OCP\IUser $user): array
+    {
+        return $user->getUID() === 'office' ? ['EB'] : [];
+    }
+    public function groupExists(string $gid): bool
+    {
+        return true;
+    }
+};
+$previewAccess = new AccessService($sessionFor('office'), $previewGroups, $config);
+$preview = new \OCA\FlzKapazitaet\Service\SuiteViewProvider($previewAccess, $previewL10n);
+$own = $sessionFor('self')->getUser();
+$office = $sessionFor('office')->getUser();
+if (!$preview($own, true)['visible'] || $preview($own, false)['sections'] !== []
+    || in_array('Assistenz suchen …', $preview($own, true)['sections'][0]['controls'], true)
+    || !in_array('Assistenz suchen …', $preview($office, true)['sections'][0]['controls'], true)
+    || $previewAccess->currentUid() !== 'office')
+{
+    $fail('Nur das Bürokonto darf fremde Assistenzen auswählen.');
+}
+
+
 // Normalisierung: trim, Dedup, Leer-Elemente weg
 $access = new AccessService($sessionFor('office1'), $groupsFor(['buero']), $config);
 $config->strings['office_groups'] = ' buero , buero2 ,,buero ';

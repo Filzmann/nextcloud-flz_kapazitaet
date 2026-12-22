@@ -14,6 +14,8 @@
     const uidSuggestions = document.getElementById('flz-kap-bulk-suggestions')
     const bulkRows = document.getElementById('flz-kap-bulk-rows')
     const listBody = document.getElementById('flz-kap-list')
+    const dpaSection = document.getElementById('flz-kap-dpa-section')
+    const dpaBody = document.getElementById('flz-kap-dpa')
 
     const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot', "'": '&#039;'}[character]))
     const pad = n => String(n).padStart(2, '0')
@@ -58,6 +60,7 @@
         if (uidInput && !uidInput.value && !state.office) { uidInput.value = state.uid; uidPreset = true }
         renderMonth()
         renderList()
+        renderDpa()
         status.textContent = state.office ? l10n.t('Büro-Ansicht: alle Kapazitäten sichtbar.') : l10n.t('Nur eigene Kapazitäten sichtbar.')
     }
 
@@ -139,6 +142,26 @@
         renderBulkRows(3)
         await reload()
         if (bulkDialog) bulkDialog.close()
+    }
+
+    function dpaSecurityText(security) {
+        const hours = security.hours_hundredths !== null && security.hours_hundredths !== undefined ? (security.hours_hundredths / 100).toFixed(2) + ' h' : null
+        const gross = security.gross_cents !== null && security.gross_cents !== undefined ? (security.gross_cents / 100).toFixed(2) + ' €' : null
+        return [security.type === 'hours' ? l10n.t('Stunden-Absicherung') : l10n.t('Bruttolohn-Absicherung'), hours, gross].filter(v => v !== null).join(', ')
+    }
+
+    function renderDpa() {
+        if (!dpaSection || !dpaBody) return
+        const dpa = state.dpa
+        if (!dpa || !Array.isArray(dpa.cases) || dpa.cases.length === 0) { dpaSection.hidden = true; dpaBody.innerHTML = ''; return }
+        const total = (dpa.capacity_hundredths_total / 100).toFixed(2)
+        const planned = ((dpa.planned_hundredths || 0) / 100).toFixed(2)
+        const remaining = ((dpa.remaining_hundredths ?? dpa.capacity_hundredths_total) / 100).toFixed(2)
+        const items = dpa.cases.map(c => '<li><span class="flz-kap-dpa-badge">D</span> ' + l10n.t('Fall') + ' #' + c.case_id + ' (' + esc(c.employee_group) + ', ' + esc(c.status) + '): ' + esc(dpaSecurityText(c.security)) + ' — ' + l10n.t('Kapazität') + ' ' + (c.capacity_hundredths / 100).toFixed(2) + ' h</li>').join('')
+        dpaBody.innerHTML = '<p class="flz-kap-dpa-total">' + esc(l10n.t('Gesamtkapazität aus DPA-Absicherung:')) + ' <strong>' + esc(total) + ' h</strong></p>'
+            + '<p class="flz-kap-dpa-planned">' + esc(l10n.t('Bereits geplant (laufender Monat):')) + ' <strong>' + esc(planned) + ' h</strong> — ' + esc(l10n.t('Verbleibende Kapazität:')) + ' <strong>' + esc(remaining) + ' h</strong></p>'
+            + '<ul class="flz-kap-dpa-list">' + items + '</ul>'
+        dpaSection.hidden = false
     }
 
     function renderList() {

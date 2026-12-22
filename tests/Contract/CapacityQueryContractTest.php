@@ -43,6 +43,19 @@ catch (InvalidArgumentException) {}
 if (!$interval->overlaps(new DateTimeImmutable('2026-11-26T23:00:00+00:00'), new DateTimeImmutable('2026-11-27T01:00:00+00:00'))) $fail('Intervall muss Überlappung über Mitternacht erkennen.');
 if ($interval->overlaps(new DateTimeImmutable('2026-11-27T00:00:00+00:00'), new DateTimeImmutable('2026-11-27T08:00:00+00:00'))) $fail('Intervall darf nicht über den Folgetag hinausreichen.');
 
+// coversShift: Abgleichregel Tag + Einschränkung in Instanz-Zeitzone (Europe/Berlin = UTC+1 im Winter).
+$tz = 'Europe/Berlin';
+$allDay = new CapacityInterval('alice', '2026-11-26');
+if (!$allDay->coversShift(new DateTimeImmutable('2026-11-26T08:00:00+01:00'), new DateTimeImmutable('2026-11-26T16:00:00+01:00'), $tz)) $fail('Leere Einschränkung muss jede Schicht des Tages decken.');
+if ($allDay->coversShift(new DateTimeImmutable('2026-11-27T08:00:00+01:00'), new DateTimeImmutable('2026-11-27T16:00:00+01:00'), $tz)) $fail('Anderer Kalendertag darf nicht gedeckt sein.');
+$frueh = new CapacityInterval('alice', '2026-11-26', 'frueh');
+if (!$frueh->coversShift(new DateTimeImmutable('2026-11-26T06:00:00+01:00'), new DateTimeImmutable('2026-11-26T14:00:00+01:00'), $tz)) $fail('Frühschicht (Beginn vor 12 Uhr) muss frueh decken.');
+if ($frueh->coversShift(new DateTimeImmutable('2026-11-26T14:00:00+01:00'), new DateTimeImmutable('2026-11-26T22:00:00+01:00'), $tz)) $fail('Spätschicht darf nicht von frueh gedeckt sein.');
+$nacht = new CapacityInterval('alice', '2026-11-26', 'nacht');
+if (!$nacht->coversShift(new DateTimeImmutable('2026-11-26T22:00:00+01:00'), new DateTimeImmutable('2026-11-27T06:00:00+01:00'), $tz)) $fail('Nachtschicht muss nacht decken.');
+if ($nacht->coversShift(new DateTimeImmutable('2026-11-26T08:00:00+01:00'), new DateTimeImmutable('2026-11-26T16:00:00+01:00'), $tz)) $fail('Tagschicht darf nicht von nacht gedeckt sein.');
+if ($allDay->coversShift(new DateTimeImmutable('2026-11-26T16:00:00+01:00'), new DateTimeImmutable('2026-11-26T15:00:00+01:00'), $tz)) $fail('Ungültiges Intervall (Ende vor Start) darf nichts decken.');
+
 // Listener: beantwortet nur angefragte UIDs im Zeitraum aus dem Store
 $store = new InMemoryCapacityStore();
 $store->insert(['assistant_uid' => 'alice', 'day' => new DateTimeImmutable('2026-11-26'), 'restriction' => '', 'note' => null, 'created_by' => 'office1', 'created_at' => new DateTimeImmutable(), 'updated_at' => new DateTimeImmutable()]);
