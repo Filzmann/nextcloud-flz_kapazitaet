@@ -49,9 +49,14 @@ final class AccessService {
         return array_values(array_unique(array_filter(array_map('trim', explode(',', $csv)), static fn(string $g): bool => $g !== '')));
     }
 
-    public function isOffice(): bool {
+    public function isOffice(): bool
+    {
         $user = $this->session->getUser();
-        if ($user === null) return false;
+        return $user !== null && $this->isOfficeFor($user);
+    }
+
+    public function isOfficeFor(\OCP\IUser $user): bool
+    {
         $groups = $this->officeGroups();
         if ($groups === []) return false;
         return count(array_intersect($this->groups->getUserGroupIds($user), $groups)) > 0;
