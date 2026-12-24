@@ -124,5 +124,6 @@ OC.L10N.register(
     "Bereits geplant (laufender Monat):": "Already planned (current month):",
     "Stunden-Absicherung": "Hours-based security"
 },
-    {"pluralForm":"nplurals=2; plural=(n != 1);"}
+    {"pluralForm":"nplurals=2; plural=(n != 1);"    "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Group missing in Nextcloud – will be created on save",
+}
 )

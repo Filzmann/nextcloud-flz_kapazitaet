@@ -17,7 +17,7 @@ $demoActive = (bool)($_['demoActive'] ?? false);
     <label for="flz-kap-office-groups"><?php p($l->t('Büro-Gruppen auswählen')); ?></label>
     <select id="flz-kap-office-groups" name="officeGroups" multiple size="8">
       <?php foreach (($groupOptions ?? []) as $option): ?>
-        <option value="<?php p((string)$option['groupId']); ?>"<?php if (empty($option['exists'])): ?> disabled<?php endif; ?>><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud')); ?>)<?php endif; ?></option>
+        <option value="<?php p(empty($option['exists']) ? 'new:' . (string)$option['groupId'] : (string)$option['groupId']); ?>"><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt')); ?>)<?php endif; ?></option>
       <?php endforeach; ?>
     </select>
     <div class="button-row flz-buttonset"><button type="submit"><?php p($l->t('Büro-Gruppen speichern')); ?></button></div>

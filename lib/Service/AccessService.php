@@ -70,8 +70,18 @@ final class AccessService {
     /** @return list<string> normalisierte, existierende Gruppen-IDs; leer löscht die Konfiguration (Default greift nicht mehr) */
     public function saveOfficeGroups(string $csv): array {
         $groups = self::normalize($csv);
+        foreach ($groups as $index => $group) {
+            // Neuanlage-Vorschlag "new:<name>": erst beim expliziten Speichern anlegen.
+            if (str_starts_with($group, 'new:')) {
+                $name = substr($group, 4);
+                if ($name === '' || !$this->groups->groupExists($name)) {
+                    if ($name !== '') { $this->groups->createGroup($name); }
+                }
+                $groups[$index] = $name;
+            }
+        }
         foreach ($groups as $group) {
-            if (!$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
+            if ($group === '' || !$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
         }
         $this->config->setValueString(self::APP_ID, self::KEY_OFFICE_GROUPS, implode(',', $groups));
         return $groups;
