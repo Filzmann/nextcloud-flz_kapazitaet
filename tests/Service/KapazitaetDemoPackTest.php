@@ -169,7 +169,7 @@ foreach ($demoRows as $row) {
 }
 if (($result['accounts']['createdUsers'] ?? 0) !== 1) $fail('install() muss das Demokonto provisionieren.');
 if (!isset($users->users['flz-demo-kapazitaet-1'])) $fail('Demokonto flz-demo-kapazitaet-1 fehlt.');
-if ($groups->get('flz-demo-kapazitaet') !== null) $fail('Demo-Gruppe flz-demo-kapazitaet darf nicht automatisch angelegt werden.');
+if ($groups->get('PFK') !== null) $fail('Demo-Gruppe PFK darf nicht automatisch angelegt werden.');
 
 // Idempotenz: erneutes install() dupliziert keine Demo-Kapazitäten und legt kein zweites Konto an
 $countBefore = count($store->listForUids(['flz-demo-kapazitaet-1']));
