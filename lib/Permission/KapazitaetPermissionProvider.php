@@ -31,7 +31,8 @@ final class KapazitaetPermissionProvider implements PermissionProvider
         ]);
         $rules = [
             $this->rule('capacity.read-own', 'Eigene Kapazitäten lesen', 'own-capacity', $own),
-            $this->rule('capacity.manage-own', 'Eigene Kapazitäten anlegen und löschen', 'own-capacity', $own),
+            $this->rule('capacity.manage-own.write', 'Eigene Kapazitäten anlegen und ändern', 'own-capacity', $own),
+            $this->rule('capacity.manage-own.delete', 'Eigene Kapazitäten löschen', 'own-capacity', $own),
             $this->rule('users.search-own', 'Eigene Nutzerkennung suchen', 'self', $own),
             $this->rule('settings.read', 'App-Einstellungen lesen', 'app-settings', PermissionCondition::nextcloudAdmin()),
             $this->rule('office-groups.manage', 'Bürogruppen konfigurieren', 'office-groups', PermissionCondition::nextcloudAdmin()),
@@ -45,8 +46,16 @@ final class KapazitaetPermissionProvider implements PermissionProvider
         {
             $office = PermissionCondition::any($groups);
             $rules[] = $this->rule('capacity.read-all', 'Alle Kapazitäten lesen', 'all-capacities', $office);
-            $rules[] = $this->rule('capacity.manage-all', 'Kapazitäten für bestehende Nutzer anlegen und löschen', 'all-capacities', $office);
+            $rules[] = $this->rule('capacity.manage-all.write', 'Kapazitäten für bestehende Nutzer anlegen und ändern', 'all-capacities', $office);
             $rules[] = $this->rule('users.search-all', 'Bestehende Nutzer suchen', 'all-users', $office);
+        }
+        $deleteGroups = array_map(
+            static fn(string $id): PermissionCondition => PermissionCondition::group($id),
+            $this->access->officeDeleteGroups(),
+        );
+        if ($deleteGroups !== [])
+        {
+            $rules[] = $this->rule('capacity.manage-all.delete', 'Kapazitäten für bestehende Nutzer löschen', 'all-capacities', PermissionCondition::any($deleteGroups));
         }
         return new PermissionProviderResult($rules);
     }

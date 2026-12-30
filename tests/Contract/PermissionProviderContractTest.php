@@ -32,7 +32,7 @@ namespace {
     if (!$result->complete() || $provider->descriptor()->appId() !== 'flz_kapazitaet') throw new RuntimeException('Vollständiger App-Provider erforderlich.');
     $rules = [];
     foreach ($result->rules() as $rule) $rules[$rule->permission()] = $rule;
-    foreach (['capacity.read-own', 'capacity.manage-own', 'capacity.read-all', 'capacity.manage-all', 'users.search-all', 'office-groups.manage', 'settings.read', 'retention.manage'] as $permission) {
+    foreach (['capacity.read-own', 'capacity.manage-own.write', 'capacity.manage-own.delete', 'capacity.read-all', 'capacity.manage-all.write', 'capacity.manage-all.delete', 'users.search-all', 'users.search-own', 'office-groups.manage', 'settings.read', 'retention.manage'] as $permission) {
         if (!isset($rules[$permission])) throw new RuntimeException('Fehlendes Fachrecht: ' . $permission);
     }
     $allows = static function (PermissionCondition $condition, array $memberships, bool $self = false, bool $admin = false) use (&$allows): bool {
@@ -46,15 +46,17 @@ namespace {
             default => false,
         };
     };
-    if (!$allows($rules['capacity.manage-own']->condition(), [], true)) throw new RuntimeException('Eigene Kapazität muss erlaubt sein.');
-    if ($allows($rules['capacity.manage-own']->condition(), [], false, true)) throw new RuntimeException('Native Administration erteilt keinen Fachvollzugriff.');
-    if (!$allows($rules['capacity.manage-all']->condition(), ['synthetic-office'])) throw new RuntimeException('Konfigurierte Bürogruppe muss gelten.');
-    if ($allows($rules['capacity.manage-all']->condition(), [], false, true)) throw new RuntimeException('Fremdzugriff ohne Bürogruppe muss verweigert bleiben.');
+    if (!$allows($rules['capacity.manage-own.write']->condition(), [], true)) throw new RuntimeException('Eigene Kapazität muss erlaubt sein.');
+    if ($allows($rules['capacity.manage-own.write']->condition(), [], false, true)) throw new RuntimeException('Native Administration erteilt keinen Fachvollzugriff.');
+    if (!$allows($rules['capacity.manage-all.write']->condition(), ['synthetic-office'])) throw new RuntimeException('Konfigurierte Bürogruppe muss gelten.');
+    if ($allows($rules['capacity.manage-all.write']->condition(), [], false, true)) throw new RuntimeException('Fremdzugriff ohne Bürogruppe muss verweigert bleiben.');
+    if ($allows($rules['capacity.manage-own.delete']->condition(), [], false, true)) throw new RuntimeException('Löschen eigener Kapazität: Native Administration erteilt keinen Fachvollzugriff.');
+    if ($allows($rules['capacity.manage-all.delete']->condition(), [], false, true)) throw new RuntimeException('Löschen fremder Kapazität ohne Bürogruppe muss verweigert bleiben.');
     if (!$allows($rules['retention.manage']->condition(), ['Datenschutzbeauftragte'])) throw new RuntimeException('DSB muss Retention verwalten dürfen.');
     if ($allows($rules['retention.manage']->condition(), ['synthetic-office'])) throw new RuntimeException('Büro darf Retention nicht verwalten.');
     $config->office = '';
     foreach ($provider->collect()->rules() as $rule) {
-        if (in_array($rule->permission(), ['capacity.read-all', 'capacity.manage-all', 'users.search-all'], true)) throw new RuntimeException('Leere Bürogruppen dürfen keine Freigabe erzeugen.');
+        if (in_array($rule->permission(), ['capacity.read-all', 'capacity.manage-all.write', 'capacity.manage-all.delete', 'users.search-all'], true)) throw new RuntimeException('Leere Bürogruppen dürfen keine Freigabe erzeugen.');
     }
     $event = new RegisterPermissionProvidersEvent();
     (new KapazitaetPermissionProviderListener($provider))->handle($event);

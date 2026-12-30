@@ -10,6 +10,7 @@ return ['routes'=>[
  ['name'=>'capacity#set_retention','url'=>'/api/admin/retention','verb'=>'PUT'],
  ['name'=>'admin_settings#state','url'=>'/api/admin/settings','verb'=>'GET'],
  ['name'=>'admin_settings#save_office_groups','url'=>'/api/admin/office-groups','verb'=>'PUT'],
+ ['name'=>'admin_settings#save_office_delete_groups','url'=>'/api/admin/office-delete-groups','verb'=>'PUT'],
  ['name'=>'demo_admin#install','url'=>'/api/admin/demo-pack/install','verb'=>'POST'],
  ['name'=>'demo_admin#cleanup','url'=>'/api/admin/demo-pack/cleanup','verb'=>'POST'],
 ]];

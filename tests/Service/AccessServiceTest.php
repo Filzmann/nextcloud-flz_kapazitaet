@@ -106,5 +106,28 @@ if ((new AccessService($sessionFor('x'), $groupsFor(['other']), $freshConfig))->
 $defaultAccess->saveOfficeGroups('');
 if ($defaultAccess->officeGroups() !== [] || $defaultAccess->isOffice()) $fail('Explizit geleerte Konfiguration darf nicht auf den Default zurückfallen.');
 
+// Löschgruppen erben ohne Konfiguration die Büro-Gruppen
+$freshDeleteConfig = new class implements OCP\IAppConfig {
+    public array $strings = [];
+    public array $ints = [];
+    public function getValueString(string $app, string $key, string $default = ''): string { return $this->strings[$key] ?? $default; }
+    public function setValueString(string $app, string $key, string $value): void { $this->strings[$key] = $value; }
+    public function getValueInt(string $app, string $key, int $default = 0): int { return $this->ints[$key] ?? $default; }
+    public function setValueInt(string $app, string $key, int $value): void { $this->ints[$key] = $value; }
+};
+$freshDeleteConfig->strings['office_groups'] = 'buero';
+$deleteAccess = new AccessService($sessionFor('o'), $groupsFor(['buero'], ['buero', 'buero2']), $freshDeleteConfig);
+if ($deleteAccess->officeDeleteGroups() !== ['buero']) $fail('office_delete_groups muss ohne Konfiguration die Büro-Gruppen erben.');
+if (!$deleteAccess->isOfficeDeleteFor($mkUser('o'))) $fail('Büro-Mitglied muss per Default auch löschen dürfen.');
+if (!$deleteAccess->canDelete('fremd')) $fail('Büro-Mitglied muss fremde Kapazitäten löschen dürfen.');
+$ownAccess = new AccessService($sessionFor('alice'), $groupsFor([], ['buero']), $freshDeleteConfig);
+if (!$ownAccess->canDelete('alice')) $fail('Eigene Kapazität muss immer löschbar sein.');
+if ($ownAccess->canDelete('fremd')) $fail('Ohne Büro-Löschgruppe darf niemand Fremdes löschen.');
+// Explizit geleerte Löschgruppen schalten Fremd-Löschen ab, Schreiben bleibt bestehen
+$deleteAccess->saveOfficeDeleteGroups('');
+if ($deleteAccess->officeDeleteGroups() !== [] || $deleteAccess->isOfficeDeleteFor($mkUser('o'))) $fail('Explizit geleerte Löschgruppen dürfen nicht auf Büro-Gruppen zurückfallen.');
+if ($deleteAccess->canDelete('fremd')) $fail('Explizit geleerte Löschgruppen müssen Fremd-Löschen sperren.');
+if (!$deleteAccess->canDelete('o') || !$deleteAccess->isOffice()) $fail('Eigene Kapazität und Büro-Schreibrecht bleiben von der Lösch-Konfiguration unberührt.');
+
 echo "AccessServiceTest: OK\n";
 }

@@ -64,7 +64,7 @@ final class CapacityController extends Controller
                 'uid' => $assistantUid,
                 'name' => $this->userManager->get($assistantUid)?->getDisplayName() ?? $assistantUid,
             ], $uids);
-            return ['uid' => $uid, 'office' => $office, 'timezone' => $this->timezone(), 'assistants' => $assistants, 'capacities' => $capacities, 'dpa' => $this->dpaCapacity->highlightForUid($uid)];
+            return ['uid' => $uid, 'office' => $office, 'officeDelete' => $this->access->isOfficeDelete(), 'timezone' => $this->timezone(), 'assistants' => $assistants, 'capacities' => $capacities, 'dpa' => $this->dpaCapacity->highlightForUid($uid)];
         });
     }
 
@@ -122,7 +122,7 @@ final class CapacityController extends Controller
     public function delete(int $id): DataResponse
     {
         return $this->respond(function () use ($id): array {
-            $this->workflow->delete($id, $this->access->currentUid(), $this->access->isOffice());
+            $this->workflow->delete($id, $this->access->currentUid(), $this->access->isOfficeDelete());
             return ['deleted' => $id];
         });
     }
