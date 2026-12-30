@@ -68,7 +68,7 @@ if (isset($entry->attributes()['Notiz'])) $fail('Ungeprüfter Freitext darf kein
 
 // Processing-Katalog gegen Schema-Vertrag (Parent-Schema, wenn vorhanden)
 $catalog = (new KapazitaetProcessingMetadataProvider())->catalog();
-if ($catalog->appId() !== 'flz_kapazitaet' || $catalog->processingIds() !== ['capacity_reports']) $fail('Katalog muss genau die Verarbeitung capacity_reports enthalten.');
+if ($catalog->appId() !== 'flz_kapazitaet' || $catalog->processingIds() !== ['capacity_reports', 'dpa_case_capacity']) $fail('Katalog muss genau die Verarbeitungen capacity_reports und dpa_case_capacity enthalten.');
 $raw = json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/resources/privacy-processing.json'), true, 512, JSON_THROW_ON_ERROR);
 $schemaPath = dirname(__DIR__, 3) . '/docs/contracts/privacy-processing-metadata.schema.json';
 if (is_file($schemaPath)) {

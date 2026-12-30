@@ -43,3 +43,8 @@
 .flz-kap-restriction-boxes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .flz-kap-restrict { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .hidden-visually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* DPA-Absicherung (Merkmal „D“): hervorgehobener Vertragsbereich aus flz_dpa */
+.flz-kap-dpa { border: 2px solid var(--color-primary); border-left-width: 8px; border-radius: var(--border-radius-large); background: var(--color-primary-light); padding: 8px 12px; margin: 8px 0; }
+.flz-kap-dpa-total { margin: 0 0 6px; font-size: 1.05em; }
+.flz-kap-dpa-list { margin: 0; padding-left: 1.2em; }
+.flz-kap-dpa-badge { display: inline-block; min-width: 1.4em; text-align: center; font-weight: 700; color: var(--color-primary-text); background: var(--color-primary); border-radius: var(--border-radius); padding: 0 4px; margin-right: 4px; }

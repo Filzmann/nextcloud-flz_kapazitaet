@@ -109,5 +109,10 @@ OC.L10N.register(
     "Demo-Kapazitäten wurden entfernt." : "Demo capacities were removed.",
     "Demokonten und" : "demo accounts and",
     "Demogruppen entfernt." : "demo groups removed."
+,
+    "Bruttolohn-Absicherung" : "Gross salary security",
+    "Fall" : "Case",
+    "Gesamtkapazität aus DPA-Absicherung:" : "Total capacity from DPA security:",
+    "Stunden-Absicherung" : "Hours-based security"
 },
 "nplurals=2; plural=(n != 1);");
