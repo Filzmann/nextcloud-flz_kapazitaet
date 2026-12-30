@@ -17,10 +17,21 @@ $demoActive = (bool)($_['demoActive'] ?? false);
     <label for="flz-kap-office-groups"><?php p($l->t('Büro-Gruppen auswählen')); ?></label>
     <select id="flz-kap-office-groups" name="officeGroups" multiple size="8">
       <?php foreach (($groupOptions ?? []) as $option): ?>
-        <option value="<?php p((string)$option['groupId']); ?>"<?php if (empty($option['exists'])): ?> disabled<?php endif; ?>><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud')); ?>)<?php endif; ?></option>
+        <option value="<?php p(empty($option['exists']) ? 'new:' . (string)$option['groupId'] : (string)$option['groupId']); ?>"><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt')); ?>)<?php endif; ?></option>
       <?php endforeach; ?>
     </select>
     <div class="button-row flz-buttonset"><button type="submit"><?php p($l->t('Büro-Gruppen speichern')); ?></button></div>
+  </form>
+  <form id="flz-kap-office-delete-groups-form">
+    <h3><?php p($l->t('Büro-Löschgruppen')); ?></h3>
+    <p><?php p($l->t('Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder fremde Kapazitäten löschen dürfen. Ohne gespeicherte Konfiguration gelten die Büro-Gruppen; explizit leer = nur eigene Kapazitäten löschbar.')); ?></p>
+    <label for="flz-kap-office-delete-groups"><?php p($l->t('Büro-Löschgruppen auswählen')); ?></label>
+    <select id="flz-kap-office-delete-groups" name="officeDeleteGroups" multiple size="8">
+      <?php foreach (($groupOptions ?? []) as $option): ?>
+        <option value="<?php p(empty($option['exists']) ? 'new:' . (string)$option['groupId'] : (string)$option['groupId']); ?>"><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt')); ?>)<?php endif; ?></option>
+      <?php endforeach; ?>
+    </select>
+    <div class="button-row flz-buttonset"><button type="submit"><?php p($l->t('Büro-Löschgruppen speichern')); ?></button></div>
   </form>
   <form id="flz-kap-retention-form">
     <h3><?php p($l->t('Aufbewahrungsfrist')); ?></h3>

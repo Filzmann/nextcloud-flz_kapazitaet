@@ -114,11 +114,19 @@
     "Fall": "Case",
     "Gesamtkapazität aus DPA-Absicherung:": "Total capacity from DPA security:",
     "Geplante Stunden müssen positiv sein.": "Planned hours must be positive.",
+    "Geplante Stunden dürfen nicht negativ sein.": "Planned hours must not be negative.",
+    "Urlaubstage müssen positiv sein.": "Vacation days must be positive.",
     "Ungültiger Zeitraum.": "Invalid time range.",
     "Ungültige Quelle.": "Invalid source.",
     "Ungültige Mitarbeiter-UID.": "Invalid employee UID.",
     "Verbleibende Kapazität:": "Remaining capacity:",
     "Bereits geplant (laufender Monat):": "Already planned (current month):",
-    "Stunden-Absicherung": "Hours-based security"
+    "Stunden-Absicherung": "Hours-based security",
+    "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Group missing in Nextcloud – will be created on save",
+    "Keine Berechtigung zum Löschen von Kapazitäten dieser Assistenz.": "No permission to delete capacities of this assistant.",
+    "Büro-Löschgruppen": "Office delete groups",
+    "Büro-Löschgruppen auswählen": "Select office delete groups",
+    "Büro-Löschgruppen speichern": "Save office delete groups",
+    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder fremde Kapazitäten löschen dürfen. Ohne gespeicherte Konfiguration gelten die Büro-Gruppen; explizit leer = nur eigene Kapazitäten löschbar.": "Native Nextcloud groups (multiple selection) whose members may delete other people's capacities. Without a saved configuration the office groups apply; explicitly empty = only own capacities can be deleted."
   }
 }

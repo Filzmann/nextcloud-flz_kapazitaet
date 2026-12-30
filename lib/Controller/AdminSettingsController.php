@@ -28,7 +28,7 @@ final class AdminSettingsController extends Controller {
     public function state(): DataResponse {
         return $this->respond(function (): array {
             $this->assertAdmin();
-            return ['officeGroups' => $this->access->officeGroups(), 'retentionDays' => $this->retention->days(), 'isDpo' => $this->retention->isDpo()];
+            return ['officeGroups' => $this->access->officeGroups(), 'officeDeleteGroups' => $this->access->officeDeleteGroups(), 'retentionDays' => $this->retention->days(), 'isDpo' => $this->retention->isDpo()];
         });
     }
 
@@ -37,6 +37,14 @@ final class AdminSettingsController extends Controller {
         return $this->respond(function () use ($groups): array {
             $this->assertAdmin();
             return ['officeGroups' => $this->access->saveOfficeGroups($groups)];
+        });
+    }
+
+    #[NoAdminRequired]
+    public function saveOfficeDeleteGroups(string $groups): DataResponse {
+        return $this->respond(function () use ($groups): array {
+            $this->assertAdmin();
+            return ['officeDeleteGroups' => $this->access->saveOfficeDeleteGroups($groups)];
         });
     }
 

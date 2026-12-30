@@ -35,7 +35,7 @@
     const fmtDayHeader = iso => new Intl.DateTimeFormat(locale, {timeZone: tz(), weekday: 'short', day: '2-digit', month: '2-digit'}).format(dayDate(iso))
     const fmtDayTitle = iso => new Intl.DateTimeFormat(locale, {timeZone: tz(), weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'}).format(dayDate(iso))
     const monthTitle = ym => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat(locale, {timeZone: tz(), month: 'long', year: 'numeric'}).format(new Date(Date.UTC(y, m - 1, 1))) }
-    const canDelete = cap => state.office || cap.mine
+    const canDelete = cap => Boolean(state.officeDelete ?? state.office) || cap.mine
 
     let state = {uid: null, office: false, timezone: 'UTC', assistants: [], capacities: []}
     let bulkInitialized = false

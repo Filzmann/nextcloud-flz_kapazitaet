@@ -18,6 +18,9 @@ use OCP\IUserSession;
 final class AccessService {
     public const APP_ID = 'flz_kapazitaet';
     public const KEY_OFFICE_GROUPS = 'office_groups';
+    public const KEY_OFFICE_DELETE_GROUPS = 'office_delete_groups';
+    /** Sentinel für „nicht konfiguriert“: Dann erbt office_delete_groups die office_groups. */
+    private const UNSET = "\0unset";
     /**
      * Default ohne gespeicherte Konfiguration, orientiert an der Organisationsdefinition
      * (flz_organization): Rolle „office“ = Gruppe `Buero`, Rolle „eb“ = Gruppe `EB`.
@@ -39,6 +42,18 @@ final class AccessService {
         return self::normalize($raw);
     }
 
+    /**
+     * Gruppen, die fremde Kapazitäten löschen dürfen. Ohne gespeicherte Konfiguration
+     * erbt der Schlüssel die Büro-Gruppen; ein explizit geleerter Wert schaltet das
+     * Fremd-Löschen ab (Eigene Kapazitäten darf jede Person selbst löschen).
+     *
+     * @return list<string>
+     */
+    public function officeDeleteGroups(): array {
+        $raw = $this->config->getValueString(self::APP_ID, self::KEY_OFFICE_DELETE_GROUPS, self::UNSET);
+        return self::normalize($raw === self::UNSET ? implode(',', $this->officeGroups()) : $raw);
+    }
+
     /** @return list<string> */
     public function defaultOfficeGroups(): array {
         return self::normalize(self::DEFAULT_OFFICE_GROUPS);
@@ -49,10 +64,22 @@ final class AccessService {
         return array_values(array_unique(array_filter(array_map('trim', explode(',', $csv)), static fn(string $g): bool => $g !== '')));
     }
 
-    public function isOffice(): bool {
+    public function isOffice(): bool
+    {
         $user = $this->session->getUser();
-        if ($user === null) return false;
+        return $user !== null && $this->isOfficeFor($user);
+    }
+
+    public function isOfficeFor(\OCP\IUser $user): bool
+    {
         $groups = $this->officeGroups();
+        if ($groups === []) return false;
+        return count(array_intersect($this->groups->getUserGroupIds($user), $groups)) > 0;
+    }
+
+    public function isOfficeDeleteFor(\OCP\IUser $user): bool
+    {
+        $groups = $this->officeDeleteGroups();
         if ($groups === []) return false;
         return count(array_intersect($this->groups->getUserGroupIds($user), $groups)) > 0;
     }
@@ -65,10 +92,39 @@ final class AccessService {
     /** @return list<string> normalisierte, existierende Gruppen-IDs; leer löscht die Konfiguration (Default greift nicht mehr) */
     public function saveOfficeGroups(string $csv): array {
         $groups = self::normalize($csv);
+        foreach ($groups as $index => $group) {
+            // Neuanlage-Vorschlag "new:<name>": erst beim expliziten Speichern anlegen.
+            if (str_starts_with($group, 'new:')) {
+                $name = substr($group, 4);
+                if ($name === '' || !$this->groups->groupExists($name)) {
+                    if ($name !== '') { $this->groups->createGroup($name); }
+                }
+                $groups[$index] = $name;
+            }
+        }
         foreach ($groups as $group) {
-            if (!$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
+            if ($group === '' || !$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
         }
         $this->config->setValueString(self::APP_ID, self::KEY_OFFICE_GROUPS, implode(',', $groups));
+        return $groups;
+    }
+
+    /** @return list<string> normalisierte, existierende Gruppen-IDs; leer löscht die Konfiguration */
+    public function saveOfficeDeleteGroups(string $csv): array {
+        $groups = self::normalize($csv);
+        foreach ($groups as $index => $group) {
+            if (str_starts_with($group, 'new:')) {
+                $name = substr($group, 4);
+                if ($name === '' || !$this->groups->groupExists($name)) {
+                    if ($name !== '') { $this->groups->createGroup($name); }
+                }
+                $groups[$index] = $name;
+            }
+        }
+        foreach ($groups as $group) {
+            if ($group === '' || !$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
+        }
+        $this->config->setValueString(self::APP_ID, self::KEY_OFFICE_DELETE_GROUPS, implode(',', $groups));
         return $groups;
     }
 
@@ -78,5 +134,16 @@ final class AccessService {
 
     public function assertCanWrite(string $assistantUid): void {
         if (!$this->canWrite($assistantUid)) throw new \DomainException('Keine Berechtigung für Kapazitäten dieser Assistenz.');
+    }
+
+    /** Löschen ist eine eigene Berechtigung: eigene Kapazitäten immer, fremde nur über die Lösch-Bürogruppen. */
+    public function canDelete(string $assistantUid): bool {
+        $user = $this->session->getUser();
+        if ($user === null) return false;
+        return $this->isOfficeDeleteFor($user) || $user->getUID() === $assistantUid;
+    }
+
+    public function assertCanDelete(string $assistantUid): void {
+        if (!$this->canDelete($assistantUid)) throw new \DomainException('Keine Berechtigung zum Löschen von Kapazitäten dieser Assistenz.');
     }
 }

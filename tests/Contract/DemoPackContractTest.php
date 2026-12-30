@@ -27,7 +27,7 @@ foreach ($files as $name => $path) {
     if ($source[$name] === false) $fail("Demo-Pack unvollstaendig: {$path} fehlt.");
 }
 
-foreach (['DemoContentPackInterface', 'DemoAccountProvisioningService', 'function packId(', 'function install(', 'function cleanup(', 'function isActive(', 'function setActive(', "PACK_ID = 'flz_kapazitaet-demo'", "'demo_content_active'", 'flz-demo-kapazitaet-1', 'flz-demo-kapazitaet', '->provision(', '->cleanup(self::PACK_ID)', 'deleteForAssistant('] as $contract) {
+foreach (['DemoContentPackInterface', 'DemoAccountProvisioningService', 'function packId(', 'function install(', 'function cleanup(', 'function isActive(', 'function setActive(', "PACK_ID = 'flz_kapazitaet-demo'", "'demo_content_active'", 'flz-demo-kapazitaet-1', 'PFK', '->provision(', '->cleanup(self::PACK_ID)', 'deleteForAssistant('] as $contract) {
     if (!str_contains($source['service'], $contract)) $fail("Demo-Pack-Vertrag fehlt im Service: {$contract}");
 }
 // CSV-Export wurde entfernt (KAP-24) — der Demo-Pack darf ihn nicht wieder einführen

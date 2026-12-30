@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzKapazitaet\AppInfo;
 
+use OCA\FlzKapazitaet\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzKapazitaet\Listener\CapacityQueryListener;
 use OCA\FlzKapazitaet\Listener\DemoContentStateChangedListener;
 use OCA\FlzKapazitaet\Listener\StandaloneNavigationListener;
@@ -45,6 +48,7 @@ final class Application extends App implements IBootstrap
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzKapazitaet\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, KapazitaetPermissionProviderListener::class);
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);

@@ -6,8 +6,10 @@
     if (!root) return
     const status = document.getElementById('flz-kapazitaet-admin-status')
     const groupsForm = document.getElementById('flz-kap-office-groups-form')
+    const deleteGroupsForm = document.getElementById('flz-kap-office-delete-groups-form')
     const retentionForm = document.getElementById('flz-kap-retention-form')
     const groupsInput = document.getElementById('flz-kap-office-groups')
+    const deleteGroupsInput = document.getElementById('flz-kap-office-delete-groups')
     const retentionInput = document.getElementById('flz-kap-retention-days')
 
     const apiClient = new window.OCA.FlzKapazitaet.Shared.api.ApiClient({appId: 'flz_kapazitaet', errorMessage: data => (data && data.error) || l10n.t('Fehler bei der Anfrage.')})
@@ -17,16 +19,17 @@
         return data
     }
 
-    function applyGroupsSelection(groups) {
-        if (!groupsInput || !groupsInput.options) return
+    function applyGroupsSelection(groups, input) {
+        if (!input || !input.options) return
         const selected = new Set(groups || [])
-        for (const option of groupsInput.options) option.selected = selected.has(option.value)
+        for (const option of input.options) option.selected = selected.has(option.value)
     }
 
     async function load() {
         try {
             const data = await api('/api/admin/settings')
-            applyGroupsSelection(data.officeGroups)
+            applyGroupsSelection(data.officeGroups, groupsInput)
+            applyGroupsSelection(data.officeDeleteGroups, deleteGroupsInput)
             if (retentionInput) retentionInput.value = String(data.retentionDays ?? 30)
             if (retentionForm) retentionForm.classList.toggle('hidden-visually', !data.isDpo)
             if (status) status.textContent = data.isDpo ? l10n.t('Einstellungen geladen.') : l10n.t('Einstellungen geladen (Frist änderbar nur als Datenschutzbeauftragte).')
@@ -38,8 +41,17 @@
         try {
             const selected = groupsInput ? Array.from(groupsInput.selectedOptions || []).map(option => option.value) : []
             const data = await api('/api/admin/office-groups', {method: 'PUT', body: JSON.stringify({groups: selected.join(',')})})
-            applyGroupsSelection(data.officeGroups)
+            applyGroupsSelection(data.officeGroups, groupsInput)
             if (status) status.textContent = l10n.t('Büro-Gruppen gespeichert.')
+        } catch (error) { if (status) status.textContent = error.message }
+    })
+    if (deleteGroupsForm) deleteGroupsForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+            const selected = deleteGroupsInput ? Array.from(deleteGroupsInput.selectedOptions || []).map(option => option.value) : []
+            const data = await api('/api/admin/office-delete-groups', {method: 'PUT', body: JSON.stringify({groups: selected.join(',')})})
+            applyGroupsSelection(data.officeDeleteGroups, deleteGroupsInput)
+            if (status) status.textContent = l10n.t('Büro-Löschgruppen gespeichert.')
         } catch (error) { if (status) status.textContent = error.message }
     })
     if (retentionForm) retentionForm.addEventListener('submit', async event => {

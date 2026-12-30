@@ -25,7 +25,8 @@ use OCP\IAppConfig;
  */
 final class KapazitaetDemoPackService implements DemoContentPackInterface {
     public const PACK_ID = 'flz_kapazitaet-demo';
-    public const DEMO_GROUP = 'flz-demo-kapazitaet';
+    // Reale Rollengruppe statt Demo-Gruppe, damit sie produktiv weiterverwendet wird.
+    public const DEMO_GROUP = 'PFK';
     public const DEMO_MEMBER_UID = 'flz-demo-kapazitaet-1';
     private const ACTIVE_KEY = 'demo_content_active';
 

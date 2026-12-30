@@ -116,11 +116,19 @@
     "Fall": "Fall",
     "Gesamtkapazität aus DPA-Absicherung:": "Gesamtkapazität aus DPA-Absicherung:",
     "Geplante Stunden müssen positiv sein.": "Geplante Stunden müssen positiv sein.",
+    "Geplante Stunden dürfen nicht negativ sein.": "Geplante Stunden dürfen nicht negativ sein.",
+    "Urlaubstage müssen positiv sein.": "Urlaubstage müssen positiv sein.",
     "Ungültiger Zeitraum.": "Ungültiger Zeitraum.",
     "Ungültige Quelle.": "Ungültige Quelle.",
     "Ungültige Mitarbeiter-UID.": "Ungültige Mitarbeiter-UID.",
     "Verbleibende Kapazität:": "Verbleibende Kapazität:",
     "Bereits geplant (laufender Monat):": "Bereits geplant (laufender Monat):",
-    "Stunden-Absicherung": "Stunden-Absicherung"
+    "Stunden-Absicherung": "Stunden-Absicherung",
+    "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt",
+    "Keine Berechtigung zum Löschen von Kapazitäten dieser Assistenz.": "Keine Berechtigung zum Löschen von Kapazitäten dieser Assistenz.",
+    "Büro-Löschgruppen": "Büro-Löschgruppen",
+    "Büro-Löschgruppen auswählen": "Büro-Löschgruppen auswählen",
+    "Büro-Löschgruppen speichern": "Büro-Löschgruppen speichern",
+    "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder fremde Kapazitäten löschen dürfen. Ohne gespeicherte Konfiguration gelten die Büro-Gruppen; explizit leer = nur eigene Kapazitäten löschbar.": "Native Nextcloud-Gruppen (Mehrfachauswahl), deren Mitglieder fremde Kapazitäten löschen dürfen. Ohne gespeicherte Konfiguration gelten die Büro-Gruppen; explizit leer = nur eigene Kapazitäten löschbar."
   }
 }
