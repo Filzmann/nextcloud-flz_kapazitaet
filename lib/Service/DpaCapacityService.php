@@ -24,6 +24,7 @@ final class DpaCapacityService {
     public function __construct(
         private IAppManager $appManager,
         private IServerContainer $container,
+        private PlannedLoadService $plannedLoad,
         private string $providerClass = self::PROVIDER_CLASS,
         private string $contractClass = self::CONTRACT_CLASS,
     ) {}
@@ -64,15 +65,25 @@ final class DpaCapacityService {
 
     /**
      * Hervorhebungsdaten für die eigene Ansicht; null ohne D-Fälle.
+     * Additiv: geplante_hundredths (bereits geplante Stunden/Urlaube im laufenden
+     * Kalendermonat über den planned-load-V1-Vertrag, fail-closed 0) und
+     * remaining_hundredths (Absicherung abzüglich geplant, darf negativ sein).
      *
-     * @return array{cases:list<array{case_id:int,employee_group:string,status:string,security:array,capacity_hundredths:int}>,capacity_hundredths_total:int}|null
+     * @return array{cases:list<array{case_id:int,employee_group:string,status:string,security:array,capacity_hundredths:int}>,capacity_hundredths_total:int,planned_hundredths:int,planned_sources:list<string>,remaining_hundredths:int,period:array{start:string,end:string}}|null
      */
     public function highlightForUid(string $uid): ?array {
         $records = $this->recordsForUid($uid);
         if ($records === []) return null;
+        [$start, $end] = $this->plannedLoad->currentMonth();
+        $load = $this->plannedLoad->plannedLoadFor($uid, $start, $end);
+        $total = array_sum(array_map(static fn(array $r): int => $r['capacity_hundredths'], $records));
         return [
             'cases' => $records,
-            'capacity_hundredths_total' => array_sum(array_map(static fn(array $r): int => $r['capacity_hundredths'], $records)),
+            'capacity_hundredths_total' => $total,
+            'planned_hundredths' => $load['planned_hundredths'],
+            'planned_sources' => $load['sources'],
+            'remaining_hundredths' => $total - $load['planned_hundredths'],
+            'period' => ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)],
         ];
     }
 }

@@ -128,13 +128,14 @@
       "data_categories": [
         "Fall-ID, Nextcloud-UID der Assistenz, Gruppenname, Fallstatus",
         "Merkmal „D“ (d_marked)",
-        "Absicherung (Stunden oder Bruttolohn) und daraus abgeleitete Kapazität in Stunden (capacity_hundredths)"
+        "Absicherung (Stunden oder Bruttolohn) und daraus abgeleitete Kapazität in Stunden (capacity_hundredths)",
+        "Bereits geplante Belastung im laufenden Kalendermonat (Summe in Hundertstel Stunden, ohne Zeit- und Inhaltsdetails) aus dem planned-load-V1-Vertrag der Quell-Apps"
       ],
       "data_subjects": [
         "Assistenzpersonen mit DPA-Fall (Merkmal „D“)"
       ],
       "purposes": [
-        "Hervorhebung der durch DPA-Absicherung gebundenen Kapazität in der eigenen Kapazitätsübersicht von flz_kapazitaet"
+        "Hervorhebung der durch DPA-Absicherung gebundenen Kapazität in der eigenen Kapazitätsübersicht von flz_kapazitaet, abzüglich bereits geplanter Stunden/Urlaube (Restkapazität)"
       ],
       "access_roles": [
         "Nur die betroffene Person für eigene Fälle (Filter employee_uid serverseitig im Consumer)"

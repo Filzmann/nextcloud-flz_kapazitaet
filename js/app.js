@@ -155,8 +155,12 @@
         const dpa = state.dpa
         if (!dpa || !Array.isArray(dpa.cases) || dpa.cases.length === 0) { dpaSection.hidden = true; dpaBody.innerHTML = ''; return }
         const total = (dpa.capacity_hundredths_total / 100).toFixed(2)
+        const planned = ((dpa.planned_hundredths || 0) / 100).toFixed(2)
+        const remaining = ((dpa.remaining_hundredths ?? dpa.capacity_hundredths_total) / 100).toFixed(2)
         const items = dpa.cases.map(c => '<li><span class="flz-kap-dpa-badge">D</span> ' + l10n.t('Fall') + ' #' + c.case_id + ' (' + esc(c.employee_group) + ', ' + esc(c.status) + '): ' + esc(dpaSecurityText(c.security)) + ' — ' + l10n.t('Kapazität') + ' ' + (c.capacity_hundredths / 100).toFixed(2) + ' h</li>').join('')
-        dpaBody.innerHTML = '<p class="flz-kap-dpa-total">' + esc(l10n.t('Gesamtkapazität aus DPA-Absicherung:')) + ' <strong>' + esc(total) + ' h</strong></p><ul class="flz-kap-dpa-list">' + items + '</ul>'
+        dpaBody.innerHTML = '<p class="flz-kap-dpa-total">' + esc(l10n.t('Gesamtkapazität aus DPA-Absicherung:')) + ' <strong>' + esc(total) + ' h</strong></p>'
+            + '<p class="flz-kap-dpa-planned">' + esc(l10n.t('Bereits geplant (laufender Monat):')) + ' <strong>' + esc(planned) + ' h</strong> — ' + esc(l10n.t('Verbleibende Kapazität:')) + ' <strong>' + esc(remaining) + ' h</strong></p>'
+            + '<ul class="flz-kap-dpa-list">' + items + '</ul>'
         dpaSection.hidden = false
     }
 
