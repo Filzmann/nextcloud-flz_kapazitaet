@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PermissionChangeHandler: `KapazitaetPermissionChangeHandler` (Detailed-Vertrag) registriert flz_kapazitaet am `right-change`-Event der flz_permission_matrix; Grant/Revoke schreibt über `AccessService::setGroupAssigned()` die native Bürogruppen-CSV (`office_groups` bzw. `office_delete_groups`). Self-/Admin-/DPO-Zeilen bleiben read-only. Test: `tests/PermissionChangeHandlerTest.php`; PHP-/JS-Suiten grün, L10nCatalogContractTest OK.
+
 - Graduelle Berechtigungen auch in der Laufzeit wirksam (2026-12-29, Simon): Fremd-Löschen von Kapazitäten ist eine eigene Berechtigung mit AppConfig-Schlüssel `office_delete_groups` (erbt ohne Konfiguration die Büro-Gruppen; explizit leer sperrt Fremd-Löschen). `AccessService::canDelete()/assertCanDelete()` und `CapacityWorkflow::delete()` prüfen den Lösch-Schlüssel getrennt vom Schreibrecht; State liefert `officeDelete`, UI und Provider nutzen getrennte Gruppen. Migration `Version000004Date202612290001` (Versions-Bump 0.1.0-dev.3 → 0.1.0-dev.4). Admin: eigene Mehrfachauswahl „Büro-Löschgruppen“ inkl. Endpoint `PUT /api/admin/office-delete-groups`. Tests: AccessServiceTest (Erben/leeren/canDelete), PermissionProviderContractTest, PHP-/JS-Suiten grün, L10nCatalogContractTest OK.
 
 - - Graduelle Berechtigungen (2026-12-29, Simon): `capacity.manage-own` und `capacity.manage-all` je in `.write` (anlegen/ändern) und `.delete` (löschen) aufgeteilt. Test: PermissionProviderContractTest, PHP-Suite grün.

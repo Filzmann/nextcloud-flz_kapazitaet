@@ -146,4 +146,35 @@ final class AccessService {
     public function assertCanDelete(string $assistantUid): void {
         if (!$this->canDelete($assistantUid)) throw new \DomainException('Keine Berechtigung zum Löschen von Kapazitäten dieser Assistenz.');
     }
+
+    /** Berechtigungsmatrix (right-change): App-lokale Bürogruppen-Zeile schreibbar machen. */
+    private const MATRIX_KEY_FOR_PERMISSION = [
+        'capacity.read-all' => self::KEY_OFFICE_GROUPS,
+        'capacity.manage-all.write' => self::KEY_OFFICE_GROUPS,
+        'users.search-all' => self::KEY_OFFICE_GROUPS,
+        'capacity.manage-all.delete' => self::KEY_OFFICE_DELETE_GROUPS,
+    ];
+
+    /**
+     * Schreibzugriff der Berechtigungsmatrix (right-change): trägt die Gruppe in die native
+     * Bürogruppen-Liste des Rechts ein bzw. aus. Die DPO-Prüfung liegt serverseitig in der Matrix.
+     *
+     * @return array{before:list<string>,after:list<string>}
+     */
+    public function setGroupAssigned(string $permission, string $group, bool $grant): array {
+        $key = self::MATRIX_KEY_FOR_PERMISSION[$permission] ?? null;
+        if ($key === null) throw new \InvalidArgumentException('Unbekanntes Kapazitäts-Recht.');
+        if (!$this->groups->groupExists($group)) throw new \InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $group);
+        $current = $key === self::KEY_OFFICE_DELETE_GROUPS ? $this->officeDeleteGroups() : $this->officeGroups();
+        $before = $current;
+        $set = array_fill_keys($current, true);
+        if ($grant) {
+            $set[$group] = true;
+        } else {
+            unset($set[$group]);
+        }
+        $after = array_values(array_keys($set));
+        $this->config->setValueString(self::APP_ID, $key, implode(',', $after));
+        return ['before' => $before, 'after' => $after];
+    }
 }
