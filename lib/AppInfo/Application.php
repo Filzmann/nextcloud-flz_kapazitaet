@@ -22,7 +22,9 @@ use OCA\FlzKapazitaet\Repository\DbCapacityStore;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
+use OCA\FlzKapazitaet\Permission\KapazitaetPermissionChangeHandlerListener;
 use OCA\FlzKapazitaet\Permission\KapazitaetPermissionProviderListener;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
@@ -51,6 +53,7 @@ final class Application extends App implements IBootstrap
         $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzKapazitaet\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, KapazitaetPermissionProviderListener::class);
+        $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, KapazitaetPermissionChangeHandlerListener::class);
         $context->registerServiceAlias(CapacityStore::class, DbCapacityStore::class);
         $context->registerService(\OCA\FlzKapazitaet\Service\PlannedLoadService::class, static function ($c): \OCA\FlzKapazitaet\Service\PlannedLoadService {
             return new \OCA\FlzKapazitaet\Service\PlannedLoadService($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class));
